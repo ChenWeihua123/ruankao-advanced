@@ -1,0 +1,81 @@
+;FFMETADATA1
+[CHAPTER]
+TIMEBASE=1/12
+START=0
+END=221
+title=情境判断
+[CHAPTER]
+TIMEBASE=1/12
+START=221
+END=408
+title=参考选择
+[CHAPTER]
+TIMEBASE=1/12
+START=408
+END=528
+title=案例推演
+[CHAPTER]
+TIMEBASE=1/12
+START=528
+END=660
+title=过程路线
+[CHAPTER]
+TIMEBASE=1/12
+START=660
+END=869
+title=输入    项目管理计划    ·    教材第 305 页
+[CHAPTER]
+TIMEBASE=1/12
+START=869
+END=1084
+title=输入    项目文件    ·    教材第 305 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1084
+END=1279
+title=输入    事业环境因素    ·    教材第 305 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1279
+END=1486
+title=输入    组织过程资产    ·    教材第 305 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1486
+END=1724
+title=工具与技术    紧前关系绘图法    ·    教材第 305 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1724
+END=1937
+title=工具与技术    箭线图法    ·    教材第 307 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1937
+END=2166
+title=工具与技术    确定和整合依赖关系    ·    教材第 308 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2166
+END=2382
+title=工具与技术    提前量和滞后量    ·    教材第 309 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2382
+END=2600
+title=工具与技术    项目管理信息系统    ·    教材第 309 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2600
+END=2815
+title=输出    项目进度网络图    ·    教材第 309 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2815
+END=3037
+title=输出    项目文件（更新）    ·    教材第 310 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3037
+END=3257
+title=回顾与复述

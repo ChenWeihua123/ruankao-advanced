@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320"><style>text{font-size:16px;fill:#171b24;font-variant-numeric:tabular-nums}
+.pt{fill:#fff;stroke:#565e6d;stroke-width:1.55}
+.axis,.edge,.grid,.line{fill:none;stroke:#565e6d;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.65}
+.grid{stroke:rgba(19,33,58,.088);stroke-width:1}
+.edge{stroke:#8a9dbd;stroke-width:1.55}
+.line{stroke:#345fb6;stroke-width:3}
+.dashed{stroke-dasharray:7 6;stroke-width:2}
+.polygon{stroke:#345fb6;fill:#eaf0fc;stroke-width:2}
+.take{fill:#3865c5;stroke:#3865c5;stroke-width:1.3}
+.basic{fill:#8a9dbd}
+text.chosen{fill:#fff}
+text.edgeNo{paint-order:stroke;stroke-width:6px;stroke-linejoin:round;stroke:#fff} text{font-family:"ZX Study Print", sans-serif}</style><path class="edge" d="M408 159 L588 159"/><path class="edge" d="M228 222 L408 159"/><path class="edge" d="M228 96 L408 159"/><path class="edge" d="M48 159 L228 222"/><path class="edge" d="M48 159 L228 96"/><text x="138" y="132.5" text-anchor="middle" class="edgeNo">2</text><text x="138" y="195.5" text-anchor="middle" class="edgeNo">4</text><text x="318" y="132.5" text-anchor="middle" class="edgeNo">6</text><text x="318" y="195.5" text-anchor="middle" class="edgeNo">1</text><text x="498" y="164" text-anchor="middle" class="edgeNo">2</text><circle class="pt" cx="48" cy="159" r="22"/><text text-anchor="middle" x="48" y="165" class="">A</text><circle class="pt" cx="228" cy="96" r="22"/><text text-anchor="middle" x="228" y="102" class="">B</text><circle class="pt" cx="228" cy="222" r="22"/><text text-anchor="middle" x="228" y="228" class="">C</text><circle class="pt" cx="408" cy="159" r="22"/><text text-anchor="middle" x="408" y="165" class="">D</text><circle class="pt" cx="588" cy="159" r="22"/><text text-anchor="middle" x="588" y="165" class="">T</text></svg>

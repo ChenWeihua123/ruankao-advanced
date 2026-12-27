@@ -1,0 +1,127 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('vm');
+const {JSDOM,VirtualConsole}=require('jsdom'),css=require('postcss'),errors=[];
+const source=fs.readFileSync('dist/index.html','utf8');
+for(const f of ['style','study','mock','plus'])css.parse(fs.readFileSync('dist/'+f+'.css','utf8'));
+const vc=new VirtualConsole();
+vc.on('jsdomError',e=>{errors.push(e);console.error(e.message,e.detail?.stack||'')});
+const dom=new JSDOM(source,{url:'https://example.org/',runScripts:'outside-only',virtualConsole:vc});
+const w=dom.window,d=w.document;
+w.matchMedia=q=>({matches:false});w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=()=>{};w.Element.prototype.scrollTo=()=>{};
+w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false};
+w.HTMLMediaElement.prototype.play=()=>Promise.resolve();w.HTMLMediaElement.prototype.pause=()=>{};
+const run=code=>vm.runInContext(code,dom.getInternalVMContext());
+const files=Array.from(d.scripts).filter(s=>s.src).map(s=>s.getAttribute('src'));
+for(let f of files)vm.runInContext(fs.readFileSync('dist/'+f,'utf8'),dom.getInternalVMContext(),{filename:f});
+run("var downloaded=[];download=(name,body)=>{downloaded.push([name,body])}");
+const $=s=>d.querySelector(s),$$=s=>Array.from(d.querySelectorAll(s));
+function click(s){let el=$(s);assert(el,'missing '+s+' on '+w.location.hash);assert(!el.disabled,'disabled '+s);el.click();ok()}
+function ok(){assert.equal(errors.length,0);assert(!/(undefined|NaN|\\n\\n|object Object)/.test($('#content').textContent),'rendering error '+w.location.hash)}
+function input(s,value,ev='input'){const el=$(s);assert(el,s);el.value=value;el.dispatchEvent(new w.Event(ev,{bubbles:true}));ok()}
+function visit(path){w.history.replaceState({},'',path);run('render()');ok();assert(!$('#content .empty')?.textContent?.includes('没有找到这一页'),path)}
+function follow(sel){const a=$(sel);assert(a,sel+' missing on '+w.location.hash);visit(a.hash)}
+css.parse(fs.readFileSync('dist/major.css','utf8'));
+const base='#pm/major',go=(x='')=>visit(base+(x?'/'+x:''));
+const text=s=>$(s).textContent;
+const md=run('pmBookMarkdown()');
+const n0=run('PM.units.length');assert.equal(n0,429);
+const m=w.HTMLMediaElement.prototype;
+Object.defineProperty(m,'paused',{get(){return this._paused??true},configurable:true});
+m.play=function(){this._paused=false;this.onplay?.();return Promise.resolve()};
+m.pause=function(){if(!this.paused){this._paused=true;this.onpause?.()}};
+const loadMovie=(u)=>{const v=$('#pmVideo');v.onloadedmetadata?.();if(u!=null)assert(Math.abs(v.currentTime-u)<.02,v.currentTime+' != '+u);v.onseeked?.();return v};
+
+try{
+{
+ const frames=new Map();let id=0,wtime=100;
+ w.requestAnimationFrame=cb=>{frames.set(++id,cb);return id};
+ w.cancelAnimationFrame=i=>frames.delete(i);
+ Object.defineProperty(w.performance,'now',{configurable:true,value:()=>wtime});
+ const tick=ms=>{wtime+=ms;const list=Array.from(frames.values());frames.clear();for(const f of list)f(wtime);ok()};
+ m.load=function(){};w.confirm=()=>false;
+ const v=()=>$('#jnVideo'),q=()=>$('#jnQ'),mode=x=>input('#jnMode',x,'change'),time=()=>+$('#jnScrub').value;
+ const choose=k=>click('[data-j-act="'+k+'"]');
+ const seek=(val)=>{input('#jnScrub',val);input('#jnScrub',val,'change')};
+ const now=()=>run('journeyArt.at(pmJourney.book(+document.querySelector("#jnWatch").dataset.n),+document.getElementById("jnScrub").value)');
+ const my=()=>run('db');
+ const jumpTo=key=>click('.jnStep[data-idx="'+run('pmJourney.book(+document.getElementById("jnWatch").dataset.n).byKey.get("'+key+'").idx')+'"]');
+ const n=run('pmJourney.book(10)'),p=n.byKey.get('p348');
+ css.parse(fs.readFileSync('dist/journey.css','utf8'));
+ go();follow('.jnCompact a[href$="/deep"]');assert($('.jnPreview svg'));
+ assert.equal($$('.jnChapter').length,26);assert.equal($$('.jnChapter .jnTitle strong').length,26);
+ input('#jnQ','332');assert.equal($$('.jnHit').length,1);assert.equal($('.jnHit').hash,'#pm/major/deep/10/p348');
+ input('#jnQ','PDF 347');assert.equal($('.jnHit').hash,'#pm/major/deep/10/p348');
+ input('#jnQ','10.7.2');assert($('.jnHit[href$="/10/u10-7-2"]'));assert($('.jnHit[href$="/10/q10-7-2"]'));assert(!$('.jnHit[href$="/10/u10-7-3"]'));
+ input('#jnQ','<style>');assert(!$('#jnRows style'));assert($('.jnNo'));
+ choose('clear');assert.equal($$('.jnChapter').length,26);
+ click('[data-term="十大管理"]');assert.equal($$('.jnChapter').length,10);
+ click('[data-term="八大绩效域"]');assert.equal($$('.jnChapter').length,1);assert($('.jnChapterGo[href$="/18"]'));
+ click('[data-term="内部收益率"]');assert($('.jnHit'));
+ click('[data-term="only if"]');assert($('.jnHit[href*="/26/"]'));
+ choose('clear');input('#jnQ','49');assert($$('.jnHit').length>1);
+ input('#jnQ','PDF 15');assert(!$('.jnHit'));input('#jnQ','730');assert($('.jnHit'));
+ input('#jnQ','332');follow('.jnHit');assert.equal(now().key,'p348');assert($('#jnArt svg'));assert(v().hidden);
+ assert.equal(time(),p.start);const press=k=>$('#jnScreen').dispatchEvent(new w.KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}));press('ArrowRight');assert.equal(time(),p.start+60);press('ArrowLeft');assert.equal(time(),p.start);press(' ');assert.equal($('#jnPlay').getAttribute('aria-label'),'暂停');press('k');assert.equal(frames.size,0);assert.equal($('#jnDir [aria-current]').dataset.idx,String(p.idx));
+ assert(!text('#jnBoard').includes(p.row.clean));assert(!text('#jnArt').includes('120'));
+ input('#jnWriting','第一步算天数 <i> 3');assert.equal(my().drafts[p.row.id],'第一步算天数 <i> 3');
+ mode('practice');click('#jnPlay');tick((p.reveal-p.start)/.012+350);assert.equal(time(),p.reveal-1);
+ assert(!text('#jnBoard').includes(p.row.clean));assert.equal($('#jnPlay').getAttribute('aria-label'),'播放');assert.equal(frames.size,0);assert(!$('#jnNotice').hidden);
+ click('#jnCurtain');tick(2000);assert(time()>=p.reveal);assert(time()<p.solve);assert($('.jnFormula'));
+ choose('solve');assert.equal(time(),p.solve);assert(text('#jnBoard').includes(p.row.clean));assert.equal($('#jnWriting').value,'第一步算天数 <i> 3');
+ choose('fail');assert(my().results[p.row.id].miss);assert.equal(my().reviews[p.row.id].typed,'第一步算天数 <i> 3');
+ choose('retry');assert(!text('#jnBoard').includes(p.row.clean));assert(!$('#jnWriting').readOnly);
+ choose('hint');choose('solve');choose('pass');assert(!my().results[p.row.id].miss);assert(my().reviews[p.row.id].level);
+ choose('bookmark');input('#jnText','学会算斜率 <script>x</script>');choose('noteClose');
+ assert.equal(my().pmJourney[10].notes.p348.at,p.solve);
+ choose('next');assert.equal(now().key,'p349');choose('prev');assert.equal(now().key,'p348');
+ choose('bookmark');assert($('#jnText').value.includes('斜率'));choose('noteAt');choose('noteClose');
+ assert.equal(my().pmJourney[10].notes.p348.at,p.start);input('#jnSpeed','1.5','change');click('#jnMute');
+ const cloned=run('validatedBackup(JSON.parse(packState(local))).data.pm');
+ assert.equal(cloned.pmJMode,'practice');assert(cloned.pmJMute);assert.equal(cloned.pmJPace,1.5);assert.equal(cloned.pmJourney[10].notes.p348.text,'学会算斜率 <script>x</script>');
+ assert.equal(cloned.pmJourney[10].pos,p.start);
+ follow('a[href$="/deep/marks"]');assert(!$('#jnMarks script'));assert($('#jnExportNotes'));click('#jnExportNotes');
+ assert(run("downloaded.at(-1)[1].includes('学会算斜率')"));
+ follow('.jnEntry .btn');assert.equal(time(),p.start);assert.equal(now().key,p.key);
+ choose('bookmark');choose('noteDel');assert(!$('#jnMemo').hidden);w.confirm=()=>true;choose('noteDel');assert($('#jnMemo').hidden);
+ assert(!my().pmJourney[10].notes.p348);click('#jnMute');input('#jnSpeed','1','change');
+ input('#jnWithin','赶工');assert($('#jnDir [aria-current]'));click('#jnKinds [data-kind="series"]');assert(!$('.jnStep-card'));choose('locate');assert.equal($$('.jnStep').length,n.scenes.length);
+ choose('md');assert(run("downloaded.at(-1)[1].includes('一天 150')"));choose('srt');assert(run('downloaded.at(-1)[1]===journeyArt.srt(pmJourney.book(10))'));
+ jumpTo('q10-9');let z=now(),q0=z.test;
+ assert.equal($$('#jnLines button').length,0);assert(!text('#jnLines').includes(z.cc[0][2]));assert.equal(v().getAttribute('src'),'clinic/c10.mp4');v().onloadedmetadata();assert(!v().hidden);assert.equal(v().currentTime,z.a/12);
+ click('#jnPlay');assert(!v().paused);v().currentTime=(z.a+z.reveal-z.start)/12;v().ontimeupdate();
+ assert.equal(time(),z.reveal-1);assert(v().paused);assert(!text('#jnBoard').includes(q0.ex));
+ click('[data-j-choice="'+((q0.key+1)%3)+'"]');assert(text('#jnLines').includes(z.cc[0][2]));assert(my().results[q0.id].miss);assert(text('#jnBoard').includes(q0.ex));assert.equal(time(),z.reveal);assert(!v().paused);
+ choose('retry');assert(!text('#jnLines').includes(z.cc[0][2]));assert(v().paused);assert(!text('#jnBoard').includes(q0.ex));click('[data-j-choice="'+q0.key+'"]');
+ assert(!my().results[q0.id].miss);assert(v().paused);assert(text('#jnBoard').includes(q0.ex));
+ jumpTo('u10-7-2');z=now();v().onloadedmetadata();assert.equal(v().currentTime,z.a/12);assert.equal(v().getAttribute('src'),'series/10-7.mp4');
+ click('#jnLines button');assert(!v().paused);
+ v().currentTime=(z.b+.1)/12;v().ontimeupdate();assert.equal(now().kind,'card');assert.equal(time(),z.stop);assert($('#jnArt svg'));assert(v().paused);
+ tick(500);click('#jnPlay');assert.equal(my().pmJourney[10].pos,time());
+ const last=time(),old=v();go('deep/10/resume');assert(old.paused);assert(!old.ontimeupdate);assert.equal(time(),last);
+ mode('listen');const next=n.cues.find(c=>Math.round(c[0]*.012)>last);
+ click('#jnPlay');assert.equal(time(),Math.round(next[0]*.012));assert.notEqual(now().kind,'card');v().onloadedmetadata();assert(!v().paused);assert.equal(v().playbackRate,1);
+ mode('full');click('#jnPlay');assert(v().paused);seek(0);assert.equal(now().kind,'intro');assert($('#jnArt svg'));assert.equal(v().getAttribute('src'),'deep/n10.m4a');
+ v().onloadedmetadata();click('#jnPlay');v().currentTime=5;v().ontimeupdate();assert.equal(time(),60);v().onended();
+ assert.equal(now().kind,'series');assert(!v().paused);v().onloadedmetadata();assert.equal(time(),n.scenes[1].start);
+ v().onerror();assert(v().paused);assert(!$('#jnNotice').hidden);click('#jnPlay');v().onloadedmetadata();assert(!v().paused);assert($('#jnNotice').hidden);
+ input('#jnSpeed','1.25','change');assert.equal(v().playbackRate,1.25);
+ seek(n.ticks-7);assert.equal(now().kind,'end');tick(1210);assert.equal($('#jnFinish').getAttribute('aria-pressed'),'true');assert.equal(time(),n.ticks-1);assert.equal(frames.size,0);
+ click('#jnFinish');assert(!my().pmJourney[10].done);click('#jnFinish');
+ go('deep/10');assert.equal(time(),0);input('#jnSpeed','1','change');
+ go('deep/page/332');assert.equal(now().key,p.key);follow('#jnBoard a[href*="/read/10/"]');assert($('#jnRead-p348'));assert(!$('#jnRead-p348 details').open);
+ click('#jnReadAll');assert($('#jnRead-p348 details').open);click('#jnReadAll');assert(!$('#jnRead-p348 details').open);
+ w.print=()=>{assert($('#jnRead-p348 details').open);w.dispatchEvent(new w.Event('afterprint'))};
+ click('#jnPrint');assert(!$('#jnRead-p348 details').open);
+ follow('#jnRead-p348 a.jnLink');assert.equal(now().key,p.key);
+ go('page/332');follow('a[href$="/deep/10/p348"]');assert.equal(time(),p.start);
+ go('read/10-7-2');follow('a[href$="/deep/10/u10-7-2"]');assert.equal(now().key,'u10-7-2');
+ go('deep/11/q11-3-1');assert(text('#jnHint').includes('静音'));assert(text('#jnLines').includes('静音'));
+ go('deep/scope/10/10-7');assert($('#jnScope-10-7').open);assert($('#jnScope-10-7 a[href$="/10/u10-7-2"]'));assert($('#jnScope-10-7 a[href$="/10/q10-7-2"]'));assert($('#jnScope-10-7 a[href$="/10/p334"]'));assert($('#jnScope-10-7 a[href$="/bridge/T113"]'));assert($('#jnScope-10-7 a[href$="/1/25"]'));
+ click('#jnScopeAll');assert($$('.jnScopeRow').every(el=>el.open));click('#jnScopeAll');assert(!$$('.jnScopeRow').some(el=>el.open));
+ go('syllabus/10/10-7');follow('a[href$="/deep/scope/10/10-7"]');assert($('#jnScope-10-7').open);follow('#jnScope-10-7 a[href$="/10/p334"]');assert.equal(now().key,'p334');
+ go('deep/26/p790');assert($('#jnArt svg'));choose('solve');assert(text('#jnBoard').includes('has yet to do'));assert(!$('#jnWriting'));
+ go('deep/1/intro');v().onloadedmetadata();click('#jnPlay');tick(200);assert(!v().paused);go('deep');assert.equal(frames.size,0);
+ assert($('[data-term="关键路径"]'));choose('clear');
+ console.log('PASS chapter classroom, video + SVG, listen, autostop, grading, notes, downloads, privacy, page and code search, keyboard, resume, print and import')
+}
+}finally{run('cleanupView()');w.close()}

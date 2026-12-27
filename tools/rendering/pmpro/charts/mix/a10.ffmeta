@@ -1,0 +1,141 @@
+;FFMETADATA1
+[CHAPTER]
+TIMEBASE=1/12
+START=0
+END=614
+title=表 10-1    进度管理六个过程与关键成果    ·    第 298–299 页
+[CHAPTER]
+TIMEBASE=1/12
+START=614
+END=1195
+title=图 10-1    规划进度管理的数据流    ·    第 300 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1195
+END=1804
+title=图 10-2    定义活动的数据流    ·    第 302 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1804
+END=2441
+title=图 10-3    排列活动顺序的数据流    ·    第 304 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2441
+END=3039
+title=图 10-4    前导图法与单代号网络图    ·    第 306 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3039
+END=3610
+title=图 10-5    四种紧前关系看哪两个端点    ·    第 306 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3610
+END=4163
+title=图 10-6    前导图节点的七个栏位    ·    第 307 页
+[CHAPTER]
+TIMEBASE=1/12
+START=4163
+END=4776
+title=图 10-7    箭线图法与双代号网络图    ·    第 307 页
+[CHAPTER]
+TIMEBASE=1/12
+START=4776
+END=5395
+title=图 10-8    虚活动怎样传递逻辑约束    ·    第 308 页
+[CHAPTER]
+TIMEBASE=1/12
+START=5395
+END=5950
+title=图 10-9    提前量与滞后量的正负号    ·    第 309 页
+[CHAPTER]
+TIMEBASE=1/12
+START=5950
+END=6550
+title=图 10-10    带多种关系的项目进度网络图    ·    第 309 页
+[CHAPTER]
+TIMEBASE=1/12
+START=6550
+END=7185
+title=图 10-11    估算活动持续时间的数据流    ·    第 310 页
+[CHAPTER]
+TIMEBASE=1/12
+START=7185
+END=7825
+title=图 10-12    制订进度计划的数据流    ·    第 315 页
+[CHAPTER]
+TIMEBASE=1/12
+START=7825
+END=8441
+title=图 10-13    从进度模型到计划视图    ·    第 316 页
+[CHAPTER]
+TIMEBASE=1/12
+START=8441
+END=9098
+title=图 10-14    关键路径法的正推逆推    ·    第 318 页
+[CHAPTER]
+TIMEBASE=1/12
+START=9098
+END=9766
+title=图 10-15    资源平衡前先查同日冲突    ·    第 319 页
+[CHAPTER]
+TIMEBASE=1/12
+START=9766
+END=10432
+title=图 10-16    资源平衡后重新计算完工日    ·    第 319 页
+[CHAPTER]
+TIMEBASE=1/12
+START=10432
+END=11125
+title=图 10-17    资源平滑前计算可移动窗口    ·    第 320 页
+[CHAPTER]
+TIMEBASE=1/12
+START=11125
+END=11820
+title=图 10-18    资源平滑后检查完工约束    ·    第 320 页
+[CHAPTER]
+TIMEBASE=1/12
+START=11820
+END=12510
+title=图 10-19    计划评审技术的三点估算    ·    第 321 页
+[CHAPTER]
+TIMEBASE=1/12
+START=12510
+END=13193
+title=图 10-20    用正态曲线估计按期完成概率    ·    第 322 页
+[CHAPTER]
+TIMEBASE=1/12
+START=13193
+END=13845
+title=图 10-21    时标网络图中实线与波形线    ·    第 324 页
+[CHAPTER]
+TIMEBASE=1/12
+START=13845
+END=14472
+title=图 10-22    三种进度计划怎样上下核对    ·    第 325 页
+[CHAPTER]
+TIMEBASE=1/12
+START=14472
+END=15098
+title=图 10-23    控制进度的数据流    ·    第 326 页
+[CHAPTER]
+TIMEBASE=1/12
+START=15098
+END=15730
+title=图 10-24    从迭代燃尽图读出剩余工作    ·    第 328 页
+[CHAPTER]
+TIMEBASE=1/12
+START=15730
+END=16514
+title=图 10-25    双代号案例的关键路径与汇合点    ·    第 332 页
+[CHAPTER]
+TIMEBASE=1/12
+START=16514
+END=17131
+title=表 10-2    正常与赶工数据换算成本斜率    ·    第 332 页
+[CHAPTER]
+TIMEBASE=1/12
+START=17131
+END=17997
+title=表 10-3    压缩到三十八天的最低增量    ·    第 333 页

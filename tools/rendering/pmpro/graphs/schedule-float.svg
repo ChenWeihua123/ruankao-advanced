@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320"><style>text{font-size:16px;fill:#171b24;font-variant-numeric:tabular-nums}
+.pt{fill:#fff;stroke:#565e6d;stroke-width:1.55}
+.axis,.edge,.grid,.line{fill:none;stroke:#565e6d;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.65}
+.grid{stroke:rgba(19,33,58,.088);stroke-width:1}
+.edge{stroke:#8a9dbd;stroke-width:1.55}
+.line{stroke:#345fb6;stroke-width:3}
+.dashed{stroke-dasharray:7 6;stroke-width:2}
+.polygon{stroke:#345fb6;fill:#eaf0fc;stroke-width:2}
+.take{fill:#3865c5;stroke:#3865c5;stroke-width:1.3}
+.basic{fill:#8a9dbd}
+text.chosen{fill:#fff}
+text.edgeNo{paint-order:stroke;stroke-width:6px;stroke-linejoin:round;stroke:#fff} text{font-family:"ZX Study Print", sans-serif}</style><text x="34" y="59">A</text><path class="edge" d="M85 53H560"/><rect x="85" y="41" width="73.0769230769231" height="24" rx="4" class="take"/><text x="581" y="59">0</text><text x="34" y="110">B</text><path class="edge" d="M85 104H560"/><rect x="158.0769230769231" y="92" width="292.30769230769226" height="24" rx="4" class="take"/><text x="581" y="110">0</text><text x="34" y="161">C</text><path class="edge" d="M85 155H560"/><rect x="158.0769230769231" y="143" width="109.61538461538458" height="24" rx="4" class="basic"/><path d="M267.6923076923077 155H450.38461538461536" class="line dashed"/><text x="581" y="161">5</text><text x="34" y="212">D</text><path class="edge" d="M85 206H560"/><rect x="450.38461538461536" y="194" width="109.61538461538464" height="24" rx="4" class="take"/><text x="581" y="212">0</text><text x="34" y="263">E</text><path class="edge" d="M85 257H560"/><rect x="267.6923076923077" y="245" width="36.53846153846155" height="24" rx="4" class="basic"/><path d="M304.2307692307692 257H560" class="line dashed"/><text x="581" y="263">7</text><text x="85" y="23">0</text><text x="560" y="23" text-anchor="end">13 天</text><text x="579" y="23">TF</text></svg>

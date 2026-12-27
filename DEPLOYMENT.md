@@ -1,0 +1,50 @@
+# 启动、检查与恢复
+
+## 首次打开
+
+本项目是静态网页。直接用浏览器打开根目录的 `index.html`，或在仓库根目录启动一个本地 HTTP 服务。
+
+```bash
+python3 -m http.server 8000 --bind 127.0.0.1 --directory web
+```
+
+打开 [高项专题](http://127.0.0.1:8000/#pm/major)、[系统架构设计师](http://127.0.0.1:8000/#arch) 或 [系统分析师](http://127.0.0.1:8000/#sa)。按 Ctrl+C 停止服务。静态站点只需提供 `web/` 内容，保留原文件名及相对路径。部署站点前单独配置访问权限，避免暴露仓库根目录、制作工程和个人文件。
+
+新克隆的副本可以使用课程文字、讲义、题库、计算、案例、论文训练和打印功能。缺失视频文件时，播放器和相关下载链接不能完整工作。要恢复媒体，先看 [Instrucation.md](Instrucation.md)。网站的本地存储按浏览器和来源隔离，切换端口或域名之前请导出学习备份。
+
+## 验证代码备份
+
+Python 3.11 及以上版本可以直接检查 Git 索引内的路径、大小、媒体特征、部分常见密钥格式、PDF 摘要、字幕顺序和链接。该检查读取即将提交的版本。修改文件后先将预期版本加入暂存区，再做检查。
+
+```bash
+python3 -B tools/validation/check_backup.py
+python3 -B tools/subtitles/restore_timings.py
+```
+
+网页测试使用 Node.js 20 及以上版本，备份时使用 Node.js 24。以下命令只安装工具依赖，不要求复制音轨。动画测试会在内存中抽取每段分镜的中间帧，检查 26 份草稿时间轴与配套 SRT 是否一致。
+
+```bash
+cd tools
+npm ci --ignore-scripts --no-audit --no-fund
+npm test
+npm run test:animation
+node rendering/pmpro/deep/testpack.cjs
+```
+
+如需重建课程数据包，在 `tools/` 下运行 `python3 -B rendering/pmpro/deep/compress.py`，输出在 `rendering/pmpro/deep/pack/`。脚本会比较 22 张课程表的原始内容与解压内容。仅在有意更新课表时追加 `--install`，该选项会替换网页数据文件。不同压缩器版本可能产生不同的编码结果，以解压后的内容比对为准。
+
+## 恢复随身讲义
+
+在项目根目录运行以下命令。该生成器只使用库内素材，无需媒体、模型或联网。
+
+```bash
+python3 -B tools/rendering/pmpro/pocket/make.py
+cd tools/rendering/pmpro/pocket
+node tests.cjs 高项随身讲义.html file ui
+```
+
+打开同目录的 `高项随身讲义.html` 即可独立阅读。生成的 `index.html` 适用于同目录有“讲义”子目录的轻量包。要还原原始轻量包，请使用云端留存的 ZIP，详见[导出清单](docs/local-exports.tsv)。
+
+## 制作工具
+
+使用 [tools/README.md](tools/README.md) 找到渲染、字幕、配音参数和校验入口。成片渲染依赖原始录音和字体。旧制作脚本还可能使用特定的工作路径，启动网站和检查备份均不需要执行这些脚本。发布凭据和用户记录不在仓库中。

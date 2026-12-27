@@ -1,0 +1,101 @@
+;FFMETADATA1
+[CHAPTER]
+TIMEBASE=1/12
+START=0
+END=152
+title=开场    这一箱究竟包什么
+[CHAPTER]
+TIMEBASE=1/12
+START=152
+END=453
+title=9.1.1 会退货和教退货 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=453
+END=684
+title=9.1.1 会退货和教退货 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=684
+END=998
+title=9.1.2 请来了商业分析师 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=998
+END=1234
+title=9.1.2 请来了商业分析师 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=1234
+END=1533
+title=9.2 有需求就都要做吗 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=1533
+END=1750
+title=9.2 有需求就都要做吗 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=1750
+END=2045
+title=9.3 两份计划放哪条 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=2045
+END=2273
+title=9.3 两份计划放哪条 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=2273
+END=2590
+title=9.4 测试少了一行 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=2590
+END=2828
+title=9.4 测试少了一行 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=2828
+END=3147
+title=9.5 退款到底包不包 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=3147
+END=3385
+title=9.5 退款到底包不包 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=3385
+END=3736
+title=9.6 远期的一整块 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=3736
+END=3972
+title=9.6 远期的一整块 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=3972
+END=4246
+title=9.7 测试通过以后 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=4246
+END=4464
+title=9.7 测试通过以后 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=4464
+END=4744
+title=9.8 范围偏了还是越偏越远 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=4744
+END=4960
+title=9.8 范围偏了还是越偏越远 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=4960
+END=5223
+title=合上书再说一遍

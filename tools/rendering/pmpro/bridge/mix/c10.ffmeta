@@ -1,0 +1,101 @@
+;FFMETADATA1
+[CHAPTER]
+TIMEBASE=1/12
+START=0
+END=151
+title=开场    赶在午饭以前
+[CHAPTER]
+TIMEBASE=1/12
+START=151
+END=454
+title=10.1.1 空白甘特图 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=454
+END=673
+title=10.1.1 空白甘特图 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=673
+END=933
+title=10.1.2 空出一台机就领活 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=933
+END=1142
+title=10.1.2 空出一台机就领活 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=1142
+END=1444
+title=10.2 三小时和星期五 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=1444
+END=1662
+title=10.2 三小时和星期五 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=1662
+END=1946
+title=10.3 差多少才上报 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=1946
+END=2169
+title=10.3 差多少才上报 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=2169
+END=2482
+title=10.4 验收会要半天 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=2482
+END=2684
+title=10.4 验收会要半天 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=2684
+END=2987
+title=10.5 贴标和复核相隔两小时 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=2987
+END=3196
+title=10.5 贴标和复核相隔两小时 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=3196
+END=3526
+title=10.6 哪个估计更靠中间 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=3526
+END=3759
+title=10.6 哪个估计更靠中间 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=3759
+END=4034
+title=10.7 只缩短最长那条路 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=4034
+END=4236
+title=10.7 只缩短最长那条路 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=4236
+END=4557
+title=10.8 剩余工作没有归零 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=4557
+END=4789
+title=10.8 剩余工作没有归零 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=4789
+END=5070
+title=合上书再说一遍

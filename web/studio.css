@@ -1,0 +1,211 @@
+/* 案例与论文 */
+.pdWrap,.pdNav,.pdPromo,.pdCompose,.pdRelatedRow{min-width:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.pdWrap :where(div,section,aside,article,nav,form,fieldset,legend,label,figure),.pdPromo>*{min-width:0;max-width:100%}
+.pdWrap .buttons,.pdWrap .between,.pdPromo,.pdPromo .buttons,.pdCompose .buttons,.pdRelatedRow,.pdTool,.pdMeta{flex-wrap:wrap}
+.pdWrap .btn,.pdWrap .minor,.pdPromo .btn,.pdWrap .link,.pdCompose .minor{white-space:normal;text-align:start;max-width:100%;font-size:.9rem;line-height:1.65;min-height:30px}
+.pdWrap .btn,.pdPromo .btn{min-height:39px;padding:6px 14px;text-align:center}
+.pdWrap .btn.small{font-size:.89rem;min-height:34px;padding:5px 12px}
+.pdWrap .buttons,.pdPromo .buttons,.pdCompose .buttons{gap:7px 14px}
+.pdWrap .icon,.pdPromo .icon{flex:none}
+.pdWrap small,.pdWrap .pdMeta,.pdEnd,.pdNav,.pdWrap .tag,.pdSub,.pdWrap .select select,.pdWrap .pdLegend p,.pdWrap .pdReason p,.pdWrap .pdMarks label,.pdWrap .pdNoteHelp,.pdOutline p,.pdAssemble p,.pdPrint p,.pdWrap details summary,.pdPromo p,.pdWrap .pdUnit a{font-size:.895rem;line-height:1.75}
+.pdWrap small,.pdWrap .pdMeta,.pdEnd,.pdWrap .pdLegend p,.pdWrap .pdNoteHelp,.pdOutline p,.pdSub,.pdAssemble p,.pdPrint p,.pdPromo p{color:var(--sub)}
+.pdWrap p{line-height:1.85}
+.pdWrap h2{font-size:1.135rem;letter-spacing:-.015em;line-height:1.5}.pdWrap h3,.pdPromo h3{font-size:1.02rem;line-height:1.6;letter-spacing:0}
+.pdNav{display:flex;position:relative;gap:1.25rem;overflow:auto;scrollbar-width:thin;border-bottom:1px solid var(--line);margin:-4px 0 22px}
+.pdNav a{display:flex;align-items:center;white-space:nowrap;gap:7px;padding:10px 1px;border-bottom:2px solid transparent;color:var(--sub);font-weight:500}
+.pdNav a:hover,.pdNav a.pdSel{color:var(--accent)}.pdNav a.pdSel{border-color:currentColor}
+.pdFocus,.pdPromo,.pdTool,.pdRelatedRow,.pdPromptBar,.pdPrintRow,.pdMove,.pdGrade{display:flex;align-items:center;justify-content:space-between;gap:14px 22px}
+.pdPromo{padding:18px 21px}.paperSection>.pdPromo{margin-bottom:18px}.pdPromo p{margin-top:4px}
+.pdRelatedRow .pmPair{flex:1 1 215px}.pdRelatedRow{gap:2px 12px}
+.pdK,.pdWrap .pdK{font-size:.89rem;line-height:1.65;color:var(--accent);font-weight:550}
+.pdCur{flex:1}.pdCur h2{font-size:1.43rem;line-height:1.4;margin:9px 0}
+.pdCur p,.pdPrompt{color:var(--sub);margin:8px 0 16px}
+.pdFocus{padding:clamp(19px,2.2vw,32px);gap:24px}
+.pdStats{display:flex;align-items:center;justify-content:space-around;padding:13px 0}
+.pdStats>div{display:flex;flex-direction:column;border-left:1px solid var(--line);align-items:center;justify-content:center;gap:9px;padding:0 clamp(14px,1.7vw,32px)}
+.pdStats b{font-size:1.12rem;letter-spacing:-.015em;line-height:1.4}
+.pdStats b,.pdStats small{white-space:nowrap}
+.pdList{padding:0}.pdTool,.pdRow,.pdPrintRow{padding:16px 23px}.pdTool{gap:10px}
+.pdTool h2{margin:3px 0}.pdSearch{display:flex;gap:9px;align-items:center;background:var(--card);border:1px solid var(--strong);padding:7px 10px;border-radius:8px;min-height:38px;color:var(--muted);width:244px;max-width:100%}
+.pdSearch:focus-within{border-color:var(--accent)}
+.pdSearch input[type=search]{outline:none;flex:1;border:0;min-width:0;max-width:100%;background:none;padding:0;font-size:.9rem;color:var(--ink)}
+.pdRow,.pdRowMain{display:grid;align-items:center;gap:10px 14px;grid-template-columns:minmax(0,1fr) auto}
+.pdRow,.pdPrintRow{border-top:1px solid var(--line)}
+.pdRow:hover,.pdPrintRow:hover{background:var(--hover)}
+.pdRow:last-child,.pdPrintRow:last-child{border-radius:0 0 9px 9px}
+.pdRowMain{grid-template-columns:auto minmax(0,1fr)}
+.pdRowMain>div>*{display:block}
+.pdRowMain>div>b{margin:4px 0;font-size:1rem;font-weight:600}
+.pdRowMain:hover b{color:var(--accent)}.pdRowMain>div>span{color:var(--sub);font-size:.925rem;line-height:1.8}
+.pdRowAct{justify-self:end;text-align:end}.pdRowAct .buttons{justify-content:flex-end;margin-top:6px}
+.pdNum,.pdABC,.pdDocs li>b{display:inline-flex;justify-content:center;align-items:center;color:var(--accent);background:var(--mist);font-weight:600;border-radius:6px;font-size:.9rem;min-width:34px;height:32px;align-self:start}
+.pdSub,.pdBoundary,.pdPicks,.pdPromptBar,.pdToggle,.pdExample,.pdPrintRow label,.pdPrintModes label,.pdMarks label,.pdGrade,.pdReason{display:flex;align-items:center;gap:10px}
+.pdSub{flex-wrap:wrap}.pdBoundary{align-items:flex-start;color:var(--sub);font-size:.9rem;line-height:1.8}.pdBoundary .icon{margin-top:4px}
+.pdFact,.pdNote,.pdAnnotation,.pdLegend,.pdReason,.pdPageRange{padding:14px 16px;border-radius:8px;background:var(--soft);margin-top:15px}
+.pdFact,.pdNote{font-size:.955rem}.pdNote b,.pdFact b,.pdAnnotation b,.pdTail>b{color:var(--accent);font-size:.92rem;font-weight:600}
+.pdFact p,.pdNote p{margin:6px 0}.pdProjRows .between,.pdTail{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+.pdProjRows small{margin-left:12px}.pdPanel>.pdSub+h2,.pdPanel>.row+h2{margin-top:12px}
+.pdColumns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:var(--gap);align-items:start}
+.pdRead{display:grid;gap:var(--gap);align-items:start}
+.pdRead>.pdSide{grid-column:2;grid-row:1}.pdRead{grid-template-columns:minmax(0,2.25fr) minmax(288px,1fr)}
+.pdRead>.stack:not(.pdSide){grid-column:1;grid-row:1}
+.pdDocs ol,.pdOutline ol,.pdTree ol{list-style:none;padding:0}
+.pdDocs li{display:flex;gap:13px;border-top:1px solid var(--line);padding:13px 0}.pdDocs li>b{width:30px;min-width:30px;height:28px}.pdDocs li:last-child{padding-bottom:4px}
+.pdSide .pdPanel{padding:18px}.pdWrap .pdSide .buttons{gap:6px 11px}.pdSide .pdPanel h2{font-size:1.04rem}
+.pdSide p,.pdSide li{font-size:.94rem;line-height:1.85}
+.pdRubric>p,.pdRubric details,.pdAssemble p{margin:10px 0}
+.pdOutline li a{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;border-radius:6px;line-height:1.6;font-size:.91rem;color:var(--sub)}
+.pdOutline li a:hover,.pdOutline .pdCurrent{color:var(--accent);background:var(--mist)}
+.pdOutline li a>span:nth-child(2){flex:1}.pdOutline ol{margin:10px -6px}.pdOutline .pdCurrent{font-weight:600}
+.pdWrap details>summary,.pdCompose summary{color:var(--sub);font-weight:550;cursor:pointer;display:flex;align-items:center;gap:9px;justify-content:space-between;list-style:none;padding:7px 0}
+.pdWrap details>summary:hover,.pdCompose summary:hover,.pdWrap details[open]>summary{color:var(--accent)}
+.pdWrap .pdModel>summary,.pdWrap .pdReveal>summary{color:var(--accent);font-size:1rem}
+.pdReveal p,.pdOutline>p{font-size:.9rem;color:var(--sub)}
+.pdWrap details>summary::-webkit-details-marker,.pdCompose summary::-webkit-details-marker{display:none}
+.pdWrap details[open]>summary>.i-chevron-down{transform:rotate(180deg)}
+.pdWrap .pdNote p{color:var(--ink);font-size:1rem}
+.pdWrap input[type=checkbox],.pdCompose input{width:16px;height:16px;accent-color:var(--btn);flex:none;margin:0}
+.pdWrap label,.pdCompose label{cursor:pointer}
+.pdJudge{border:none;padding:0;margin:22px 0 0}
+.pdJudge legend{padding:0;line-height:1.9;font-size:1rem}
+.pdABC{vertical-align:middle;min-width:26px;height:26px;margin-right:10px}
+.pdPicks{margin:11px 0 16px;flex-wrap:wrap;gap:8px}
+.pdPicks label{position:relative;flex:1 1 55px;max-width:115px}
+.pdPicks label>input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pdPicks label>span{display:flex;justify-content:center;align-items:center;min-height:39px;border:1px solid var(--strong);border-radius:7px;font-size:.935rem;font-weight:500;color:var(--sub)}
+.pdPicks label>input:checked+span{border-color:var(--accent);background:var(--mist);color:var(--accent)}
+.pdPicks label>input:focus-visible+span{outline:2px solid var(--accent);outline-offset:3px}
+.pdPicks label>input:disabled{cursor:default}.pdJudge+.pdJudge{margin-top:14px}.pdWrap fieldset+.pdCalc{padding-top:15px;border-top:1px solid var(--line)}
+.pdWrap .pdLegend p+p{margin-top:4px}.pdLegend p b{color:var(--ink)}
+.pdReason{margin:0 0 11px;align-items:flex-start;background:var(--mist);gap:8px;padding:12px 14px}
+.pdReason b,.pdReason .icon,.pdYes{color:var(--accent)}
+.pdReason .icon{margin-top:4px}.pdReason.pdBad{background:var(--soft)}.pdReason.pdBad .icon,.pdReason.pdBad b,.pdNo{color:var(--ink);font-weight:650}
+.pdCalc label{line-height:1.9}.pdCalc .buttons{margin:12px 0}
+.pdWrap textarea,.pdWrap .pdCalc input{padding:12px 14px;border:1px solid var(--strong);border-radius:8px;background:var(--card);color:var(--ink);width:100%;font-size:1rem;line-height:1.85;resize:vertical;outline-color:var(--accent)}
+.pdWrap .pdCalc input{width:150px;padding:6px 12px}
+.pdGrade{border-top:1px solid var(--line);padding-top:17px;margin-top:18px;flex-wrap:wrap;justify-content:space-between}
+.pdGrade p,.pdErr{font-size:.89rem;line-height:1.75;color:var(--sub)}.pdErr:not(:empty){margin-top:10px;color:var(--warn)}
+#pdGraded,#pdTestTitle,.pdPassage{scroll-margin-top:calc(var(--head) + 22px)}
+.pdQuestion{display:block;line-height:1.8;margin:12px 0}
+.pdMeta{margin:4px 0 11px}.pdMarks,.pdPrintModes{display:grid;gap:8px;margin:15px 0}
+.pdMarks label,.pdPrintModes label{align-items:flex-start}.pdMarks label input,.pdPrintModes label input{margin-top:4px!important}
+.pdMarks label span{min-width:0}.pdReveal{margin-top:17px;border-top:1px solid var(--line);padding-top:10px}
+.pdArticle,.pdPractice,.pdModel{padding:clamp(18px,2.8vw,38px)}
+.pdWrap .pdArticle>h2{font-size:1.4rem;margin:15px 0 10px}
+.pdArticle>.pdLead{color:var(--sub);font-size:1.02rem;line-height:1.85;margin-bottom:10px}
+.pdArticle>.pdOpenGrid{margin-bottom:6px}.pdArticle>.pdOpenGrid summary{justify-content:start;color:var(--accent)}
+.pdPassage,.pdFoot,.pdExample>div,.pdReviewParts>div{padding-top:22px;border-top:1px solid var(--line);margin-top:22px}
+.pdPassage .pdSub h3{flex:1;min-width:110px;font-size:1.125rem;color:var(--ink)}
+.pdStory{font-size:1.05rem;color:var(--ink);max-width:48em;margin:12px auto}
+.pdWrap .pdStory p{margin:15px 0;line-height:2;text-align:justify;line-break:strict}
+.pdAnnotation{align-items:flex-start;display:flex;gap:12px;background:var(--mist);margin:18px 0}
+.pdAnnotation b{flex:none;line-height:1.9}.pdAnnotation p,.pdPromptBar p,.pdExample p{line-height:1.85;font-size:.95rem}
+.pdWrap .pdNoNotes .pdAnnotation{display:none}
+.pdUnit{color:var(--sub);display:flex;margin:8px 0}.pdUnit small{margin-left:auto}
+.pdPromptBar{margin:15px 0 7px;padding:14px 17px;background:var(--soft);border-radius:8px;flex-wrap:wrap}.pdPromptBar p{flex:1 1 225px}
+.pdToggle,.pdExample b,.pdCompose{font-size:.9rem;color:var(--sub)}
+.pdExample{align-items:stretch;margin:8px 0 18px;gap:0 20px;flex-wrap:wrap}.pdExample>div{margin:9px 0 0;padding-top:12px;flex:1 1 13rem}.pdExample>div:last-child b{color:var(--accent)}.pdExample p{margin-top:5px}
+.pdFoot>p{margin-top:6px}.pdNoteHelp{margin:0 0 12px}.pdPractice .pdQuestion{font-size:1.21rem;font-weight:570}
+.pdPractice .pdMove{margin-top:16px;justify-content:flex-end}.pdPractice .pdMove>.minor:first-child{margin-right:auto}
+.pdPanel .pdSeq,.pdCompose ol{display:grid;gap:10px;margin:5px 0;padding-left:1.25em}
+.pdWrap .scrollTable table,.pdWrap .pdReportTable table{border-collapse:collapse;font-size:.9rem;line-height:1.8;margin:0;width:100%;min-width:440px}
+.pdWrap .pdReportTable{overflow:auto}.pdWrap .pdReportTable table{min-width:648px}
+.pdTable .scrollTable th,.pdTable .scrollTable td,.pdReportTable td,.pdReportTable th{white-space:normal;padding:11px 12px;text-align:start;line-height:1.8;vertical-align:top;border:0;border-bottom:1px solid var(--line);font-size:.9rem}
+.pdReportTable :is(th,td){padding-left:18px;white-space:nowrap;vertical-align:middle}
+.pdReportTable th,.pdTable th{background:var(--soft);font-weight:550;color:var(--sub)}
+.pdReportTable .pdNo{border-bottom:2px solid var(--sub)}
+.pdWrap .pdTable{min-width:0;overflow:hidden}.pdWrap .pdNet{max-width:580px;margin:10px auto}
+.pdNet svg{width:100%;display:block}.pdWrap figcaption{font-size:.895rem;color:var(--sub);margin:12px 0;line-height:1.75}
+.pdGantt{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px 1px;text-align:center;align-items:center;font-size:.88rem;color:var(--sub)}
+.pdGantt span:not(.pdBar){letter-spacing:-.02em}.pdGantt .pdBar{background:var(--soft);color:var(--sub);border-radius:4px;line-height:1.75;padding:2px;border:1px solid var(--line)}
+.pdGantt .pdBar.pdHot{background:var(--btn);color:white}
+.pdTree li{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-size:.895rem;padding:7px 3px 7px calc(var(--level)*clamp(7px,1vw,14px));border-bottom:1px solid var(--line)}
+.pdTree li b{color:var(--accent);font-weight:540}.pdTree li small{margin-left:auto}
+.pdSide .pdTable,.pdSide .pdTable table{font-size:.85rem}.pdSide .pdGantt{font-size:.78rem}
+.pdSide .pdGantt .pdBar{padding:0}.pdSide .pdTable .scrollTable{margin:5px 0}
+.pdSummary .pdStats>div:first-child{border-left:none}
+.pdSignals{display:grid;gap:20px;grid-template-columns:repeat(2,minmax(0,1fr));margin:20px 0 24px;border-top:1px solid var(--line);padding-top:22px}
+.pdSignals :is(b,span){font-size:.92rem}.pdSignals .meter{margin:10px 0}
+.pdSignals .meter i{max-width:100%}
+.pdPrintModes{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;font-size:.95rem}
+.pdPrintRow{font-size:.93rem;line-height:1.7;flex-wrap:wrap;gap:6px 15px}.pdPrintRow label b{font-weight:550}
+.pdPageRange{display:grid;gap:10px;margin:17px 0}.pdPageRange .pdOpenPdf small{display:none}
+.pdPageRange label{font-size:.89rem;color:var(--sub)}
+.pdBlank{padding:20px 0}.pdReviewParts>div{margin:15px 0;padding-top:12px}
+.pdReviewParts p{white-space:pre-wrap;margin-top:9px}.pdDialog .buttons{margin:14px 0}.pdDialog .pdNote{line-height:1.85}
+.pdCompose{border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:12px}
+.pdCompose a.link,.pdCompose button.minor{display:inline-flex;font-size:.9rem;line-height:1.7;white-space:normal;text-align:left}
+.pdCompose ol{padding-left:1.45em;margin-top:6px}
+@media(min-width:1081px) and (min-height:770px){
+ .pdSide,.pdCaseLeft,.pdPrintLeft{position:sticky;top:calc(var(--head) + 14px);max-height:calc(100dvh - var(--head) - 28px);overflow-y:auto;overscroll-behavior-y:auto;scrollbar-width:thin}
+ .pdRead .pdSide{gap:14px}
+}
+@media(max-width:1210px){
+ .pdFocus{align-items:flex-start;flex-direction:column;gap:14px}
+ .pdFocus .pdStats{margin-top:6px;width:100%;border-top:1px solid var(--line);padding:18px 0 0;justify-content:space-evenly}
+ .pdStats>div{flex:1;padding:0 8px}.pdFocus .pdStats>div:first-child{border:none}
+ .pdWrap .pdStats b{font-size:1rem}
+}
+@media(max-width:1080px){
+ .pdRead,.pdColumns{grid-template-columns:minmax(0,1fr)}
+ .pdRead>.pdSide,.pdRead>.stack:not(.pdSide){grid-column:1;grid-row:auto}
+ .pdRead .pdSide{order:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+ .pdRead .pdSide>.pdAssemble{grid-column:span 2}.pdRead .pdSide>.pdRubric{grid-column:2;grid-row:1}
+ .pdRead .pdSide>.pdOutline{grid-column:1;grid-row:1}
+ .pdColumns:not(.pdPrint){display:flex;flex-direction:column;align-items:stretch}
+ .pdColumns .pdCaseLeft{display:contents}
+ .pdColumns .pdCaseLeft .pdFold{display:block;order:3}
+ .pdCaseLeft .pdDocs{order:-1}
+ .pdPrintList{max-height:none}
+}
+@media(max-width:780px){
+ .pdTool,.pdRow,.pdPrintRow{padding:15px 16px}
+ .pdRead .pdSide{display:flex;align-items:stretch}
+ .pdPromo{padding:16px;gap:11px}
+ .pdTool .buttons{width:100%;gap:10px;align-items:stretch}.pdTool .pdSearch{width:auto;flex:1 0 180px}
+ .pdNav{gap:16px;margin-bottom:16px}.pdRow{grid-template-columns:minmax(0,1fr)}
+ .pdRowAct{justify-self:stretch;display:flex;align-items:center;justify-content:space-between;text-align:left;padding-left:44px;gap:6px;flex-wrap:wrap}
+ .pdRowAct .buttons{margin-top:0}.pdRowMain{gap:10px}
+ .pdRowAct small,.pdStats small{white-space:normal;font-size:.865rem;line-height:1.55}
+ .pdCur h2{font-size:1.25rem}
+ .pdSummary .pdStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 0;text-align:center}
+ .pdSummary .pdStats>div:nth-child(odd){border:none}
+ .pdWrap .pdGrade{align-items:flex-start}
+ .pdArticle,.pdPractice,.pdModel,.pdRead .pdSide .pdPanel{padding:17px 16px}
+ .pdWrap .pdArticle>h2{font-size:1.25rem}
+ .pdWrap .pdStory p{line-height:1.95}
+ .pdWrap .pdStats>div{padding:0 7px;text-align:center;gap:5px}
+ .pdWrap .pdStats b{white-space:normal}
+ .pdTable .scrollTable :is(th,td){padding:9px}
+ .pdWrap .pdUnit small{margin:0}
+ .pdPicks label{max-width:100px}
+ .pdPicks .star{max-width:28px}.pdPicks{gap:6px}
+ .pdNav a{min-height:42px}.pdNav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 7px;overflow:visible}
+ .pdNav a{justify-content:center;padding:6px 1px;gap:4px;font-size:.89rem}
+ .pdAnnotation{display:block}.pdAnnotation b{display:block;margin-bottom:4px}
+}
+@media(max-width:445px){
+ .pdNav a .icon{display:none}
+ .pdSignals{grid-template-columns:minmax(0,1fr)}
+ .pdWrap .pdPanel,.pdFocus{padding:16px 14px}
+ .pdStats>div{flex-basis:0}.pdStats small,.pdWrap .pdStats b{font-size:.865rem}
+ .pdGrade .buttons{width:100%}
+ .pdPicks label>span{font-size:.9rem}
+ .pdPromptBar{padding:12px}.pdWrap .pdStory{font-size:1rem}
+ .pdDocs li{gap:10px}.pdPrintModes{grid-template-columns:minmax(0,1fr)}
+ .pdTree li small{flex-basis:100%;margin-left:0}
+}
+@media print{
+ .pdNav,.pdToggle,.pdPromptBar,.pdWrap>.pdBoundary,.pdRead .pdSide,.pdUnit,.pdArticle .iconBtn,.pdArticle .buttons{display:none!important}
+ .pdRead,.pdColumns{display:block}.pdPanel{border:0}
+ .pdWrap .pdStory p,.pdAnnotation,.pdJudge,.pdDocs li,.pdPrintRow{break-inside:avoid}
+ .pdAnnotation{border-left:2px solid #7d8ba3}
+}
+.pdJump{display:none}
+.pdRubric details,.pdJudge,.pdCalc{scroll-margin-top:calc(var(--head) + 20px)}
+@media screen and (max-width:1080px){
+ .pdJump{display:flex;gap:14px;align-items:center}
+ .pdJump .select{min-width:0;flex:1}
+ .pdJump .select select{width:100%;flex:1;text-overflow:ellipsis;min-height:42px}
+ .pdJump .minor{white-space:nowrap;min-height:42px}
+}

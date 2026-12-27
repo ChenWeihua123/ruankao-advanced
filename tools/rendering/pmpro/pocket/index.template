@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:;connect-src 'none';base-uri 'none';form-action 'none'">
+<title>知序 · 高项随身讲义</title>
+<style>__CSS__</style></head>
+<body><a class="skip" href="#content">移到本页内容</a><header>
+<div class="head wrap"><a class="brand" href="#home">__ICON__<span>知序</span> <span class="slash">/</span> <span class="lite">高项随身讲义</span></a>
+<form role="search" id="searchForm"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.7"/><path d="m15.1 15.1 6 6"/></svg><input id="search" type="search" autocomplete="off" maxlength="90" aria-label="搜索教材、大纲、缩写和题目" placeholder="搜教材页码、考点、缩写"><button class="searchGo">搜索</button></form>
+<div class="tools"><a href="#saved" aria-label="学习记录" class="small">记录<span id="count"></span></a><button id="theme" title="切换外观" aria-label="切换外观">外观</button></div>
+</div><nav class="wrap" aria-label="主导航" id="nav"></nav></header>
+<div class="wrap"><div id="warning" hidden></div><main id="content" tabindex="-1"><noscript>请在浏览器中打开本文件并允许 JavaScript，或从轻量包的讲义文件夹直接打开 PDF。</noscript></main><footer><b>信息系统项目管理师</b>　2023 版大纲 · 清华大学出版社第 4 版教程<br>讲义、图解与模拟题为教学整理，考点回忆和改编题均标明来源。考试安排请以当次官方通知为准。<div class="line"><a href="#info">使用方法</a><a href="#saved">备份与恢复</a><button data-op="up">回到顶部 ↑</button></div></footer></div>
+<div id="say" role="status" aria-live="polite"></div>
+<input type="file" id="backupFile" accept=".json,application/json" hidden>
+<dialog id="restore"><h2>合并学习记录</h2><p id="restoreTip"></p><p>两边都有的题目保留较新的作答。合并前可先导出当前记录。</p><div class="line"><button data-op="export">导出当前记录</button><button data-op="cancel">取消</button><button class="primary" data-op="confirm">合并</button></div></dialog>
+<script id="materials" type="application/json">__DATA__</script>
+<script>__ART__</script>
+<script>__APP__</script></body></html>

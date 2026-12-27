@@ -1,0 +1,96 @@
+;FFMETADATA1
+[CHAPTER]
+TIMEBASE=1/12
+START=0
+END=271
+title=情境判断
+[CHAPTER]
+TIMEBASE=1/12
+START=271
+END=484
+title=参考选择
+[CHAPTER]
+TIMEBASE=1/12
+START=484
+END=667
+title=案例推演
+[CHAPTER]
+TIMEBASE=1/12
+START=667
+END=799
+title=过程路线
+[CHAPTER]
+TIMEBASE=1/12
+START=799
+END=1015
+title=输入    项目管理计划    ·    教材第 349 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1015
+END=1211
+title=输入    项目资金需求    ·    教材第 350 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1211
+END=1407
+title=输入    项目文件    ·    教材第 350 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1407
+END=1624
+title=输入    工作绩效数据    ·    教材第 350 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1624
+END=1822
+title=输入    组织过程资产    ·    教材第 350 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1822
+END=2031
+title=工具与技术    专家判断    ·    教材第 350 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2031
+END=2336
+title=工具与技术    数据分析    ·    教材第 350 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2336
+END=2579
+title=工具与技术    完工尚需绩效指数    ·    教材第 353 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2579
+END=2794
+title=工具与技术    项目管理信息系统    ·    教材第 355 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2794
+END=3023
+title=输出    工作绩效信息    ·    教材第 355 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3023
+END=3266
+title=输出    成本预测    ·    教材第 355 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3266
+END=3479
+title=输出    变更请求    ·    教材第 355 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3479
+END=3690
+title=输出    项目管理计划（更新）    ·    教材第 355 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3690
+END=3898
+title=输出    项目文件（更新）    ·    教材第 356 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3898
+END=4118
+title=回顾与复述

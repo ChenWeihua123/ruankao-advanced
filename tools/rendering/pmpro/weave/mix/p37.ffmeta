@@ -1,0 +1,101 @@
+;FFMETADATA1
+[CHAPTER]
+TIMEBASE=1/12
+START=0
+END=305
+title=情境判断
+[CHAPTER]
+TIMEBASE=1/12
+START=305
+END=539
+title=参考选择
+[CHAPTER]
+TIMEBASE=1/12
+START=539
+END=695
+title=案例推演
+[CHAPTER]
+TIMEBASE=1/12
+START=695
+END=827
+title=过程路线
+[CHAPTER]
+TIMEBASE=1/12
+START=827
+END=1100
+title=输入    项目管理计划    ·    教材第 444 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1100
+END=1322
+title=输入    项目文件    ·    教材第 444 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1322
+END=1531
+title=输入    采购文档    ·    教材第 445 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1531
+END=1723
+title=输入    协议    ·    教材第 445 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1723
+END=1926
+title=输入    事业环境因素    ·    教材第 445 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1926
+END=2122
+title=输入    组织过程资产    ·    教材第 445 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2122
+END=2320
+title=工具与技术    专家判断    ·    教材第 445 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2320
+END=2531
+title=工具与技术    数据收集    ·    教材第 445 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2531
+END=2728
+title=工具与技术    数据分析    ·    教材第 446 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2728
+END=2947
+title=工具与技术    人际关系与团队技能    ·    教材第 446 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2947
+END=3166
+title=工具与技术    提示清单    ·    教材第 446 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3166
+END=3364
+title=工具与技术    会议    ·    教材第 446 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3364
+END=3564
+title=输出    风险登记册    ·    教材第 447 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3564
+END=3767
+title=输出    风险报告    ·    教材第 447 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3767
+END=3984
+title=输出    项目文件（更新）    ·    教材第 447 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3984
+END=4204
+title=回顾与复述

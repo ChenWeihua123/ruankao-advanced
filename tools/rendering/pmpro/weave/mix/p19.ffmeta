@@ -1,0 +1,101 @@
+;FFMETADATA1
+[CHAPTER]
+TIMEBASE=1/12
+START=0
+END=276
+title=情境判断
+[CHAPTER]
+TIMEBASE=1/12
+START=276
+END=472
+title=参考选择
+[CHAPTER]
+TIMEBASE=1/12
+START=472
+END=653
+title=案例推演
+[CHAPTER]
+TIMEBASE=1/12
+START=653
+END=785
+title=过程路线
+[CHAPTER]
+TIMEBASE=1/12
+START=785
+END=994
+title=输入    项目管理计划    ·    教材第 327 页
+[CHAPTER]
+TIMEBASE=1/12
+START=994
+END=1199
+title=输入    项目文件    ·    教材第 327 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1199
+END=1406
+title=输入    工作绩效数据    ·    教材第 327 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1406
+END=1602
+title=输入    组织过程资产    ·    教材第 327 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1602
+END=1826
+title=工具与技术    数据分析    ·    教材第 328 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1826
+END=2039
+title=工具与技术    关键路径法    ·    教材第 328 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2039
+END=2248
+title=工具与技术    项目管理信息系统    ·    教材第 329 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2248
+END=2455
+title=工具与技术    资源优化    ·    教材第 329 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2455
+END=2673
+title=工具与技术    提前量和滞后量    ·    教材第 329 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2673
+END=2887
+title=工具与技术    进度压缩    ·    教材第 329 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2887
+END=3106
+title=输出    工作绩效信息    ·    教材第 329 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3106
+END=3321
+title=输出    进度预测    ·    教材第 329 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3321
+END=3515
+title=输出    变更请求    ·    教材第 329 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3515
+END=3734
+title=输出    项目管理计划（更新）    ·    教材第 329 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3734
+END=3964
+title=输出    项目文件（更新）    ·    教材第 330 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3964
+END=4182
+title=回顾与复述

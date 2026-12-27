@@ -1,0 +1,171 @@
+;FFMETADATA1
+[CHAPTER]
+TIMEBASE=1/12
+START=0
+END=568
+title=表 21-1    单利法下每年用谁做本金    ·    第 609 页
+[CHAPTER]
+TIMEBASE=1/12
+START=568
+END=1168
+title=表 21-2    复利法让上期利息加入本金    ·    第 609 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1168
+END=1852
+title=表 21-3    静态回收期恰好落在年末    ·    第 610 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1852
+END=2474
+title=表 21-4    总投资收益率取达产年息税前利润    ·    第 611 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2474
+END=3176
+title=表 21-5    追加投资怎样进入净现值    ·    第 612 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3176
+END=3949
+title=表 21-6    净现值与净现值率为什么排出相反次序    ·    第 613 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3949
+END=4659
+title=表 21-7    同等产出下用费用现值比成本    ·    第 615 页
+[CHAPTER]
+TIMEBASE=1/12
+START=4659
+END=5392
+title=表 21-8    跨页找动态回收期的转正年份    ·    第 615–616 页
+[CHAPTER]
+TIMEBASE=1/12
+START=5392
+END=6167
+title=表 21-9    产品组合表怎样写线性规划    ·    第 617 页
+[CHAPTER]
+TIMEBASE=1/12
+START=6167
+END=6780
+title=图 21-1    图解法比较可行域的五个顶点    ·    第 618 页
+[CHAPTER]
+TIMEBASE=1/12
+START=6780
+END=7471
+title=表 21-10    运输表先核平衡再找最低运价    ·    第 619 页
+[CHAPTER]
+TIMEBASE=1/12
+START=7471
+END=8095
+title=表 21-11    最小元素法怎样核对初始费用    ·    第 620 页
+[CHAPTER]
+TIMEBASE=1/12
+START=8095
+END=8667
+title=表 21-12    位势法从六个基格解出行列位势    ·    第 620 页
+[CHAPTER]
+TIMEBASE=1/12
+START=8667
+END=9319
+title=表 21-13    位势调整表和检验数的符号    ·    第 621 页
+[CHAPTER]
+TIMEBASE=1/12
+START=9319
+END=9980
+title=表 21-14    沿运输闭回路做两轮调整    ·    第 621 页
+[CHAPTER]
+TIMEBASE=1/12
+START=9980
+END=10714
+title=表 21-15    最优调运表怎样独立验算    ·    第 621 页
+[CHAPTER]
+TIMEBASE=1/12
+START=10714
+END=11433
+title=表 21-16    指派问题用独立零元匹配人员    ·    第 622 页
+[CHAPTER]
+TIMEBASE=1/12
+START=11433
+END=12118
+title=图 21-2    动态规划从终点往回算最短路    ·    第 624 页
+[CHAPTER]
+TIMEBASE=1/12
+START=12118
+END=12875
+title=表 21-17    四百万元怎样在三个项目间分配    ·    第 626 页
+[CHAPTER]
+TIMEBASE=1/12
+START=12875
+END=13451
+title=图 21-3    非负权有向图怎样按标号法推进    ·    第 629 页
+[CHAPTER]
+TIMEBASE=1/12
+START=13451
+END=14106
+title=图 21-4    最短路标号里的距离与前驱    ·    第 630 页
+[CHAPTER]
+TIMEBASE=1/12
+START=14106
+END=14720
+title=图 21-5    树的关键是连通且无环    ·    第 630 页
+[CHAPTER]
+TIMEBASE=1/12
+START=14720
+END=15380
+title=图 21-6    最小生成树要连接每个办公室    ·    第 630 页
+[CHAPTER]
+TIMEBASE=1/12
+START=15380
+END=16056
+title=图 21-7    破圈法五次删边后怎样验算    ·    第 631 页
+[CHAPTER]
+TIMEBASE=1/12
+START=16056
+END=16758
+title=图 21-8    五场对阵图怎样读策略与结果    ·    第 633 页
+[CHAPTER]
+TIMEBASE=1/12
+START=16758
+END=17445
+title=表 21-18    煤炭储备的负收益矩阵和鞍点    ·    第 633 页
+[CHAPTER]
+TIMEBASE=1/12
+START=17445
+END=18077
+title=表 21-19    乐观决策从最好结果中选最大    ·    第 635 页
+[CHAPTER]
+TIMEBASE=1/12
+START=18077
+END=18716
+title=表 21-20    悲观决策如何保住最低收益    ·    第 635 页
+[CHAPTER]
+TIMEBASE=1/12
+START=18716
+END=19372
+title=表 21-21    等可能决策怎样处理并列    ·    第 636 页
+[CHAPTER]
+TIMEBASE=1/12
+START=19372
+END=20012
+title=表 21-22    最小最大悔值从哪一列减    ·    第 636 页
+[CHAPTER]
+TIMEBASE=1/12
+START=20012
+END=20749
+title=表 21-23    已知概率如何求期望利润    ·    第 637 页
+[CHAPTER]
+TIMEBASE=1/12
+START=20749
+END=21453
+title=表 21-24    用期望减风险惩罚看选择如何改变    ·    第 638 页
+[CHAPTER]
+TIMEBASE=1/12
+START=21453
+END=22184
+title=表 21-25    最小期望悔值和完全信息的价值    ·    第 638 页
+[CHAPTER]
+TIMEBASE=1/12
+START=22184
+END=22881
+title=图 21-9    八个小区布线怎样选七条边    ·    第 639 页

@@ -1,0 +1,101 @@
+;FFMETADATA1
+[CHAPTER]
+TIMEBASE=1/12
+START=0
+END=261
+title=情境判断
+[CHAPTER]
+TIMEBASE=1/12
+START=261
+END=467
+title=参考选择
+[CHAPTER]
+TIMEBASE=1/12
+START=467
+END=635
+title=案例推演
+[CHAPTER]
+TIMEBASE=1/12
+START=635
+END=767
+title=过程路线
+[CHAPTER]
+TIMEBASE=1/12
+START=767
+END=974
+title=输入    项目章程    ·    教材第 266 页
+[CHAPTER]
+TIMEBASE=1/12
+START=974
+END=1188
+title=输入    项目管理计划    ·    教材第 267 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1188
+END=1480
+title=输入    项目文件    ·    教材第 267 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1480
+END=1707
+title=输入    验收的可交付成果    ·    教材第 267 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1707
+END=1923
+title=输入    立项管理文件    ·    教材第 267 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1923
+END=2134
+title=输入    协议    ·    教材第 267 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2134
+END=2336
+title=输入    采购文档    ·    教材第 267 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2336
+END=2545
+title=输入    组织过程资产    ·    教材第 268 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2545
+END=2743
+title=工具与技术    专家判断    ·    教材第 268 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2743
+END=2957
+title=工具与技术    数据分析    ·    教材第 268 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2957
+END=3166
+title=工具与技术    会议    ·    教材第 268 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3166
+END=3392
+title=输出    项目文件（更新）    ·    教材第 268 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3392
+END=3607
+title=输出    最终产品、服务或成果    ·    教材第 268 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3607
+END=3878
+title=输出    项目最终报告    ·    教材第 269 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3878
+END=4115
+title=输出    组织过程资产（更新）    ·    教材第 269 页
+[CHAPTER]
+TIMEBASE=1/12
+START=4115
+END=4337
+title=回顾与复述

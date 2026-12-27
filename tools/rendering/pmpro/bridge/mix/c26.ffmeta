@@ -1,0 +1,31 @@
+;FFMETADATA1
+[CHAPTER]
+TIMEBASE=1/12
+START=0
+END=165
+title=开场    读懂那封英文邮件
+[CHAPTER]
+TIMEBASE=1/12
+START=165
+END=501
+title=26.1 两种签收 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=501
+END=748
+title=26.1 两种签收 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=748
+END=1126
+title=26.2 例外落在哪一批 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=1126
+END=1361
+title=26.2 例外落在哪一批 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=1361
+END=1649
+title=合上书再说一遍

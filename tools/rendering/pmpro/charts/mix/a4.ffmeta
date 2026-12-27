@@ -1,0 +1,66 @@
+;FFMETADATA1
+[CHAPTER]
+TIMEBASE=1/12
+START=0
+END=532
+title=图 4-1    信息系统层次架构    ·    第 94 页
+[CHAPTER]
+TIMEBASE=1/12
+START=532
+END=1131
+title=图 4-2    信息系统战略三角    ·    第 95 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1131
+END=1700
+title=图 4-3    竞争优势的三种战略    ·    第 96 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1700
+END=2238
+title=图 4-4    莱维特钻石模型    ·    第 96 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2238
+END=2856
+title=表 4-1    信息系统战略矩阵    ·    第 97 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2856
+END=3422
+title=图 4-5    从战略到信息系统设计    ·    第 98 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3422
+END=4007
+title=表 4-2    架构与基础设施分析框架    ·    第 99 页
+[CHAPTER]
+TIMEBASE=1/12
+START=4007
+END=4552
+title=表 4-3    常见信息系统架构模式    ·    第 100 页
+[CHAPTER]
+TIMEBASE=1/12
+START=4552
+END=5218
+title=图 4-6    DCMM 数据管理能力模型    ·    第 107 页
+[CHAPTER]
+TIMEBASE=1/12
+START=5218
+END=5798
+title=图 4-7    DGI 数据治理框架    ·    第 119 页
+[CHAPTER]
+TIMEBASE=1/12
+START=5798
+END=6407
+title=表 4-4    DAMA-DMBOK2 职能框架    ·    第 119 页
+[CHAPTER]
+TIMEBASE=1/12
+START=6407
+END=7021
+title=图 4-8    IT 运维能力模型    ·    第 120 页
+[CHAPTER]
+TIMEBASE=1/12
+START=7021
+END=7580
+title=图 4-9    智能运维能力框架    ·    第 123 页

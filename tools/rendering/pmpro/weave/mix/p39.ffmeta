@@ -1,0 +1,76 @@
+;FFMETADATA1
+[CHAPTER]
+TIMEBASE=1/12
+START=0
+END=291
+title=情境判断
+[CHAPTER]
+TIMEBASE=1/12
+START=291
+END=509
+title=参考选择
+[CHAPTER]
+TIMEBASE=1/12
+START=509
+END=689
+title=案例推演
+[CHAPTER]
+TIMEBASE=1/12
+START=689
+END=821
+title=过程路线
+[CHAPTER]
+TIMEBASE=1/12
+START=821
+END=1030
+title=输入    项目管理计划    ·    教材第 453 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1030
+END=1278
+title=输入    项目文件    ·    教材第 453 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1278
+END=1485
+title=输入    事业环境因素    ·    教材第 453 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1485
+END=1705
+title=输入    组织过程资产    ·    教材第 454 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1705
+END=1912
+title=工具与技术    专家判断    ·    教材第 454 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1912
+END=2117
+title=工具与技术    数据收集    ·    教材第 454 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2117
+END=2333
+title=工具与技术    人际关系与团队技能    ·    教材第 454 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2333
+END=2578
+title=工具与技术    不确定性表现方式    ·    教材第 454 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2578
+END=2810
+title=工具与技术    数据分析    ·    教材第 454 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2810
+END=3073
+title=输出    项目文件（更新）    ·    教材第 457 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3073
+END=3302
+title=回顾与复述

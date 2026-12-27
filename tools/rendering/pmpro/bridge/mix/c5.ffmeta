@@ -1,0 +1,211 @@
+;FFMETADATA1
+[CHAPTER]
+TIMEBASE=1/12
+START=0
+END=157
+title=开场    分拣线旁的工程师
+[CHAPTER]
+TIMEBASE=1/12
+START=157
+END=413
+title=5.1.1 多等半秒值不值 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=413
+END=624
+title=5.1.1 多等半秒值不值 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=624
+END=925
+title=5.1.2 第一条消息是谁发的 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=925
+END=1143
+title=5.1.2 第一条消息是谁发的 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=1143
+END=1446
+title=5.1.3 退款改了打印机 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=1446
+END=1671
+title=5.1.3 退款改了打印机 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=1671
+END=1948
+title=5.1.4 没运行就发现了错 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=1948
+END=2166
+title=5.1.4 没运行就发现了错 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=2166
+END=2457
+title=5.1.5 先给一所学校试用 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=2457
+END=2666
+title=5.1.5 先给一所学校试用 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=2666
+END=2970
+title=5.1.6 一个规范的试点 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=2970
+END=3208
+title=5.1.6 一个规范的试点 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=3208
+END=3533
+title=5.2.1 一张表建在哪块盘 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=3533
+END=3768
+title=5.2.1 一张表建在哪块盘 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=3768
+END=4063
+title=5.2.2 从旧账提字段 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=4063
+END=4278
+title=5.2.2 从旧账提字段 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=4278
+END=4592
+title=5.2.3 绿色的备份灯 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=4592
+END=4823
+title=5.2.3 绿色的备份灯 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=4823
+END=5102
+title=5.2.4 哪两件事总在一起 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=5102
+END=5318
+title=5.2.4 哪两件事总在一起 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=5318
+END=5611
+title=5.2.5 净重被改写 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=5611
+END=5835
+title=5.2.5 净重被改写 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=5835
+END=6122
+title=5.3.1 三家设备只能选一家 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=6122
+END=6341
+title=5.3.1 三家设备只能选一家 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=6341
+END=6648
+title=5.3.2 能到达，没读懂 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=6648
+END=6861
+title=5.3.2 能到达，没读懂 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=6861
+END=7160
+title=5.3.3 一天能拆成几分钟 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=7160
+END=7378
+title=5.3.3 一天能拆成几分钟 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=7378
+END=7661
+title=5.3.4 像本地函数的远程调用 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=7661
+END=7892
+title=5.3.4 像本地函数的远程调用 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=7892
+END=8191
+title=5.3.5 签收之后自动开票 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=8191
+END=8414
+title=5.3.5 签收之后自动开票 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=8414
+END=8721
+title=5.4.1 安保要等最后一周吗 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=8721
+END=8959
+title=5.4.1 安保要等最后一周吗 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=8959
+END=9259
+title=5.4.2 谁能改与谁改过 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=9259
+END=9474
+title=5.4.2 谁能改与谁改过 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=9474
+END=9818
+title=5.4.3 跨仓切换谁来验 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=9818
+END=10041
+title=5.4.3 跨仓切换谁来验 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=10041
+END=10356
+title=5.4.4 同一张成熟度证书 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=10356
+END=10588
+title=5.4.4 同一张成熟度证书 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=10588
+END=10858
+title=合上书再说一遍

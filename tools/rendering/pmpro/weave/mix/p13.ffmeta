@@ -1,0 +1,71 @@
+;FFMETADATA1
+[CHAPTER]
+TIMEBASE=1/12
+START=0
+END=224
+title=情境判断
+[CHAPTER]
+TIMEBASE=1/12
+START=224
+END=421
+title=参考选择
+[CHAPTER]
+TIMEBASE=1/12
+START=421
+END=547
+title=案例推演
+[CHAPTER]
+TIMEBASE=1/12
+START=547
+END=679
+title=过程路线
+[CHAPTER]
+TIMEBASE=1/12
+START=679
+END=907
+title=输入    项目管理计划    ·    教材第 293 页
+[CHAPTER]
+TIMEBASE=1/12
+START=907
+END=1123
+title=输入    项目文件    ·    教材第 294 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1123
+END=1326
+title=输入    工作绩效数据    ·    教材第 294 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1326
+END=1532
+title=输入    组织过程资产    ·    教材第 294 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1532
+END=1746
+title=工具与技术    数据分析    ·    教材第 294 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1746
+END=1960
+title=输出    工作绩效信息    ·    教材第 294 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1960
+END=2174
+title=输出    变更请求    ·    教材第 294 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2174
+END=2391
+title=输出    项目管理计划（更新）    ·    教材第 294 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2391
+END=2602
+title=输出    项目文件（更新）    ·    教材第 295 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2602
+END=2820
+title=回顾与复述

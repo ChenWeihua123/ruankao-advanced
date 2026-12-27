@@ -1,0 +1,26 @@
+;FFMETADATA1
+[CHAPTER]
+TIMEBASE=1/12
+START=0
+END=141
+title=公交案例 · 删掉最慢的十班车
+[CHAPTER]
+TIMEBASE=1/12
+START=141
+END=626
+title=讲解 · 25　职业道德规范
+[CHAPTER]
+TIMEBASE=1/12
+START=626
+END=1286
+title=利益冲突与统计口径
+[CHAPTER]
+TIMEBASE=1/12
+START=1286
+END=1528
+title=辨析 · 25　职业道德规范
+[CHAPTER]
+TIMEBASE=1/12
+START=1528
+END=1780
+title=解答 · 删掉最慢的十班车

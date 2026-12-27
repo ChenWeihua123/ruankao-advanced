@@ -1,0 +1,86 @@
+;FFMETADATA1
+[CHAPTER]
+TIMEBASE=1/12
+START=0
+END=255
+title=情境判断
+[CHAPTER]
+TIMEBASE=1/12
+START=255
+END=452
+title=参考选择
+[CHAPTER]
+TIMEBASE=1/12
+START=452
+END=572
+title=案例推演
+[CHAPTER]
+TIMEBASE=1/12
+START=572
+END=704
+title=过程路线
+[CHAPTER]
+TIMEBASE=1/12
+START=704
+END=907
+title=输入    项目章程    ·    教材第 282 页
+[CHAPTER]
+TIMEBASE=1/12
+START=907
+END=1101
+title=输入    项目管理计划    ·    教材第 282 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1101
+END=1306
+title=输入    项目文件    ·    教材第 282 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1306
+END=1513
+title=输入    事业环境因素    ·    教材第 283 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1513
+END=1724
+title=输入    组织过程资产    ·    教材第 283 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1724
+END=1926
+title=工具与技术    专家判断    ·    教材第 283 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1926
+END=2127
+title=工具与技术    数据分析    ·    教材第 283 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2127
+END=2319
+title=工具与技术    决策    ·    教材第 283 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2319
+END=2532
+title=工具与技术    人际关系与团队技能    ·    教材第 283 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2532
+END=2736
+title=工具与技术    产品分析    ·    教材第 283 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2736
+END=2967
+title=输出    项目范围说明书    ·    教材第 283 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2967
+END=3197
+title=输出    项目文件（更新）    ·    教材第 284 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3197
+END=3417
+title=回顾与复述

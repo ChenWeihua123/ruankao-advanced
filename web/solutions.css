@@ -1,0 +1,51 @@
+/* 讲评与分问作答 */
+.pmSolveRow{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:9px;padding:17px 21px;border-top:1px solid var(--line)}
+.pmSolveRow:hover,.pmScriptLine:hover,.pmExplain button:hover{background:var(--hover)}
+.pmSolveRow small,.pmSolveRow span:last-child{color:var(--sub);font-size:.88rem;font-variant-numeric:tabular-nums}
+.pmSolveRow small{display:block;margin-top:5px}
+.pmSolveRow span:last-child{display:flex;align-items:center;gap:7px;color:var(--accent)}
+.pmSolveRow b{font-weight:560;line-height:1.5}
+.pmSolveGrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(342px,1fr);align-items:start;gap:18px;overflow-wrap:anywhere}
+.pmSolveGrid>*{min-width:0}
+.pmSolveGrid .stack{gap:16px}
+.pmCinema.panel{overflow:hidden;padding:0}
+.pmCinema video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#151c28;scroll-margin:calc(var(--head) + 20px)}
+.pmTransport{padding:14px 17px}
+.pmTransport .row{gap:12px;flex-wrap:wrap}
+.pmTransport label{font-size:.885rem;display:inline-flex;align-items:center;gap:8px}
+.pmTransport input{margin:0;accent-color:var(--btn);width:16px;height:16px}
+.pmTransport .row+.row{margin-top:10px;color:var(--sub)}
+.pmTransport .minor{font-size:.9rem;display:inline-flex;gap:6px;align-items:center}
+.pmFilmMessage{margin-top:12px;display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;border-top:1px solid var(--line);padding:12px 0 0;font-size:.89rem;color:var(--sub)}
+.pmCues,.pmTabs{display:flex;flex-wrap:wrap;gap:3px}
+.pmTabs{margin-top:14px;background:var(--soft);border-radius:8px;padding:3px}
+.pmCues button,.pmTabs button{font-size:.9rem;min-height:35px;border-radius:6px;padding:5px 10px;color:var(--sub);transition:background .13s}
+.pmCues button:hover,.pmTabs button:hover{background:var(--hover);color:var(--ink)}
+.pmCues button[aria-current=true]{background:var(--tint);color:var(--accent);font-weight:600}
+.pmTabs button{flex:1}
+.pmTabs button[aria-pressed=true]{background:var(--card);color:var(--accent);box-shadow:inset 0 0 0 1px var(--line);font-weight:600}
+.pmSegmented.panel{padding:19px 21px}
+.pmSegmented .pmAsk .buttons{margin-top:12px;gap:9px}
+.pmSegmented .pmAsk label,.pmMoreFilm h2{font-size:1rem}
+.pmSegmented textarea{scroll-margin-block-start:calc(var(--head) + 108px)}
+.pmSegmented .pmSelf{margin-top:11px}
+.pmSegmented .pmSelf .buttons{gap:8px;flex-wrap:wrap}
+.pmSegmented .pmSelf .btn{padding:0 11px}
+.pmSolveGrid .pmExplain{display:grid;gap:7px}
+.pmExplain button{display:block;width:100%;border-radius:8px;padding:10px 13px;text-align:left;color:var(--sub);border:1px solid var(--line)}
+.pmExplain button span,.pmExplain button b{display:block;line-height:1.65;font-size:.935rem}
+.pmExplain button b{color:var(--accent);margin-bottom:3px}
+.pmScriptLine{width:100%;padding:7px 0;display:grid;grid-template-columns:64px 1fr;text-align:left;align-items:start;line-height:1.66;font-size:1rem}
+.pmScriptLine time{color:var(--accent);font-size:.893rem;font-variant-numeric:tabular-nums}
+.pmFilmBelow .pmFullScript h3{border-top:1px solid var(--line);padding:16px 0 5px;display:block}
+.pmSolveGrid .pmFullScript p{margin-top:16px}
+.pmSolveGrid .pmFullScript h3+p{margin-top:0}
+.pmSolveGrid .pmMoreFilm h2{margin:0 0 11px}
+.pmSolveHint{display:flex;align-items:center;gap:7px;color:var(--accent);font-size:.916rem;margin:9px 0 2px;width:max-content;max-width:100%}
+.pmSolveHint:hover{text-decoration:underline}
+.pmSolveGrid .pmFullScript summary{font-size:1rem}
+@media(min-width:1180px){.pmSolveGrid .pmCaseLeft{position:relative}}
+@media(max-width:1060px){.pmSolveGrid{grid-template-columns:minmax(0,1.28fr) minmax(310px,1fr);gap:14px}.pmSegmented.panel{padding:16px}.pmCues button{padding:5px 7px}}
+@media(max-width:860px){.pmSolveGrid{grid-template-columns:minmax(0,1fr)}.pmSolveRow{padding:16px 17px}.pmSolveGrid .pmAnswerCol{scroll-margin-top:calc(var(--head) + 12px)}}
+@media(max-width:520px){.pmSolveRow{grid-template-columns:29px minmax(0,1fr);gap:4px 10px;padding:15px 16px}.pmSolveRow>span:last-child{grid-column:2;gap:5px}.pmSolveRow small{margin-top:3px}.pmSolveRow>span:first-child{align-self:start}.pmTransport{padding:12px 14px}.pmCues button{padding:4px 7px}.pmTabs button{padding:5px}.pmSegmented .pmAsk textarea{min-height:118px}.pmSegmented .pmSelf .btn{padding:0 11px}.pmSegmented .pmAsk .btn{padding:0 12px}.pmFilmMessage{font-size:.89rem}}
+@media print{.pmCinema,.pmSolveGrid button,.pmSolveGrid .pmSelf,.pmTabs{display:none!important}.pmSolveGrid{display:block}.pmSolveGrid .pmCaseLeft{position:static}.pmSegmented .pmAsk[hidden]{display:block!important}}

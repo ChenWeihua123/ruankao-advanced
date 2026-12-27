@@ -1,0 +1,26 @@
+;FFMETADATA1
+[CHAPTER]
+TIMEBASE=1/12
+START=0
+END=522
+title=图 2-1    SDN 体系架构    ·    第 40 页
+[CHAPTER]
+TIMEBASE=1/12
+START=522
+END=1264
+title=表 2-1    4G 与 5G 的主要指标    ·    第 40 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1264
+END=1822
+title=表 2-2    DAS、NAS 与 SAN    ·    第 41–42 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1822
+END=2401
+title=表 2-3    关系型与非关系型数据库    ·    第 45 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2401
+END=2954
+title=图 2-2    数据仓库体系结构    ·    第 46 页

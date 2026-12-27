@@ -1,0 +1,106 @@
+;FFMETADATA1
+[CHAPTER]
+TIMEBASE=1/12
+START=0
+END=277
+title=情境判断
+[CHAPTER]
+TIMEBASE=1/12
+START=277
+END=489
+title=参考选择
+[CHAPTER]
+TIMEBASE=1/12
+START=489
+END=609
+title=案例推演
+[CHAPTER]
+TIMEBASE=1/12
+START=609
+END=741
+title=过程路线
+[CHAPTER]
+TIMEBASE=1/12
+START=741
+END=957
+title=输入    项目管理计划    ·    教材第 369 页
+[CHAPTER]
+TIMEBASE=1/12
+START=957
+END=1168
+title=输入    项目文件    ·    教材第 369 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1168
+END=1364
+title=输入    组织过程资产    ·    教材第 370 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1364
+END=1573
+title=工具与技术    数据收集    ·    教材第 370 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1573
+END=1775
+title=工具与技术    数据分析    ·    教材第 370 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1775
+END=1969
+title=工具与技术    决策技术    ·    教材第 370 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1969
+END=2210
+title=工具与技术    数据表现    ·    教材第 371 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2210
+END=2421
+title=工具与技术    审计    ·    教材第 371 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2421
+END=2641
+title=工具与技术    面向X的设计    ·    教材第 372 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2641
+END=2866
+title=工具与技术    问题解决    ·    教材第 372 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2866
+END=3080
+title=工具与技术    质量改进方法    ·    教材第 372 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3080
+END=3295
+title=输出    质量报告    ·    教材第 372 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3295
+END=3510
+title=输出    测试与评估文件    ·    教材第 372 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3510
+END=3710
+title=输出    变更请求    ·    教材第 372 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3710
+END=3927
+title=输出    项目管理计划（更新）    ·    教材第 372 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3927
+END=4149
+title=输出    项目文件（更新）    ·    教材第 373 页
+[CHAPTER]
+TIMEBASE=1/12
+START=4149
+END=4374
+title=回顾与复述

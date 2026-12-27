@@ -1,0 +1,56 @@
+;FFMETADATA1
+[CHAPTER]
+TIMEBASE=1/12
+START=0
+END=639
+title=表 9-1    范围管理六个过程与成果交接    ·    第 273 页
+[CHAPTER]
+TIMEBASE=1/12
+START=639
+END=1251
+title=图 9-1    规划范围管理的数据流    ·    第 275 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1251
+END=1906
+title=图 9-2    收集需求的数据流    ·    第 277 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1906
+END=2518
+title=图 9-3    横读和逆查需求跟踪矩阵    ·    第 281 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2518
+END=3117
+title=图 9-4    定义范围的数据流    ·    第 282 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3117
+END=3726
+title=图 9-5    创建工作分解结构的数据流    ·    第 284 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3726
+END=4360
+title=图 9-6    逐层分解到工作包    ·    第 286 页
+[CHAPTER]
+TIMEBASE=1/12
+START=4360
+END=4970
+title=图 9-7    以阶段为第二层的工作分解结构    ·    第 286 页
+[CHAPTER]
+TIMEBASE=1/12
+START=4970
+END=5588
+title=图 9-8    以主要可交付成果为第二层的工作分解结构    ·    第 287 页
+[CHAPTER]
+TIMEBASE=1/12
+START=5588
+END=6218
+title=图 9-9    确认范围的数据流    ·    第 289 页
+[CHAPTER]
+TIMEBASE=1/12
+START=6218
+END=6848
+title=图 9-10    控制范围的数据流    ·    第 293 页

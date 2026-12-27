@@ -1,0 +1,14 @@
+# Python 3.12 • optional course-production tools only
+numpy==2.3.5
+Pillow==13.0.0
+scipy==1.17.0
+av==19.1.0
+pypinyin==0.56.0
+sherpa-onnx==2.0.4
+fonttools==4.61.1
+PyMuPDF==1.26.6
+pypdf==6.21.4
+pikepdf==10.19.0
+reportlab==4.4.9
+zopfli==0.4.3
+zxing-cpp==3.2.2

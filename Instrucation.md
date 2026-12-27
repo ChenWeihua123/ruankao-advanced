@@ -1,0 +1,59 @@
+# 云电脑资源与恢复说明
+
+这份清单对应 2026-12-27（UTC）的代码备份。完整项目当时位于 `/workspace/ruankao-advanced`。Git 中保留网页、三科讲义、题库、图示、字幕、动画与渲染代码、分镜数据和自编打印练习册。**视频、音轨、配音原件、教材原件仍在原云电脑。** 重新克隆可以打开网页、查资料和做题。播放和下载本地视频还需要补回媒体文件。
+
+## 先找哪些文件
+
+| 内容 | 原云电脑位置 | 恢复时的用途 |
+| --- | --- | --- |
+| 课程成片 | 项目根目录下的 `web/{media,series,solutions,clinic,workshop,evidence}/` | 277 个 MP4，供网页播放器读取 |
+| 动画讲师音轨 | `web/{atlas,weave,board,bridge,deep,reading}/` | 158 个 M4A，配合网页动画和字幕 |
+| 高项专题成片 | `信息系统项目管理师/高项专题/{全章串讲,图表精讲,过程拆解,绩效推演,考纲跟学,英语精读}/视频/` | 159 个 MP4，用于分章离线观看 |
+| 趣味讲义试播 | `信息系统项目管理师/趣味讲义-从入门到精通/先看两节/` | 2 个 MP4，分别讲信息与比特、关键路径与资源优化 |
+| 教材原件 | `信息系统项目管理师/信息系统项目管理师第四版.pdf` | 本人持有的第 4 版教材，147,949,038 字节。[书目信息](信息系统项目管理师/README.md#备考范围) |
+| 离线包 | `/workspace/知序-软考高级研习室-离线版.zip` | 校验时含 436 个 MP4、158 个 M4A，均与原目录逐文件匹配。未含两节 MG 试播及官方教材 |
+| 随身讲义 | `/workspace/信息系统项目管理师-随身讲义.html` 和 `/workspace/信息系统项目管理师-讲义轻量包.zip` | 独立阅读版和带打印册的轻量包，可从[随身讲义源码](tools/rendering/pmpro/pocket/)继续维护 |
+| 打印原稿 | `/workspace/output/pdf/` | 14 份高项独立打印稿。仓库另有 17 份[网页配套的自编 PDF](web/print/)，包括架构和系分 |
+
+[项目媒体明细](docs/local-media.tsv)列出每个文件相对于项目根目录的路径、字节数和 SHA-256。共 438 个 MP4、158 个 M4A 和 1 份教材，文件数包含多种课程版本。音视频合计 1,747,890,536 字节。[离线导出清单](docs/local-exports.tsv)的路径相对于 `/workspace`。[打印册清单](docs/workbooks.tsv)列出随代码保留的自编练习册。
+
+## 如何恢复已有视频
+
+1. 如只需要做题或读讲义，打开项目根目录的 `index.html` 即可。浏览器的播放进度、错题和笔记需要另行导入。
+2. 拿到原云电脑目录或它的完整副本后，在新仓库根目录运行下列命令。将第一行改为旧目录的实际路径。源目录内应该直接看到 `web/` 和 `信息系统项目管理师/`。
+3. 第一次运行仅核验。第二次运行只复制缺失项，并对复制内容重新计算 SHA-256。已有同名文件若内容不同，会报告冲突并保留原文件。文件数量较多，建议保留至少 2 GB 可用空间。
+
+```bash
+SOURCE=/workspace/ruankao-advanced
+python3 tools/validation/local_media.py --source "$SOURCE"
+python3 tools/validation/local_media.py --source "$SOURCE" --copy
+python3 tools/validation/local_media.py
+```
+
+工具使用 Python 3.11 或以上版本。若在原项目上只核验，可使用 `--root "$SOURCE"`。加 `--quick` 只核对大小，加 `--include-book` 才检查或从本地复制自有教材。脚本不会联网、上传或覆盖。
+
+若只有完整离线 ZIP，先解压到空目录，把 `SOURCE` 设为解压后的 `知序-软考高级研习室`。这个版本的离线包可恢复 594 个媒体文件，工具仍会报告两节试播缺失。它们单独保存在原云电脑的“先看两节”目录。若旧版本校验值和清单不同，请保留两份并先核对版本。
+
+## 如何找到配音和制作材料
+
+[制作目录清单](docs/local-production.tsv)按目录和扩展名汇总音视频、模型、字体与配音附属文件。路径相对于 `/workspace/scratch`，通配符代表同类工作目录。部分记录是硬链接或不同编码版本，字节数不能直接当作独占磁盘空间。课程仍在制作，清单只反映采集当时的文件。
+
+| 路径 | 本地内容 | 仓库中对应的可编辑材料 |
+| --- | --- | --- |
+| `mg/takes/`、`mg/draft/`、`mg/final/` | 趣味讲义配音、配套 DAT、混音、渲染草稿 | [分镜、字幕、台词与剪辑参数](tools/animation/) |
+| `mg/fonts/` | 中文字体，渲染时使用 SC-Regular 和 SC-Bold | [字体准备脚本](tools/animation/fonts/zh.py) |
+| `pmpro/sound/takes/`、`pmpro/work/` | 高项录音、配套 DAT、147 节基础课的混音 | [高项制作程序](tools/rendering/pmpro/) |
+| `pmpro/{clinic,exercise,solutions,trial,charts,weave,board,bridge,deep,terms}/` | 各课程的音轨、合成片、预览片和中间件 | 同名程序目录中的讲稿、题目、时间轴和渲染配置 |
+| `audio/takes/`、`audio/tracks/`、`novocal/` | 三科基础微课的语音、混音和无声画面 | [字幕与混音](tools/subtitles/audio/)及[基础动画](tools/rendering/video/) |
+| `audio/model.int8.onnx`、`audio/tokens.txt`、`asr/`、`asr-core/` | 语音时间校对模型、词表、环境依赖 | [语音核验程序](tools/animation/voice.py)与[复原时间表](tools/subtitles/) |
+
+原音色服务的授权、原始音频、配套 DAT 与本地模型无法从字幕重建。请成对保留同名 WAV 与 DAT。恢复制作环境时优先保留原目录。不要用本仓库内容直接覆盖正在使用的工作目录。
+
+## 其余未提交资料
+
+- 本地参考资料与教材抽取文本存放在 `/workspace/scratch/{pm,arch,sa,sets,more,research}/` 等目录。原始试卷、外部资料、教材 OCR、`pmpro/bridge/idx*.json`、`pmpro/charts/lines.json` 和 `pmpro/weave/raw.json` 均不随代码发布。备考站保留目录、出处、考点整理和原创练习。
+- 网站发布工作区在 `/workspace/sites/ke-du/` 和 `/workspace/sites/zhixu-mg/`。站点授权、历史构建归档、部署凭据、原始附件、会话缓存、安装包和本机调试日志不在 Git 中。仓库权限与已发布站点的访问权限分别管理。
+- 学习记录、错题、草稿和笔记存放于当前浏览器，站点使用 `zhixu-study-v1`。请在原浏览器的“学习设置”选择“导出备份”，将 JSON 单独保存。导入会替换新浏览器中已有的学习记录。
+- 原云电脑被回收时，清单本身不能还原遗失的字节。离线 ZIP 与原件位于同一个工作区，也会受到同一环境故障影响。
+
+[返回资料首页](README.md) · [启动与验证](DEPLOYMENT.md) · [备份范围和维护说明](docs/README.md)

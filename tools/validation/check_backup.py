@@ -1,0 +1,190 @@
+"""Audit the Git index (the exact content that will be committed). No network calls."""
+import ast
+import csv
+import hashlib
+import io
+import json
+from pathlib import Path, PurePosixPath
+import posixpath
+import re
+import subprocess
+import sys
+import warnings
+from collections import Counter
+from urllib.parse import unquote
+
+ROOT = Path(__file__).resolve().parents[2]
+ALLOWED = {'.js','.cjs','.mjs','.ts','.jsx','.tsx','.css','.html','.md','.srt','.vtt','.svg','.txt',
+           '.json','.jsonl','.py','.ffmeta','.sh','.tsv','.png','.webp','.pdf','.template','.toml','.yaml','.yml'}
+BAD = re.compile(
+    rb'(?i)(?:\bgh[pousr]_[a-z0-9]{24,}|github_pat_[a-z0-9_]{30,}|\bsk-(?:proj-)?[a-z0-9_-]{24,}'
+    rb'|\b(?:AKIA|ASIA)[A-Z0-9]{16}\b|\bAIza[\w-]{30,}|\bxox[baprs]-[\w-]{24,}'
+    rb'|BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY|https?://[^/\s@:]{1,70}:[^/\s@]{1,96}@'
+    rb'|[?&](?:access_token|x-amz-signature|signature)=[a-z0-9_.%+-]{12,}'
+    rb'|\b(?:authorization|API[_-]?KEY|secret|password|token)\s*["\x27]?\s*[:=]\s*["\x27](?:bearer )?[a-z0-9._+/=-]{15,}'
+    rb'|data:(?:audio|video|application/(?:zip|pdf|octet-stream))[^,\r\n]{0,48};base64,[A-Za-z0-9+/]{20,})'
+)
+LOCAL = re.compile(r'\]\(([^)\n]+)\)')
+PATTERN = re.compile(r'(\d+)\n(\d{2}:[0-5]\d:[0-5]\d,\d{3}) --> (\d{2}:[0-5]\d:[0-5]\d,\d{3})\n(.+)',re.S)
+
+
+def git(*args, **kwargs):
+    return subprocess.check_output(['git','-C',str(ROOT),*args], **kwargs)
+
+
+def indexed():
+    for row in git('ls-files','--stage','-z').split(b'\0'):
+        if not row:
+            continue
+        meta, name = row.split(b'\t',1)
+        mode, object_id, stage = meta.split()
+        if stage != b'0' or mode not in (b'100644', b'100755'):
+            raise ValueError('未合并的记录、符号链接或子模块 ' + name.decode())
+        yield name.decode(), object_id
+
+
+def blob(proc, oid):
+    proc.stdin.write(oid+b'\n')
+    proc.stdin.flush()
+    header=proc.stdout.readline().split()
+    if len(header)!=3 or header[1]!=b'blob' or header[0]!=oid:
+        raise ValueError('读取 Git 对象失败')
+    n=int(header[2])
+    if n > 8 * 1024 * 1024:
+        raise ValueError('单文件超过备份约定的 8 MiB')
+    data=proc.stdout.read(n)
+    if len(data)!=n or proc.stdout.read(1)!=b'\n':
+        raise ValueError('内容被截断')
+    return data
+
+
+def timestamp(value):
+    h,m,s,ms=map(int,re.split('[:,]',value))
+    return ((h*60+m)*60+s)*1000+ms
+
+
+def check_subtitles(text):
+    prev=0
+    items=re.split(r'\n\s*\n',text.replace('\r','').strip())
+    for index, block in enumerate(items,1):
+        m=PATTERN.fullmatch(block)
+        if not m or int(m[1])!=index or not m[4].strip():
+            raise ValueError(f'字幕格式错误，序号 {index}')
+        a,b=timestamp(m[2]),timestamp(m[3])
+        if a<prev or b<=a:
+            raise ValueError(f'字幕重叠或倒序，序号 {index}')
+        prev=b
+    return len(items)
+
+
+def manifest(data):
+    result={}
+    for row in csv.DictReader(io.StringIO(data.decode()), delimiter='\t'):
+        path = PurePosixPath(row['path'])
+        if path.is_absolute() or '..' in path.parts or str(path) in result:
+            raise ValueError('清单路径无效 ' + str(path))
+        result[str(path)]=(int(row['bytes']),row['sha256'])
+    return result
+
+
+def main():
+    paths=dict(indexed())
+    required=['.gitignore','README.md','AGENTS.md','Instrucation.md','DEPLOYMENT.md','PROGRESS.md','ROADMAP.md',
+              'docs/local-media.tsv','docs/local-production.tsv','docs/workbooks.tsv','index.html','web/index.html',
+              'web/data/pm.js','web/data/arch.js','web/data/sa.js','信息系统项目管理师/考试大纲.md',
+              '信息系统项目管理师/高项专题/README.md','系统分析师/README.md','系统架构设计师/README.md',
+              'tools/animation/runG.cjs','tools/animation/render.cjs','tools/animation/captions.py',
+              'tools/rendering/pmpro/animate.py','tools/subtitles/restore_timings.py']
+    missing=set(required)-paths.keys()
+    if missing:
+        raise ValueError('缺少必备文件 '+str(sorted(missing)))
+    test=['web/series/a.Mp4','x/样片.m4A','folder/intro.WAV','foo.zip','tmp.mp3','lesson.webm',
+          'draft/voice.dat','video.mov','课本.pdf','web/print/unknown.pdf','.env.local','.env.production',
+          'keys/private.pem','node_modules/example.js','用户-我的笔记.md','知序-学习备份-2026-01-01.json',
+          'tools/animation/takes/clip.wav','tools/rendering/pmpro/bridge/idx0.json','机密/credentials.json']
+    def ignored(seq):
+        query=('\0'.join(seq)+'\0').encode()
+        p=subprocess.run(['git','check-ignore','-z','--no-index','--stdin'], cwd=ROOT,input=query,stdout=subprocess.PIPE,check=False)
+        if p.returncode not in (0,1):
+            raise ValueError('git check-ignore 执行失败')
+        return {s.decode() for s in p.stdout.split(b'\0') if s}
+    bad_rules=set(test)-ignored(test)
+    if bad_rules:
+        raise ValueError('未被 .gitignore 拦截 '+str(sorted(bad_rules)))
+    ignored_index=ignored(paths)
+    if ignored_index:
+        raise ValueError('Git 已跟踪被忽略的文件 '+str(sorted(ignored_index)[:8]))
+    dirs = {str(q) for name in paths for q in PurePosixPath(name).parents}
+    tally=Counter()
+    # Git reads ignore rules from the working tree. They must match the staged policy.
+    if subprocess.run(['git','-C',str(ROOT),'diff','--quiet','--','.gitignore']).returncode:
+        raise ValueError('请确保工作区的 .gitignore 与暂存区版本一致')
+    with subprocess.Popen(['git','-C',str(ROOT),'cat-file','--batch'],stdin=subprocess.PIPE,stdout=subprocess.PIPE) as proc:
+        try:
+            local=manifest(blob(proc,paths['docs/local-media.tsv']))
+            prints=manifest(blob(proc,paths['docs/workbooks.tsv']))
+            if local.keys() & paths.keys() or len(local)!=len(ignored(local)):
+                raise ValueError('有应保留在本地的文件未受保护或已被 Git 跟踪')
+            if set(prints)!={s for s in paths if s.endswith('.pdf')} or len(prints)!=17:
+                raise ValueError('自编讲义与审核清单不一致')
+            for path,oid in paths.items():
+                data=blob(proc,oid)
+                suffix=PurePosixPath(path).suffix.lower()
+                if suffix not in ALLOWED and path not in ('.gitignore','.gitattributes','.env.example','.editorconfig'):
+                    raise ValueError('不在备份文件类型清单 ' + path)
+                if data[4:8]==b'ftyp' or data.startswith((b'ID3',b'OggS',b'fLaC',b'PK\x03\x04',b'\x1aE\xdf\xa3',b'OAILAT')) or data[8:12] in (b'WAVE',b'AVI '):
+                    raise ValueError('检测到媒体或压缩包 ' + path)
+                tally['bytes']+=len(data)
+                tally[suffix]+=1
+                if suffix=='.pdf':
+                    if (not path.startswith('web/print/') or not data.startswith(b'%PDF-') or
+                            prints.get(path)!=(len(data),hashlib.sha256(data).hexdigest())):
+                        raise ValueError('未经审核的 PDF ' + path)
+                    continue
+                if suffix in ('.png','.webp'):
+                    if not (data.startswith(b'\x89PNG\r\n\x1a\n') if suffix=='.png' else data[:4]==b'RIFF' and data[8:12]==b'WEBP'):
+                        raise ValueError('图片格式不符 ' + path)
+                    continue
+                if BAD.search(data) or b'\x00' in data:
+                    raise ValueError('疑似凭据、内嵌媒体或异常二进制内容 ' + path)
+                text=data.decode('utf-8-sig')
+                if suffix=='.json':
+                    json.loads(text)
+                elif suffix=='.jsonl':
+                    for line in text.splitlines():
+                        if line.strip():
+                            json.loads(line)
+                elif suffix=='.py':
+                    with warnings.catch_warnings():
+                        warnings.simplefilter('ignore', SyntaxWarning)
+                        ast.parse(text,filename=path)
+                elif suffix=='.srt':
+                    try:
+                        n=check_subtitles(text)
+                    except ValueError as exc:
+                        raise ValueError(f'{path} {exc}') from exc
+                    if not path.startswith('tools/'):
+                        tally['course_srt']+=1
+                        tally['cues']+=n
+                elif suffix=='.md' and not path.startswith('tools/'):
+                    for target in LOCAL.findall(text):
+                        url=target.partition('#')[0]
+                        if not url or url.startswith(('https://','http://','mailto:')):
+                            continue
+                        filename=posixpath.normpath(posixpath.join(posixpath.dirname(path),unquote(url)))
+                        if filename not in paths and filename not in local and filename not in dirs:
+                            raise ValueError(f'无法解析的本地链接 {path} → {target}')
+                        tally['links']+=1
+        finally:
+            proc.stdin.close()
+    if proc.returncode:
+        raise ValueError('Git 对象读取失败')
+    print(f"通过 · {len(paths):,} 个文件，{tally['bytes']/2**20:.2f} MiB，{len(local)} 项本地资源不在提交中")
+    print(f"课程字幕 {tally['course_srt']} 份，{tally['cues']:,} 条。核对 {tally['links']:,} 个本地链接与 {len(prints)} 份自编讲义。")
+
+
+if __name__=='__main__':
+    try:
+        main()
+    except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+        sys.exit(str(exc))

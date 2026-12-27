@@ -1,0 +1,161 @@
+;FFMETADATA1
+[CHAPTER]
+TIMEBASE=1/12
+START=0
+END=605
+title=表 5-1    UML 的结构    ·    第 133 页
+[CHAPTER]
+TIMEBASE=1/12
+START=605
+END=1097
+title=表 5-2    UML 中的四类事物    ·    第 133–134 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1097
+END=1678
+title=表 5-3    UML 2.0 的十四种图    ·    第 134–135 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1678
+END=2255
+title=表 5-4    构建用例模型的阶段    ·    第 136–137 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2255
+END=2812
+title=表 5-5    类之间的关系    ·    第 137–138 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2812
+END=3416
+title=图 5-1    软件过程能力成熟度层次    ·    第 145 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3416
+END=4053
+title=表 5-6    CSMM 成熟度等级的总体特征    ·    第 145–146 页
+[CHAPTER]
+TIMEBASE=1/12
+START=4053
+END=4685
+title=表 5-7    CSMM 能力域与成熟度等级    ·    第 146 页
+[CHAPTER]
+TIMEBASE=1/12
+START=4685
+END=5218
+title=表 5-8    概念模型的基本元素    ·    第 147 页
+[CHAPTER]
+TIMEBASE=1/12
+START=5218
+END=5786
+title=表 5-9    从概念模型到关系模型    ·    第 148 页
+[CHAPTER]
+TIMEBASE=1/12
+START=5786
+END=6399
+title=图 5-2    元数据体系与类型    ·    第 150 页
+[CHAPTER]
+TIMEBASE=1/12
+START=6399
+END=7014
+title=表 5-10    数据元制定的基本过程    ·    第 151–152 页
+[CHAPTER]
+TIMEBASE=1/12
+START=7014
+END=7564
+title=表 5-11    存储管理的主要内容    ·    第 154 页
+[CHAPTER]
+TIMEBASE=1/12
+START=7564
+END=8088
+title=图 5-3    数据质量评价过程    ·    第 156 页
+[CHAPTER]
+TIMEBASE=1/12
+START=8088
+END=8635
+title=图 5-4    数据清理流程    ·    第 157 页
+[CHAPTER]
+TIMEBASE=1/12
+START=8635
+END=9149
+title=图 5-5    数据集成系统模型    ·    第 157 页
+[CHAPTER]
+TIMEBASE=1/12
+START=9149
+END=9758
+title=图 5-6    数据挖掘的五个阶段    ·    第 158 页
+[CHAPTER]
+TIMEBASE=1/12
+START=9758
+END=10304
+title=图 5-7    数据可视化与相关学科    ·    第 159 页
+[CHAPTER]
+TIMEBASE=1/12
+START=10304
+END=10860
+title=表 5-12    七类数据可视化方式    ·    第 159–160 页
+[CHAPTER]
+TIMEBASE=1/12
+START=10860
+END=11372
+title=表 5-13    数据库安全威胁分类    ·    第 161 页
+[CHAPTER]
+TIMEBASE=1/12
+START=11372
+END=11936
+title=表 5-14    数据库安全对策    ·    第 161–162 页
+[CHAPTER]
+TIMEBASE=1/12
+START=11936
+END=12523
+title=图 5-8    网络集成的十个子系统    ·    第 164 页
+[CHAPTER]
+TIMEBASE=1/12
+START=12523
+END=13181
+title=图 5-9    从多种语言看 .NET 开发框架    ·    第 168 页
+[CHAPTER]
+TIMEBASE=1/12
+START=13181
+END=13807
+title=图 5-10    从互连、互通到互操作    ·    第 169 页
+[CHAPTER]
+TIMEBASE=1/12
+START=13807
+END=14497
+title=图 5-11    业务应用、安全系统与工程的关系    ·    第 171 页
+[CHAPTER]
+TIMEBASE=1/12
+START=14497
+END=15189
+title=图 5-12    信息安全空间的三条坐标轴    ·    第 172 页
+[CHAPTER]
+TIMEBASE=1/12
+START=15189
+END=15774
+title=图 5-13    安全系统工程的三个过程    ·    第 176 页
+[CHAPTER]
+TIMEBASE=1/12
+START=15774
+END=16366
+title=图 5-14    安全工程实施中的协调与反馈    ·    第 176 页
+[CHAPTER]
+TIMEBASE=1/12
+START=16366
+END=16995
+title=图 5-15    安全风险如何综合评估    ·    第 177 页
+[CHAPTER]
+TIMEBASE=1/12
+START=16995
+END=17584
+title=图 5-16    从验证证据构建保证论据    ·    第 177 页
+[CHAPTER]
+TIMEBASE=1/12
+START=17584
+END=18292
+title=表 5-15    五级公共特性与通用实施    ·    第 179–180 页
+[CHAPTER]
+TIMEBASE=1/12
+START=18292
+END=18856
+title=图 5-17    能力等级的递进与评价边界    ·    第 180 页

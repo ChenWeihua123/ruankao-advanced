@@ -1,0 +1,61 @@
+;FFMETADATA1
+[CHAPTER]
+TIMEBASE=1/12
+START=0
+END=145
+title=开场    试点能铺多远
+[CHAPTER]
+TIMEBASE=1/12
+START=145
+END=435
+title=7.1 先开工再申请吗 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=435
+END=659
+title=7.1 先开工再申请吗 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=659
+END=963
+title=7.2.1 实验室外的一小时 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=963
+END=1201
+title=7.2.1 实验室外的一小时 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=1201
+END=1522
+title=7.2.2 只做设备比选 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=1522
+END=1767
+title=7.2.2 只做设备比选 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=1767
+END=2062
+title=7.2.3 补贴本来就会涨 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=2062
+END=2276
+title=7.2.3 补贴本来就会涨 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=2276
+END=2592
+title=7.3 银行又算了一遍 · 判断与证据
+[CHAPTER]
+TIMEBASE=1/12
+START=2592
+END=2819
+title=7.3 银行又算了一遍 · 讲解
+[CHAPTER]
+TIMEBASE=1/12
+START=2819
+END=3086
+title=合上书再说一遍

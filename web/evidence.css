@@ -1,0 +1,71 @@
+/* 案例联训 */
+#evCatalog .cxChapTitle b,.evRow,.evRef,.evTrap,.evPoint,.evBlank,#evExercise .evPrev p{overflow-wrap:anywhere;line-height:1.8}
+#evCatalog .cxNo{font-weight:600;letter-spacing:0;font-size:.87rem}
+#evCatalog+.pmHint{margin:15px 0}
+#evTopic,#evScope{max-width:min(264px,56vw);text-overflow:ellipsis;overflow:hidden}
+#evExercise [hidden]{display:none!important}
+#evExercise .row,.evColumns .row,.evComparison .row,#evFilm .row{gap:10px;flex-wrap:wrap}
+#evExercise .evPrompt{font-size:clamp(1.04rem,1.9vw,1.2rem);line-height:1.85;margin:12px 0 24px;color:var(--ink)}
+#evExercise .wkTitle{margin:18px 0 8px}
+#evExercise small,#evFilm small,.evWeak small,.evRow small,#evHint label small{font-size:.875rem;color:var(--sub);font-variant-numeric:tabular-nums}
+#evExercise .pmPair small,#evFilm .pmPair small{flex:none}
+#evExercise details summary,.evRef summary{cursor:pointer;padding:7px 0;font-size:.93rem;color:var(--sub)}
+#evExercise summary:hover,.evDuo a:hover{color:var(--accent)}
+#evCheck,#evSave,#evHint,.evRead,#evFilm video{scroll-margin-top:calc(var(--head) + 16px)}
+.evPoint,.evBlank{font-size:1rem;display:grid;grid-template-columns:21px minmax(0,1fr);gap:11px;padding:13px 15px;cursor:pointer;border:1px solid var(--line);border-radius:9px}
+.evPoint:has(input:checked){background:var(--mist);border-color:var(--tertiary)}
+#evExercise .evPoint small,#evHint label small,.evpoints small{display:block;color:var(--accent);font-weight:550;margin-bottom:4px}
+.evPoint input{width:19px;height:19px;accent-color:var(--accent);margin-top:3px}
+.evPoint strong,.evpoints strong{font-weight:600}
+.evChecks,#evHint{display:grid;gap:10px;margin:15px 0}
+.evBlank{display:block;cursor:text;border:0;background:var(--soft)}
+.evBlank input{min-width:0;width:min(145px,100%);padding:4px 5px;background:var(--card);color:var(--ink);border:1px solid var(--strong);border-radius:6px;margin:0 4px;font:inherit}
+.evBlank input[aria-invalid=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.evTrap{background:var(--soft);padding:13px 15px;border-radius:8px;font-size:1rem;margin:16px 0;color:var(--ink)}
+.evTrap b{font-weight:600;margin-right:13px}
+.evSwap,.evRef,.evPrev,.evRead{border-top:1px solid var(--line);padding:15px 0 0;margin:16px 0}
+.evRead{margin:10px 0 14px}
+.evRead h4,.evRef h3,.evpoints h3{font-size:1rem;font-weight:600}
+.evPrev p{white-space:pre-wrap}
+#evExercise .evRead p,#evSaved p,#evExercise .evPrev p{font-size:1rem;color:var(--ink);line-height:1.84;margin:5px 0 9px}
+.evRead ol{padding-left:23px;margin:3px 0 9px;font-size:.95rem;color:var(--sub)}
+.evRead .buttons{margin-top:8px}
+#evRecord,#evSaved{margin:20px 0;font-size:1rem}
+#evSaved{border:1px solid var(--strong);border-radius:10px;padding:11px 15px}
+#evSaved>.row{margin-top:12px}
+#evFilm .evpoints p{font-size:1rem;color:var(--ink);line-height:1.8;margin:14px 0}
+#evFilm .evpoints small{color:var(--accent)}
+#evFilm .cxFilmCaption h3{margin-top:12px;font-size:1rem}
+#evFilm .cxCues{max-height:420px}
+.evColumns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.evWeak{display:grid;gap:4px;padding:16px 0 8px;font-size:1rem}
+.evWeak+.evWeak,.evDuo{border-top:1px solid var(--line)}
+.evWeak .meter{display:block}
+.evDuo{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr 1fr;align-items:center;gap:10px;padding:14px 0;font-size:1rem;line-height:1.75;overflow-wrap:anywhere}
+.evDuo a.minor{display:block;font-size:.94rem}
+.evDuo small{display:block;color:var(--muted);font-size:.875rem}
+.evComparison{margin:18px 0}
+#evPaper .wkLines{min-height:58px}
+#evPaper .cxPaperBox p{line-height:1.86}
+@media(max-width:930px){.evColumns{grid-template-columns:1fr}.evDuo{grid-template-columns:1fr 1fr}.evDuo b{grid-column:1/-1}}
+@media(max-width:660px){
+ #evScope{max-width:100%;width:100%}
+ #evCatalog .cxChapter .buttons{flex-wrap:wrap}
+ #evCatalog .cxListing .evRow{grid-template-columns:1fr auto;gap:10px}
+ #evCatalog .cxListing .evRow>svg{display:none}
+ .evRow small,#evCatalog .evRow small{font-size:.875rem}
+ .evPoint{padding:12px;gap:7px}
+ #evRecord .buttons{gap:7px}
+ #evFilm .cxStepper .btn{font-size:.875rem}
+}
+@media(max-width:400px){
+ #evCatalog .cxListing .evRow,.evRow{grid-template-columns:1fr}
+ .evDuo{grid-template-columns:1fr}
+ .evRow>small,#evCatalog .cxListing .evRow>small{display:block}
+}
+@media print{
+ #evPaper .wkLines{height:17mm;border-bottom:1px solid #aaa;color:#444}
+ #evPaper .cxPaperBox p{line-height:1.65}
+ #evPaper .cxPaperBox{break-inside:avoid}
+ #evExercise .buttons,#evExercise .wkReveal,#evRecord,#evSaved{display:none}
+}

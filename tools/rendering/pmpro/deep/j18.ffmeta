@@ -1,0 +1,476 @@
+;FFMETADATA1
+[CHAPTER]
+TIMEBASE=1/12
+START=0
+END=143
+title=公交案例 · 准点率与候车时间
+[CHAPTER]
+TIMEBASE=1/12
+START=143
+END=652
+title=讲解 · 18.1.1　干系人绩效域 · 绩效要点
+[CHAPTER]
+TIMEBASE=1/12
+START=652
+END=1240
+title=第 520 页　八个绩效域如何同场出现
+[CHAPTER]
+TIMEBASE=1/12
+START=1240
+END=1780
+title=第 521 页　促进参与的五步循环
+[CHAPTER]
+TIMEBASE=1/12
+START=1780
+END=2038
+title=辨析 · 18.1.1　干系人绩效域 · 绩效要点
+[CHAPTER]
+TIMEBASE=1/12
+START=2038
+END=2521
+title=讲解 · 18.1.2　干系人绩效域 · 与其他绩效域的相互作用
+[CHAPTER]
+TIMEBASE=1/12
+START=2521
+END=3085
+title=第 522 页　干系人如何牵动其他域
+[CHAPTER]
+TIMEBASE=1/12
+START=3085
+END=3337
+title=辨析 · 18.1.2　干系人绩效域 · 与其他绩效域的相互作用
+[CHAPTER]
+TIMEBASE=1/12
+START=3337
+END=3802
+title=讲解 · 18.1.3　干系人绩效域 · 执行效果检查
+[CHAPTER]
+TIMEBASE=1/12
+START=3802
+END=4378
+title=第 522 页　用证据检验认同
+[CHAPTER]
+TIMEBASE=1/12
+START=4378
+END=4628
+title=辨析 · 18.1.3　干系人绩效域 · 执行效果检查
+[CHAPTER]
+TIMEBASE=1/12
+START=4628
+END=5027
+title=讲解 · 18.2.1　团队绩效域 · 绩效要点
+[CHAPTER]
+TIMEBASE=1/12
+START=5027
+END=5591
+title=第 523 页　让坏消息能被说出来
+[CHAPTER]
+TIMEBASE=1/12
+START=5591
+END=6131
+title=第 524 页　领导者如何检验直觉
+[CHAPTER]
+TIMEBASE=1/12
+START=6131
+END=6707
+title=第 525 页　情商四格如何应用
+[CHAPTER]
+TIMEBASE=1/12
+START=6707
+END=6949
+title=辨析 · 18.2.1　团队绩效域 · 绩效要点
+[CHAPTER]
+TIMEBASE=1/12
+START=6949
+END=7433
+title=讲解 · 18.2.2　团队绩效域 · 与其他绩效域的相互作用
+[CHAPTER]
+TIMEBASE=1/12
+START=7433
+END=8021
+title=第 526 页　团队技能在哪些域起作用
+[CHAPTER]
+TIMEBASE=1/12
+START=8021
+END=8227
+title=辨析 · 18.2.2　团队绩效域 · 与其他绩效域的相互作用
+[CHAPTER]
+TIMEBASE=1/12
+START=8227
+END=8717
+title=讲解 · 18.2.3　团队绩效域 · 执行效果检查
+[CHAPTER]
+TIMEBASE=1/12
+START=8717
+END=9269
+title=第 526 页　高绩效看哪些证据
+[CHAPTER]
+TIMEBASE=1/12
+START=9269
+END=9524
+title=辨析 · 18.2.3　团队绩效域 · 执行效果检查
+[CHAPTER]
+TIMEBASE=1/12
+START=9524
+END=9998
+title=讲解 · 18.3.1　开发方法和生命周期绩效域 · 绩效要点
+[CHAPTER]
+TIMEBASE=1/12
+START=9998
+END=10550
+title=第 527 页　多次交付等于定期吗
+[CHAPTER]
+TIMEBASE=1/12
+START=10550
+END=11102
+title=第 528 页　反复调优还是逐块增加
+[CHAPTER]
+TIMEBASE=1/12
+START=11102
+END=11654
+title=第 529 页　先想清哪种风险
+[CHAPTER]
+TIMEBASE=1/12
+START=11654
+END=12206
+title=第 530 页　一个中心四种交付
+[CHAPTER]
+TIMEBASE=1/12
+START=12206
+END=12417
+title=辨析 · 18.3.1　开发方法和生命周期绩效域 · 绩效要点
+[CHAPTER]
+TIMEBASE=1/12
+START=12417
+END=12851
+title=讲解 · 18.3.2　开发方法和生命周期绩效域 · 与其他绩效域的相互作用
+[CHAPTER]
+TIMEBASE=1/12
+START=12851
+END=13391
+title=第 531 页　生命周期怎样影响其他域
+[CHAPTER]
+TIMEBASE=1/12
+START=13391
+END=13631
+title=辨析 · 18.3.2　开发方法和生命周期绩效域 · 与其他绩效域的相互作用
+[CHAPTER]
+TIMEBASE=1/12
+START=13631
+END=14132
+title=讲解 · 18.3.3　开发方法和生命周期绩效域 · 执行效果检查
+[CHAPTER]
+TIMEBASE=1/12
+START=14132
+END=14696
+title=第 532 页　选型是否合适如何证明
+[CHAPTER]
+TIMEBASE=1/12
+START=14696
+END=14925
+title=辨析 · 18.3.3　开发方法和生命周期绩效域 · 执行效果检查
+[CHAPTER]
+TIMEBASE=1/12
+START=14925
+END=15397
+title=讲解 · 18.4.1　规划绩效域 · 绩效要点
+[CHAPTER]
+TIMEBASE=1/12
+START=15397
+END=15949
+title=第 533 页　精确不一定准确
+[CHAPTER]
+TIMEBASE=1/12
+START=15949
+END=16513
+title=第 534 页　故事点能直接换小时吗
+[CHAPTER]
+TIMEBASE=1/12
+START=16513
+END=17053
+title=第 535 页　计划之间能否对上
+[CHAPTER]
+TIMEBASE=1/12
+START=17053
+END=17319
+title=辨析 · 18.4.1　规划绩效域 · 绩效要点
+[CHAPTER]
+TIMEBASE=1/12
+START=17319
+END=17689
+title=讲解 · 18.4.2　规划绩效域 · 与其他绩效域的相互作用
+[CHAPTER]
+TIMEBASE=1/12
+START=17689
+END=18277
+title=第 536 页　计划与度量如何互相修正
+[CHAPTER]
+TIMEBASE=1/12
+START=18277
+END=18523
+title=辨析 · 18.4.2　规划绩效域 · 与其他绩效域的相互作用
+[CHAPTER]
+TIMEBASE=1/12
+START=18523
+END=19072
+title=讲解 · 18.4.3　规划绩效域 · 执行效果检查
+[CHAPTER]
+TIMEBASE=1/12
+START=19072
+END=19660
+title=第 536 页　规划够不够用
+[CHAPTER]
+TIMEBASE=1/12
+START=19660
+END=19945
+title=辨析 · 18.4.3　规划绩效域 · 执行效果检查
+[CHAPTER]
+TIMEBASE=1/12
+START=19945
+END=20423
+title=讲解 · 18.5.1　项目工作绩效域 · 绩效要点
+[CHAPTER]
+TIMEBASE=1/12
+START=20423
+END=20999
+title=第 537 页　消除重复填表
+[CHAPTER]
+TIMEBASE=1/12
+START=20999
+END=21587
+title=第 538 页　新供应商带来哪些工作
+[CHAPTER]
+TIMEBASE=1/12
+START=21587
+END=21767
+title=辨析 · 18.5.1　项目工作绩效域 · 绩效要点
+[CHAPTER]
+TIMEBASE=1/12
+START=21767
+END=22327
+title=讲解 · 18.5.2　项目工作绩效域 · 与其他绩效域的相互作用
+[CHAPTER]
+TIMEBASE=1/12
+START=22327
+END=22915
+title=第 539 页　项目工作的三类促进作用
+[CHAPTER]
+TIMEBASE=1/12
+START=22915
+END=23142
+title=辨析 · 18.5.2　项目工作绩效域 · 与其他绩效域的相互作用
+[CHAPTER]
+TIMEBASE=1/12
+START=23142
+END=23694
+title=讲解 · 18.5.3　项目工作绩效域 · 执行效果检查
+[CHAPTER]
+TIMEBASE=1/12
+START=23694
+END=24258
+title=第 539 页　看到忙碌如何查效率
+[CHAPTER]
+TIMEBASE=1/12
+START=24258
+END=24522
+title=辨析 · 18.5.3　项目工作绩效域 · 执行效果检查
+[CHAPTER]
+TIMEBASE=1/12
+START=24522
+END=25008
+title=讲解 · 18.6.1　交付绩效域 · 绩效要点
+[CHAPTER]
+TIMEBASE=1/12
+START=25008
+END=25584
+title=第 540 页　把模糊要求变成验收项
+[CHAPTER]
+TIMEBASE=1/12
+START=25584
+END=26148
+title=第 541 页　越晚纠错代价越高
+[CHAPTER]
+TIMEBASE=1/12
+START=26148
+END=26387
+title=辨析 · 18.6.1　交付绩效域 · 绩效要点
+[CHAPTER]
+TIMEBASE=1/12
+START=26387
+END=26842
+title=讲解 · 18.6.2　交付绩效域 · 与其他绩效域的相互作用
+[CHAPTER]
+TIMEBASE=1/12
+START=26842
+END=27442
+title=第 541 页　交付节奏从哪里来
+[CHAPTER]
+TIMEBASE=1/12
+START=27442
+END=27683
+title=辨析 · 18.6.2　交付绩效域 · 与其他绩效域的相互作用
+[CHAPTER]
+TIMEBASE=1/12
+START=27683
+END=28171
+title=讲解 · 18.6.3　交付绩效域 · 执行效果检查
+[CHAPTER]
+TIMEBASE=1/12
+START=28171
+END=28747
+title=第 542 页　上线成功等于兑现价值吗
+[CHAPTER]
+TIMEBASE=1/12
+START=28747
+END=28961
+title=辨析 · 18.6.3　交付绩效域 · 执行效果检查
+[CHAPTER]
+TIMEBASE=1/12
+START=28961
+END=29454
+title=讲解 · 18.7.1　度量绩效域 · 绩效要点
+[CHAPTER]
+TIMEBASE=1/12
+START=29454
+END=29994
+title=第 543 页　等待也算在哪段时间里
+[CHAPTER]
+TIMEBASE=1/12
+START=29994
+END=30534
+title=第 544 页　同一笔钱两个比值
+[CHAPTER]
+TIMEBASE=1/12
+START=30534
+END=31098
+title=第 545 页　三项预测不要混
+[CHAPTER]
+TIMEBASE=1/12
+START=31098
+END=31662
+title=第 546 页　选对信息展示方式
+[CHAPTER]
+TIMEBASE=1/12
+START=31662
+END=32214
+title=第 547 页　看板上哪一段变慢
+[CHAPTER]
+TIMEBASE=1/12
+START=32214
+END=32790
+title=第 548 页　漂亮指标的副作用
+[CHAPTER]
+TIMEBASE=1/12
+START=32790
+END=33354
+title=第 549 页　预算越界先做什么
+[CHAPTER]
+TIMEBASE=1/12
+START=33354
+END=33583
+title=辨析 · 18.7.1　度量绩效域 · 绩效要点
+[CHAPTER]
+TIMEBASE=1/12
+START=33583
+END=34010
+title=讲解 · 18.7.2　度量绩效域 · 与其他绩效域的相互作用
+[CHAPTER]
+TIMEBASE=1/12
+START=34010
+END=34610
+title=第 549 页　计划、度量、风险如何联动
+[CHAPTER]
+TIMEBASE=1/12
+START=34610
+END=34802
+title=辨析 · 18.7.2　度量绩效域 · 与其他绩效域的相互作用
+[CHAPTER]
+TIMEBASE=1/12
+START=34802
+END=35275
+title=讲解 · 18.7.3　度量绩效域 · 执行效果检查
+[CHAPTER]
+TIMEBASE=1/12
+START=35275
+END=35863
+title=第 550 页　四项证据检验度量效果
+[CHAPTER]
+TIMEBASE=1/12
+START=35863
+END=36117
+title=辨析 · 18.7.3　度量绩效域 · 执行效果检查
+[CHAPTER]
+TIMEBASE=1/12
+START=36117
+END=36602
+title=讲解 · 18.8.1　不确定性绩效域 · 绩效要点
+[CHAPTER]
+TIMEBASE=1/12
+START=36602
+END=37142
+title=第 550 页　不确定性的三张面孔
+[CHAPTER]
+TIMEBASE=1/12
+START=37142
+END=37730
+title=第 551 页　术语不清还是结果多样
+[CHAPTER]
+TIMEBASE=1/12
+START=37730
+END=38294
+title=第 552 页　先保留多个设计
+[CHAPTER]
+TIMEBASE=1/12
+START=38294
+END=38560
+title=辨析 · 18.8.1　不确定性绩效域 · 绩效要点
+[CHAPTER]
+TIMEBASE=1/12
+START=38560
+END=38988
+title=讲解 · 18.8.2　不确定性绩效域 · 与其他绩效域的相互作用
+[CHAPTER]
+TIMEBASE=1/12
+START=38988
+END=39576
+title=第 552 页　不同周期怎样应对不确定性
+[CHAPTER]
+TIMEBASE=1/12
+START=39576
+END=39780
+title=辨析 · 18.8.2　不确定性绩效域 · 与其他绩效域的相互作用
+[CHAPTER]
+TIMEBASE=1/12
+START=39780
+END=40357
+title=讲解 · 18.8.3　不确定性绩效域 · 执行效果检查
+[CHAPTER]
+TIMEBASE=1/12
+START=40357
+END=40933
+title=第 553 页　没有事故能证明有效吗
+[CHAPTER]
+TIMEBASE=1/12
+START=40933
+END=41189
+title=辨析 · 18.8.3　不确定性绩效域 · 执行效果检查
+[CHAPTER]
+TIMEBASE=1/12
+START=41189
+END=42720
+title=讲解 · 18.9　从高峰排队检查八个域
+[CHAPTER]
+TIMEBASE=1/12
+START=42720
+END=43320
+title=第 554 页　用一个事件串八域
+[CHAPTER]
+TIMEBASE=1/12
+START=43320
+END=43585
+title=辨析 · 18.9　从高峰排队检查八个域
+[CHAPTER]
+TIMEBASE=1/12
+START=43585
+END=43837
+title=解答 · 准点率与候车时间

@@ -1,0 +1,46 @@
+;FFMETADATA1
+[CHAPTER]
+TIMEBASE=1/12
+START=0
+END=622
+title=表 12-1    质量管理三个过程怎样区分    ·    第 361–362 页
+[CHAPTER]
+TIMEBASE=1/12
+START=622
+END=1236
+title=图 12-1    主要质量管理过程间的反馈    ·    第 362 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1236
+END=1873
+title=图 12-2    规划质量管理的数据流    ·    第 363 页
+[CHAPTER]
+TIMEBASE=1/12
+START=1873
+END=2472
+title=图 12-3    质量成本的四种去向    ·    第 366 页
+[CHAPTER]
+TIMEBASE=1/12
+START=2472
+END=3097
+title=图 12-4    用 SIPOC 画清交接边界    ·    第 367 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3097
+END=3717
+title=图 12-5    管理质量的数据流    ·    第 369 页
+[CHAPTER]
+TIMEBASE=1/12
+START=3717
+END=4371
+title=图 12-6    鱼骨图把症状拆成可验证的原因    ·    第 371 页
+[CHAPTER]
+TIMEBASE=1/12
+START=4371
+END=4981
+title=图 12-7    控制质量的数据流    ·    第 373 页
+[CHAPTER]
+TIMEBASE=1/12
+START=4981
+END=5684
+title=图 12-8    用核查表统计缺陷出现次数    ·    第 375 页
