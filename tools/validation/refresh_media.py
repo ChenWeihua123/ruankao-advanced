@@ -5,21 +5,24 @@ import argparse
 import csv
 import hashlib
 import io
+import re
 import os
 import tempfile
-from local_media import inventory, MANIFEST, BOOK, checked_path
+from local_media import inventory, MANIFEST, VOICE_MANIFEST, BOOK, checked_path
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, required=True, help='原始完整项目根目录')
+    parser.add_argument('--classroom', action='store_true', help='仅检查独立课堂目录下的 voice/ 音轨')
     parser.add_argument('--write', action='store_true', help='确认后写入本仓库的清单')
     args=parser.parse_args()
     root=args.root.resolve(strict=True)
-    old=inventory()
-    before=MANIFEST.read_bytes()
-    found={BOOK}
-    for folder in ['web','信息系统项目管理师']:
+    manifest=VOICE_MANIFEST if args.classroom else MANIFEST
+    old=inventory(args.classroom)
+    before=manifest.read_bytes()
+    found=set() if args.classroom else {BOOK}
+    for folder in (['voice'] if args.classroom else ['web','信息系统项目管理师']):
         base=checked_path(root, folder)
         if not base.is_dir():
             parser.error('资料目录不存在 '+str(base))
@@ -27,6 +30,8 @@ def main():
             if p.suffix.lower() not in ('.m4a','.mp4'):
                 continue
             name=p.relative_to(root).as_posix()
+            if args.classroom and not re.fullmatch(r'voice/ch[0-9]{2}\.m4a',name):
+                parser.error('请先核对课堂音轨的路径和名称 '+name)
             if p.suffix not in ('.m4a','.mp4') or any(part.startswith('.') for part in Path(name).parts):
                 parser.error('请先核对新增的路径或大小写 '+name)
             found.add(name)
@@ -54,13 +59,13 @@ def main():
         w.writerow([checksum,stat.st_size,name])
     print(f'已检查 {len(found)} 个文件，差异 {sum(changes.values())} 项')
     if args.write and changes:
-        if MANIFEST.read_bytes()!=before:
+        if manifest.read_bytes()!=before:
             parser.error('清单刚被其他进程更新，请再次预检')
-        with tempfile.NamedTemporaryFile('w',encoding='utf-8',newline='',dir=MANIFEST.parent,
+        with tempfile.NamedTemporaryFile('w',encoding='utf-8',newline='',dir=manifest.parent,
                                          suffix='.tmp',delete=False) as out:
             out.write(table.getvalue())
-        os.replace(out.name,MANIFEST)
-        print('已更新',MANIFEST)
+        os.replace(out.name,manifest)
+        print('已更新',manifest)
     else:
         print('未写入文件。')
 

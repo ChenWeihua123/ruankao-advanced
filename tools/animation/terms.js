@@ -29,7 +29,7 @@ function flashes(terms){
 function termView(){
  let echo=!!part.echo;
  let [name,mode,terms,icons]=part.echo||part.term;
- let alternate=unit.c==='8.8.1'?['加一条提醒','评估连带影响','决定是否接受']:unit.c==='10.4.1'?['找到工作包','范围基准与进度规则','列出动作']:recipe().msgs;
+ let alternate=unit.c==='17.5.3'?['查明字号偏差','评估语音新要求','记录并反馈']:unit.c==='8.8.1'?['加一条提醒','评估连带影响','决定是否接受']:unit.c==='10.4.1'?['找到工作包','范围基准与进度规则','列出动作']:recipe().msgs;
  if(!alternate.length)alternate=unit.nodes.map(q=>q[0]);
  let notes=echo?alternate:part.m;
  let marks=part.marks||lensTiming(notes,recipe()).map(v=>part.a+round(v*1e3));

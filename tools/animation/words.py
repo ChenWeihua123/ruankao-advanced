@@ -22,7 +22,9 @@ def norm(y,target=.094):
  y=y-np.mean(y)
  q=np.mean(y[:len(y)//480*480].reshape(-1,480)**2,axis=1)
  peak=q.max()
- scale=np.sqrt(np.mean(q[q>max(.00001,.012*peak)]))
+ voiced=q[q>max(.00001,.012*peak)]
+ if not len(voiced):return y  # intentional silent splice
+ scale=np.sqrt(np.mean(voiced))
  if not np.isfinite(scale):return y
  y=y*min(target/scale,7)
  mask=np.abs(y)>.695

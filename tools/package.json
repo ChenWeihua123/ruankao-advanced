@@ -6,6 +6,7 @@
   "engines": { "node": ">=20" },
   "scripts": {
     "test": "node validation/check-web.cjs",
+    "test:classroom": "node animation/parent.cjs && node animation/testweb.cjs all",
     "test:animation": "node validation/check-animation.cjs"
   },
   "dependencies": {

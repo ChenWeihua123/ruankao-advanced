@@ -12,6 +12,16 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory web
 
 新克隆的副本可以使用课程文字、讲义、题库、计算、案例、论文训练和打印功能。缺失视频文件时，播放器和相关下载链接不能完整工作。要恢复媒体，先看 [Instrucation.md](Instrucation.md)。网站的本地存储按浏览器和来源隔离，切换端口或域名之前请导出学习备份。
 
+## 独立课堂
+
+在另一个终端从仓库根目录启动课堂，主站与独立课堂的静态资源分别保存在 `web/` 和 `classroom/`。
+
+```bash
+python3 -m http.server 8001 --bind 127.0.0.1 --directory classroom
+```
+
+打开[课堂首页](http://127.0.0.1:8001/)或[动手算](http://127.0.0.1:8001/#lab)。可直接阅读[逐章 Markdown 讲义](信息系统项目管理师/趣味讲义-从入门到精通/讲义/)。听讲前按[独立课堂音轨恢复步骤](Instrucation.md#独立课堂的本地资源)补齐本地音轨。主站中的在线课堂链接沿用原站地址，单独启动的本地课堂使用 8001 端口。
+
 ## 验证代码备份
 
 Python 3.11 及以上版本可以直接检查 Git 索引内的路径、大小、媒体特征、部分常见密钥格式、PDF 摘要、字幕顺序和链接。该检查读取即将提交的版本。修改文件后先将预期版本加入暂存区，再做检查。
@@ -21,13 +31,14 @@ python3 -B tools/validation/check_backup.py
 python3 -B tools/subtitles/restore_timings.py
 ```
 
-网页测试使用 Node.js 20 及以上版本，备份时使用 Node.js 24。以下命令只安装工具依赖，不要求复制音轨。动画测试会在内存中抽取每段分镜的中间帧，检查 26 份草稿时间轴与配套 SRT 是否一致。
+网页测试使用 Node.js 20 及以上版本，备份时使用 Node.js 24。以下命令只安装工具依赖，不要求复制音轨。动画测试会在内存中抽取每段分镜的中间帧，核对 26 份主课与 1 份加讲的网页数据、分镜和配套字幕。课堂测试模拟浏览器播放事件，验证 429 个教学单元和 35 道交互练习。音轨完整性由媒体脚本独立检查。
 
 ```bash
 cd tools
 npm ci --ignore-scripts --no-audit --no-fund
 npm test
 npm run test:animation
+npm run test:classroom
 node rendering/pmpro/deep/testpack.cjs
 ```
 

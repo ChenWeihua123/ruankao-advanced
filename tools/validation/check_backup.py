@@ -15,7 +15,7 @@ from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[2]
 ALLOWED = {'.js','.cjs','.mjs','.ts','.jsx','.tsx','.css','.html','.md','.srt','.vtt','.svg','.txt',
-           '.json','.jsonl','.py','.ffmeta','.sh','.tsv','.png','.webp','.pdf','.template','.toml','.yaml','.yml'}
+           '.json','.cards','.jsonl','.py','.ffmeta','.sh','.tsv','.png','.webp','.pdf','.template','.toml','.yaml','.yml'}
 BAD = re.compile(
     rb'(?i)(?:\bgh[pousr]_[a-z0-9]{24,}|github_pat_[a-z0-9_]{30,}|\bsk-(?:proj-)?[a-z0-9_-]{24,}'
     rb'|\b(?:AKIA|ASIA)[A-Z0-9]{16}\b|\bAIza[\w-]{30,}|\bxox[baprs]-[\w-]{24,}'
@@ -90,7 +90,8 @@ def manifest(data):
 def main():
     paths=dict(indexed())
     required=['.gitignore','README.md','AGENTS.md','Instrucation.md','DEPLOYMENT.md','PROGRESS.md','ROADMAP.md',
-              'docs/local-media.tsv','docs/local-production.tsv','docs/workbooks.tsv','index.html','web/index.html',
+              'docs/local-media.tsv','docs/local-production.tsv','docs/classroom-voice.tsv','docs/local-exports.tsv',
+              'classroom/index.html','classroom/library.js','classroom/motion.js','classroom/lecture.js','classroom/class.css','docs/workbooks.tsv','index.html','web/index.html',
               'web/data/pm.js','web/data/arch.js','web/data/sa.js','信息系统项目管理师/考试大纲.md',
               '信息系统项目管理师/高项专题/README.md','系统分析师/README.md','系统架构设计师/README.md',
               'tools/animation/runG.cjs','tools/animation/render.cjs','tools/animation/captions.py',
@@ -98,7 +99,7 @@ def main():
     missing=set(required)-paths.keys()
     if missing:
         raise ValueError('缺少必备文件 '+str(sorted(missing)))
-    test=['web/series/a.Mp4','x/样片.m4A','folder/intro.WAV','foo.zip','tmp.mp3','lesson.webm',
+    test=['我的高项笔记.md','知序-趣味讲义-学习记录.json','classroom/voice/ch01.m4a','web/series/a.Mp4','x/样片.m4A','folder/intro.WAV','foo.zip','tmp.mp3','lesson.webm',
           'draft/voice.dat','video.mov','课本.pdf','web/print/unknown.pdf','.env.local','.env.production',
           'keys/private.pem','node_modules/example.js','用户-我的笔记.md','知序-学习备份-2026-01-01.json',
           'tools/animation/takes/clip.wav','tools/rendering/pmpro/bridge/idx0.json','机密/credentials.json']
@@ -122,6 +123,18 @@ def main():
     with subprocess.Popen(['git','-C',str(ROOT),'cat-file','--batch'],stdin=subprocess.PIPE,stdout=subprocess.PIPE) as proc:
         try:
             local=manifest(blob(proc,paths['docs/local-media.tsv']))
+            voice=manifest(blob(proc,paths['docs/classroom-voice.tsv']))
+            if not voice or not all(re.fullmatch(r'voice/ch[0-9]{2}\.m4a',v) for v in voice):
+                raise ValueError('独立课堂配音清单无效')
+            local.update({'classroom/'+v:entry for v,entry in voice.items()})
+            exports=csv.DictReader(io.StringIO(blob(proc,paths['docs/local-exports.tsv']).decode()),delimiter='\t')
+            for row in exports:
+                item=row['path_under_workspace']
+                if item.startswith('ruankao-advanced/') and item.endswith('.zip'):
+                    rel=item.split('/',1)[1]
+                    if '..' in PurePosixPath(rel).parts or not rel.startswith('信息系统项目管理师/趣味讲义-从入门到精通/'):
+                        raise ValueError('离线包路径异常 '+item)
+                    local[rel]=(int(row['bytes']),row['sha256'])
             prints=manifest(blob(proc,paths['docs/workbooks.tsv']))
             if local.keys() & paths.keys() or len(local)!=len(ignored(local)):
                 raise ValueError('有应保留在本地的文件未受保护或已被 Git 跟踪')
@@ -148,7 +161,7 @@ def main():
                 if BAD.search(data) or b'\x00' in data:
                     raise ValueError('疑似凭据、内嵌媒体或异常二进制内容 ' + path)
                 text=data.decode('utf-8-sig')
-                if suffix=='.json':
+                if suffix in ('.json','.cards'):
                     json.loads(text)
                 elif suffix=='.jsonl':
                     for line in text.splitlines():
@@ -167,6 +180,8 @@ def main():
                         tally['course_srt']+=1
                         tally['cues']+=n
                 elif suffix=='.md' and not path.startswith('tools/'):
+                    if re.search(r'^## 我的笔记\s*$',text,re.MULTILINE):
+                        raise ValueError('疑似单节导出的个人笔记 '+path)
                     for target in LOCAL.findall(text):
                         url=target.partition('#')[0]
                         if not url or url.startswith(('https://','http://','mailto:')):

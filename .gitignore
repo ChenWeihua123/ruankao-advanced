@@ -113,6 +113,8 @@ build/
 **/v8*.json
 *.tfstate*
 知序-*笔记*.md
+我的高项笔记*.md
+我的高项笔记*.MD
 *-我的笔记.md
 *-课堂笔记.md
 *-读图记录.md
@@ -212,6 +214,9 @@ cookies.*
 auth.json
 config.local.*
 # 制作脚本的本地输出与教材中间数据
+/classroom/voice/
+/tools/animation/clips-save/
+/tools/animation/speech-tools/
 /tools/animation/qa/
 /tools/animation/locked/
 /tools/animation/sheets/

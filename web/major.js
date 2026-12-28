@@ -49,11 +49,18 @@ function pmRow(u,showChapter=false){
  <span class="pmStatus" title="${left?'待巩固':done?'已掌握':db.notes[u.id]?'已有笔记':'未掌握'}">${I(left?'rotate-ccw':done?'circle-check':db.notes[u.id]?'notebook-pen':'circle',17)}</span>`,'pmUnitMain'+(done?' pmKnown':''))}
  ${time?pmUnit(u,I('circle-play',17)+' '+pmClock(u.start),'pmTimestamp',true):''}</div>`
 }
+function pmMotion(code='',text='趣味讲义',cls='btn small'){
+ const path=code?'#learn/'+encodeURIComponent(code):'';
+ return '<a class="'+cls+'" href="https://zhixu-pm-motion.lattercroft2.chatgpt.site/'+path+'" rel="noopener" target="_blank">'+text+'</a>';
+}
+function pmMotionIntro(){
+ return `<section class="panel jnCompact"><div>${I('circle-play',17)}<b>趣味讲义 · 从入门到精通</b><span>429 个单元 · 普通话动画与同步中文字幕</span></div><div class="buttons">${pmMotion('10.7.2','试看关键路径','minor')}${pmMotion('','进入动画课堂','btn small primary')}</div></section>`
+}
 function pmLead(){
  const active=pmActive(),done=pmLearned(PM.units),n=active.chapter;
  return `<section class="panel hero pmPrimary"><img src="media/pm.svg" class="heroArt" alt=""><div class="heroText"><div class="eyebrow">${I('book-marked',17)} 高项专题 · 第 4 版</div><h2>信息系统项目管理师</h2>
  <div class="herometa">24 章教材 · 271 个大纲考点 · ${pmSections.length} 节教材微课</div>
- <div class="buttons herobuttons">${href('major/deep','全章串讲','btn primary')}${href('major/bridge','按考纲跟学','btn outline')}${href('major','专题课程','btn outline')}${pmAtSlide(active)?pmWatch(active,pmBookmarkText(active),'btn outline'):pmUnit(active,db.pmLast?'继续学习':'从第一章学起','btn outline')}</div>
+ <div class="buttons herobuttons">${pmMotion('','趣味讲义','btn primary')}${href('major/deep','全章串讲','btn outline')}${href('major/bridge','按考纲跟学','btn outline')}${href('major','专题课程','btn outline')}${pmAtSlide(active)?pmWatch(active,pmBookmarkText(active),'btn outline'):pmUnit(active,db.pmLast?'继续学习':'从第一章学起','btn outline')}</div>
  <p class="pmContinue">${done?'已掌握 '+done+' 项　':''}${esc(active.code+' '+active.caption)}</p></div></section>`
 }
 function pmNav(k){
@@ -123,7 +130,7 @@ function pmContent(u){
  return [PM.titles[u.chapter],u.code,pmPart(u)[0],pmBookName(u),u.lead,u.theory,u.opening,...(u.more||[]).flat(),...(u.bookTasks||[]).flat(),u.title,u.parent,u.caption,u.hook,u.key,u.teach,...(u.detail||[]),u.example,u.trap,u.ask,u.answer,...(u.targets||[]).flat(),u.story,...(u.tasks||[]).flat(),...(u.subs||[]).map(a=>a[1]),local.data.pm?.notes?.[u.id]].filter(Boolean).join(' ')
 }
 function pmHome(){
- return pmHead()+pmJourney.banner()+pmTrail.banner()+`<div class="pmGrid pmHub"><div class="pmBook">
+ return pmHead()+pmMotionIntro()+pmJourney.banner()+pmTrail.banner()+`<div class="pmGrid pmHub"><div class="pmBook">
  <div class="brBookBar row between"><div><h2>全书课程</h2><small>402 项教材知识 · 24 组章末练习 · 3 项大纲补充</small></div>${href('major/page',I('book-open',16)+' 按页查课','btn small')}</div>
  <div class="pmSearch">${queryBox('pmSearch','搜编号、关键词或讲义原句')}${select('pmArea',[['','全部模块'],...pmAreas.map(([k,a,b,name])=>[k,name])],state.pmArea||'','知识模块')}${select('pmMode',[['all','全部状态'],['left','未掌握'],['done','已掌握'],['saved','已收藏'],['review','待巩固'],['case','章末练习']],state.pmMode||'all','学习状态')}</div>
  <div id="pmList" class="stack">${pmCatalog()}</div></div>${pmAside()}</div>`
@@ -136,7 +143,7 @@ function pmChapterView(n){
  const t=pmCh(n);if(!t)return pmHome();
  const total=pmLearned(t.a),next=t.a.find(u=>!pmMastered(u))||t.a[0];
  const scope=PM.exam.filter(x=>x.chapter===n),hasPaper=pmEssay(n);
- return `<div class="row between pmBack">${crumb('major','高项专题')}${pmJump(n)}</div>`+heading(pmCaption(n),t.groups.length+' 节动画课 · '+pmLong(pmDura(t.groups))+' · '+scope.length+' 个大纲考点',`<div class="buttons"><button class="btn" data-act="pmDownload" data-id="${n}">${I('download',16)} 本章 Markdown</button>${pmBookLink(t.a,'本章 PDF','btn')}${href(pmJourney.chapter(n),'全章串讲','btn')}${href(pmReel.chapter(n),'本章视频课表','btn')}${pmUnit(next,total?'接着学':'按顺序学习','btn primary')}</div>`)+
+ return `<div class="row between pmBack">${crumb('major','高项专题')}${pmJump(n)}</div>`+heading(pmCaption(n),t.groups.length+' 节动画课 · '+pmLong(pmDura(t.groups))+' · '+scope.length+' 个大纲考点',`<div class="buttons"><button class="btn" data-act="pmDownload" data-id="${n}">${I('download',16)} 本章 Markdown</button>${pmBookLink(t.a,'本章 PDF','btn')}${pmMotion(t.a[0].code,'本章趣味讲义','btn')}${href(pmJourney.chapter(n),'全章串讲','btn')}${href(pmReel.chapter(n),'本章视频课表','btn')}${pmUnit(next,total?'接着学':'按顺序学习','btn primary')}</div>`)+
  `<div class="pmGrid"><div class="stack">${t.groups.map(g=>{
   const [name,page,time]=PM.sections[g],a=pmUnits(g),first=a[0];
   return `<section class="panel pmSheet"><div class="pmTop row between"><div class="pmGroupTitle"><h2>${g}　${name}</h2><small>${page?'教材第 '+page+' 页起　':'大纲补充　'}${duration(time)}　${pmLearned(a)} / ${a.length} 已掌握</small></div>${pmUnit(first,I('play',15)+' 整节播放','btn small',true)}</div><p class="pmLeadText">${esc(first.lead)}</p>${a.map(u=>pmRow(u)).join('')}</section>`
@@ -392,7 +399,7 @@ function pmPlayer(u){
 }
 function pmActiveHeading(u,playing){
  return `<div class="row between"><div class="pmChapterHint">${pmUnit(u,playing?'专注阅读':'播放本项 · '+pmClock(u.start),'link',!playing)} <span>${pmPage(u)}</span></div>
- <div class="buttons">${pmReel.original('series/'+pmDash(u.section),u.start)}${heart(u.id)}${pmMark(u)}</div></div><h1>${pmTitle(u)}</h1>`
+ <div class="buttons">${pmMotion(u.code,'本节趣味讲义')}${pmReel.original('series/'+pmDash(u.section),u.start)}${heart(u.id)}${pmMark(u)}</div></div><h1>${pmTitle(u)}</h1>`
 }
 function pmReader(u,playing=false){
  if(!u)return pmHome();

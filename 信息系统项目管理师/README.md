@@ -7,6 +7,14 @@
 
 大纲给出考试目标、能力要求、三科范围和样题。请配合[8 道大纲样题解析](大纲样题解析.md)与[精炼讲义](精炼讲义.md)复习。[网页查阅大纲](https://zhixu-ruankao-studio.lattercroft2.chatgpt.site/#pm/outline)
 
+## 高项动画课 · 趣味讲义 · 从入门到精通
+
+[进入独立课堂](https://zhixu-pm-motion.lattercroft2.chatgpt.site/)　·　[从第一节看起](https://zhixu-pm-motion.lattercroft2.chatgpt.site/#learn/1.1.1)　·　[动手算](https://zhixu-pm-motion.lattercroft2.chatgpt.site/#lab)　·　[按考纲找课](https://zhixu-pm-motion.lattercroft2.chatgpt.site/#outline)
+
+跟着图书馆、冷链、校园公交等项目学第 4 版教材。24 章核心内容、章末练习和两门大纲补充课共 429 个单元，均有普通话合成讲解、扁平动画和中文字幕。可点字幕回听，按小节保存进度和笔记。这些记录保存在独立课堂所在的浏览器，与下方原专题分开。
+
+[逐章 MP4 与讲义目录](趣味讲义-从入门到精通/README.md)　·　[独立课堂源码](../classroom/)　·　[全书讲义](趣味讲义-从入门到精通/讲义/)　·　[中文字幕](趣味讲义-从入门到精通/字幕/)　·　[课程范围核对](趣味讲义-从入门到精通/课程内容核对表.md)
+
 ## 信息系统项目管理师 · 全书专题
 
 [进入专题](https://zhixu-ruankao-studio.lattercroft2.chatgpt.site/#pm/major)　·　[离线学习](../web/index.html#pm/major)　·　[分章讲义](高项专题/README.md)　·　[逐项大纲](高项专题/大纲对照.md)　·　[课程与字幕](高项专题/课程索引.md)

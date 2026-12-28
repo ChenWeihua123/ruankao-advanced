@@ -6,12 +6,14 @@ audio/takes	.dat	218	27774835
 audio/takes	.wav	218	388713592
 audio/tracks	.mp4	37	48205526
 audio/tracks	.wav	37	171265628
+mg/clips-save/*	.mp4	2	10640471
 mg/draft	.mp4	2	7997652
-mg/draft	.wav	352	1436336768
+mg/draft	.wav	74	266610520
 mg/final	.wav	1	89577836
 mg/fonts	.otf	2	33439564
-mg/takes	.dat	795	200900181
-mg/takes	.wav	795	2816137380
+mg/qa/listen	.flac	223	322319173
+mg/takes	.dat	1040	266346413
+mg/takes	.wav	1040	3733677760
 novocal	.mp4	37	27091547
 pmpro/board/hq	.mp4	8	35025134
 pmpro/board/mix	.wav	8	94987008

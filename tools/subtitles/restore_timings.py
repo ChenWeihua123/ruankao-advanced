@@ -9,6 +9,8 @@ GROUPS = {
     'mg-basics': 'mg/qa/core',
     'mg-edits': 'mg/qa/fix',
     'mg-speech': 'mg/qa',
+    'mg-v1': 'mg/qa/v1',
+    'mg-v2': 'mg/qa/v2',
     'mg-extra': 'mg/qa/extra',
     'pmpro-speech': 'pmpro/sound/qa',
 }

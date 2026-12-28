@@ -107,7 +107,7 @@ const pmJourney=(()=>{
  function catalog(){
   const memory=state.jCatalog||{},q=memory.q||'',g=memory.g||'',m=latest();
   return heading('全章串讲','信息系统项目管理师　·　24 章教材与 2 节大纲补充　·　约 17 小时 56 分钟，含静音练习',
-    `<div class="buttons">${href(marks,I('bookmark',15)+' 课堂笔记 '+noteCards().length,'btn')}${href(base+'/scope','考纲与串讲','btn')}${href('major/reel','视频课表','btn')}</div>`)+pmNav('deep')+
+    `<div class="buttons">${href(marks,I('bookmark',15)+' 课堂笔记 '+noteCards().length,'btn')}${href(base+'/scope','考纲与串讲','btn')}${href('major/reel','视频课表','btn')}</div>`)+pmNav('deep')+pmMotionIntro()+
    `<div class="rvWrap jnWrap stack" id="jnCatalog">${hero(m)}${pmEnglishLab.banner()}
     <section class="panel jnFind">
      <div class="row between"><h2>查找一段课</h2><small>429 项讲解　·　791 组图解　·　429 道辨析　·　4,153 句字幕</small></div>

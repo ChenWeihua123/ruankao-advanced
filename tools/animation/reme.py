@@ -34,8 +34,8 @@ def parsed(k):
   for j,tok in enumerate(s):
    out.append((w[j]if len(w)==len(s)else w,tok,round(t+(nt-t)*j/len(s),4)))
  return out
-def build_index():
- a={}
+def build_index(incremental=True):
+ a=loadif('source/syll.json',{}).copy() if incremental else {}
  for f in chain((P/'sound/qa').glob('*.json'),Path('qa').glob('*.json')):
   key=f.stem if f.parent!=Path('qa')else '@'+f.stem
   if key in a:continue

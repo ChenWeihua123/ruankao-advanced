@@ -13,18 +13,21 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "docs/local-media.tsv"
 BOOK = "信息系统项目管理师/信息系统项目管理师第四版.pdf"
+VOICE_MANIFEST = ROOT / "docs/classroom-voice.tsv"
 
 
-def inventory():
+def inventory(classroom=False):
+    manifest = VOICE_MANIFEST if classroom else MANIFEST
     result = {}
-    with MANIFEST.open(encoding="utf-8", newline="") as stream:
+    with manifest.open(encoding="utf-8", newline="") as stream:
         for record in csv.DictReader(stream, delimiter="\t"):
             raw = record["path"]
             path = PurePosixPath(raw)
             if (not raw or path.is_absolute() or ".." in path.parts or "\\" in raw
                     or raw != path.as_posix() or raw in result or any(x.startswith(".") for x in path.parts)
-                    or path.parts[0] not in {"web", "信息系统项目管理师"}
-                    or (path.suffix not in {".m4a", ".mp4"} and raw != BOOK)):
+                    or (classroom and not re.fullmatch(r"voice/ch[0-9]{2}\.m4a",raw))
+                    or (not classroom and (path.parts[0] not in {"web", "信息系统项目管理师"}
+                            or (path.suffix not in {".m4a", ".mp4"} and raw != BOOK)))):
                 raise ValueError(f"清单路径无效或重复 {raw!r}")
             size, digest = int(record["bytes"]), record["sha256"]
             if size <= 0 or not re.fullmatch("[0-9a-f]{64}", digest):
@@ -72,7 +75,8 @@ def restore(src, dest, size, digest):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--root", type=Path, default=ROOT, help="检查或恢复到此项目根目录")
+    cli.add_argument("--classroom", action="store_true", help="只处理独立课堂音轨。默认目标是仓库的 classroom 目录")
+    cli.add_argument("--root", type=Path, default=None, help="检查或恢复到此项目根目录")
     cli.add_argument("--source", type=Path, help="完整原目录。默认只预检，配合 --copy 才复制")
     cli.add_argument("--copy", action="store_true", help="按清单复制缺少的媒体，始终拒绝覆盖")
     cli.add_argument("--include-book", action="store_true", help="同时核验或恢复自有教材副本")
@@ -80,12 +84,14 @@ def main():
     args = cli.parse_args()
     if args.copy and (not args.source or args.quick):
         cli.error("--copy 要求指定 --source，不能与 --quick 一起使用")
-    root = args.root.resolve(strict=True)
+    if args.classroom and args.include_book:
+        cli.error("--classroom 不能与 --include-book 一起使用")
+    root = (args.root or (ROOT / "classroom" if args.classroom else ROOT)).resolve(strict=True)
     source = args.source.resolve(strict=True) if args.source else None
     counts = Counter()
     errors = []
     pending = 0
-    for raw, (size, digest) in inventory().items():
+    for raw, (size, digest) in inventory(args.classroom).items():
         if raw == BOOK and not args.include_book:
             continue
         try:

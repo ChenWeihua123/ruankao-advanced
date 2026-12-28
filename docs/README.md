@@ -5,7 +5,7 @@
 | 原机路径、未上传的资源、如何补齐视频 | [Instrucation.md](../Instrucation.md) |
 | 各科网页、章节与题库 | [首页](../README.md) · [网页](../web/index.html) · [数据](../web/data/) |
 | 教材目录与考试要求 | [教材目录](../信息系统项目管理师/README.md#教材目录) · [考试大纲](../信息系统项目管理师/考试大纲.md) |
-| 26 份趣味讲义分镜与字幕 | [逐章索引](mg-scenes.md) |
+| 26 组主课与难点加讲的分镜和字幕 | [逐章索引](mg-scenes.md) |
 | 启动、测试、重新生成随身讲义 | [部署说明](../DEPLOYMENT.md) |
 | 动画引擎、音频时间表、讲义源文件 | [制作代码](../tools/README.md) |
 | 项目开发说明 | [MG 制作规范](../AGENTS.md) · [进度](../PROGRESS.md) · [计划](../ROADMAP.md) |
@@ -13,13 +13,14 @@
 ## 清单约定
 
 - [本地媒体](local-media.tsv)相对于项目根目录。每行依次是 SHA-256、字节数、原相对路径，包含官方教材的校验信息。
+- [独立课堂音轨](classroom-voice.tsv)相对于 `classroom/`。可用 `python3 -B tools/validation/local_media.py --classroom` 检查已恢复的副本。
 - [本地制作素材](local-production.tsv)按 `/workspace/scratch` 内的目录、后缀、文件数、逻辑字节汇总。硬链接、试听件和不同版本可能重复计数。
 - [单独导出的离线包和打印稿](local-exports.tsv)以 `/workspace` 为基准记录，适合比对同名文件。
 - [仓库自编讲义](workbooks.tsv)只列出经过核对的 17 份自编打印资料。其他 PDF 默认忽略。保留这 17 份可在无视频的克隆中直接使用打印功能。
 
 ## 下一次提交前
 
-从完整的云电脑目录核对新增文件，按路径人工区分已发布内容、草稿和私有原件。使用 `python3 tools/validation/refresh_media.py --root <完整项目目录>` 预览本地媒体差异。确认内容后加 `--write` 更新清单。工具遇到旧清单缺失项时停止，避免用不含视频的新克隆误删清单记录。
+从完整的云电脑目录核对新增文件，按路径人工区分已发布内容、草稿和私有原件。使用 `python3 tools/validation/refresh_media.py --root <完整项目目录>` 预览本地媒体差异。独立课堂用 `python3 tools/validation/refresh_media.py --classroom --root <含有 voice 的完整课堂目录>`。确认内容后加 `--write` 更新对应清单。工具遇到旧清单缺失项时停止，避免用不含视频的新克隆误删清单记录。
 
 检查 `git status --short` 和 `git diff --cached --stat`。将需要保留的文件逐一加入暂存区，运行 `python3 -B tools/validation/check_backup.py`。检查器针对暂存区读取原始字节，能发现被强制加入的媒体、未审核的 PDF、超过 8 MiB 的文件与部分常见凭据格式。对外上传前仍要人工核对新文件、仓库可见性及授权。超过约定大小的确属源文件时，先查明原因，再调整规则或拆分数据。
 

@@ -10,7 +10,7 @@ function nav(){
  ftext(title,162+w,44,31,INK,true,'left',818-w);
  let number=(idx+1)+'/'+stepCount,ww=textSize(number)*22;
  ftext(number,1229,45,22,MUTE,true,'right',87);
- label(names[part.k]||'课堂',1210-ww-80,44,pl[1],pl[2],22,171,12,18);
+ label(part.storyboard?'难点加讲':names[part.k]||'课堂',1210-ww-80,44,pl[1],pl[2],22,171,12,18);
 }
 function footer(){
  box(0,578,1280,142,0,NIGHT);
@@ -72,4 +72,5 @@ function init(cv,book,quality){
 return {init,headAt,locate,current,themes,names,palettes};
 })();
 if(typeof window!=='undefined')window.MG=MG;
+
 

@@ -2,7 +2,7 @@
 const pointHues=[OCEAN,SEA,'#8558bd','#b86525','#285c8c','#386edd'];
 function pointView(){
  let id=part.ref,notes=part.m;
- let [kind,icons,lines,keys]=pointmap[id]||['field',recipe().icons.join?recipe().icons.join(''):recipe().icons,notes,notes];
+ let [kind,icons,lines,keys]=part.storyboard||pointmap[id]||['field',recipe().icons.join?recipe().icons.join(''):recipe().icons,notes,notes];
  let t=part.marks.map(k=>(k-part.a)/1000),size=notes.length;
  let pieces=notes.map((b,i)=>{
    let j=keys.indexOf(b),a=t[i],fin=t[i+1]??span;
@@ -13,7 +13,9 @@ function pointView(){
  let hot=pieces.filter(x=>x.early).at(-1)||pieces[0];
  if(!hot)return;
  const n0=hot.i;
- resultHeader(part.h,'要点精讲');
+ resultHeader(part.h,part.storyboard?'难点加讲':'要点精讲');
+ if(part.storyboard){for(let a of pieces)if(!glyphMap[a.g])a.g=semantic(a.b+a.info,['查','表','签','图','钟'][a.i]||'图');return advancedPoint(kind,hot,pieces)}
+ if(typeof movePoint==='function'&&movePoint(hot,pieces))return;
  if(typeof worked==='function'&&worked(kind,hot,pieces))return;
  if(typeof corePoints==='function'&&corePoints(kind,hot,pieces))return;
  if(kind==='path'||kind==='rise')return ptPath(hot,pieces,kind==='rise');
@@ -128,3 +130,4 @@ const pointScenes={
  'b3.1.2':['meeting','plan','network','desk','budget'],'b3.1.4':['meeting','team','plant','speaker','audit'],'b4.2.3':['desk','agency','security','balance'],
  'b6.1':['plan','meeting','audit'],'b7.2.3a':['plan','balance','budget','bank']
 };
+
