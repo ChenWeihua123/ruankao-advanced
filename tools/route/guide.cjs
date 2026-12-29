@@ -1,0 +1,318 @@
+'use strict';
+/* 从发布的时间线生成导学材料。只解析 JSON，不运行课件内的脚本。 */
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {createHash}=require('node:crypto');
+const {root,bookRoot,out,local,file,films,stages,media,released,exists}=require('./film.cjs');
+const {pm,margin,atlas,asKey}=require('./depth.cjs');
+const base='https://zhixu-pm-route.lattercroft2.chatgpt.site/';
+const pad=n=>String(n).padStart(2,'0'),clock=n=>pad(Math.floor(n/60))+':'+pad(Math.floor(n%60));
+const hms=n=>{n=Math.round(n);return [Math.floor(n/3600)+' 小时',Math.floor(n/60)%60+' 分',n%60+' 秒'].join(' ')};
+const md=v=>String(v).replace(/\|/g,'\\|').replace(/\s*\r?\n/g,' ');
+const link=(anchor,s)=>'['+md(s).replace(/([\[\]])/g,'\\$1')+']('+base+'#'+anchor+')';
+const play=(id,at,label)=>link('film/'+id+'/'+at,label||'第 '+id+' 集 '+clock(at));
+const unit=(u,label)=>link('unit/'+u.code,label||'第 '+u.film+' 集 '+clock(u.at));
+const sum=(items,fn)=>items.reduce((n,f)=>n+fn(f),0);
+const digest=data=>createHash('sha256').update(data).digest('hex');
+const read=(name,prefix)=>{
+  const script=fs.readFileSync(path.join(out,name+'.js'),'utf8').trim();
+  assert(script.startsWith(prefix)&&script.endsWith(';'),name);
+  return JSON.parse(script.slice(prefix.length,-1))
+};
+const clean=s=>s.trimEnd().replace(/[ \t]+$/gm,'')+'\n';
+function write(file,s){
+  const v=clean(s);
+  if(process.argv.includes('--check'))assert.equal(fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n'),v,'须更新 '+path.basename(file));
+  else fs.writeFileSync(file,v)
+}
+// 独立从仓库的教材目录读取章、节和子节，核对项目路线。
+// 摘要按第 4 版公开书目所附目录交叉校验。取编号、去空格的标题和印刷起始页。
+function textbook(index){
+  const raw=fs.readFileSync(path.join(root,'信息系统项目管理师','README.md'),'utf8').split('## 教材目录\n').at(-1);
+  const ch=[...raw.matchAll(/\[第(\d+)章 ([^\]]+?)\]\(#.+?\) \| (\d+) \|/g)].map(m=>m.slice(1));
+  const entries=[...raw.matchAll(/^\s*- (?:\*\*)?(\d+(?:\.\d+){1,2})\s+(.+?)(?:\*\*)?（第 (\d+) 页）/gm)].map(m=>m.slice(1));
+  assert.equal(ch.length,24);
+  assert.equal(entries.filter(([k])=>k.split('.').length===2).length,144);
+  assert.equal(entries.filter(([k])=>k.split('.').length===3).length,398);
+  const order=(a,b)=>a[0].localeCompare(b[0],'en',{numeric:true});
+  const sorted=ch.concat(entries).sort(order);
+  assert.equal(new Set(sorted.map(v=>v[0])).size,566);
+  const record=sorted.map(([k,name,page])=>[k,name.replace(/\s+/g,''),page].join('\t')).join('\n');
+  assert.equal(digest(record),'a759046a30c209338320935e57571e970826c311042de15d77a53d4c3dd6fba3','教材目录已变动，请先按本版出版资料复核名称、编号和书内起始页');
+  const parents=new Set(entries.filter(([k])=>k.split('.').length===3).map(([k])=>k.split('.').slice(0,2).join('.')));
+  const leaves=entries.filter(([k])=>!parents.has(k));
+  assert.equal(leaves.length,426);
+  assert.equal(leaves.filter(([,t])=>t==='本章练习').length,24);
+  for(const [num,title,page]of ch){
+    const section=index.toc[Number(num)-1];
+    assert.equal(section.name,title);
+    assert.deepEqual(section.units,leaves.filter(([code])=>code.startsWith(num+'.')).map(([k])=>k),title+' 的学习项不完整');
+    assert(index.byPage[page].some(([k])=>section.units.includes(k)),title+' 开篇页未映射');
+  }
+  for(const [k,title,page]of leaves){
+    const u=index.units[k];
+    assert.equal(u.page,Number(page),k+' 起始页不符');
+    assert(title==='本章练习'?u.kind==='exercise':u.caption.includes(title),k+' 名称不符');
+    assert.equal(Number(u.chapter),Number(k.split('.')[0]));
+    assert(index.films.some(f=>f.id===u.film&&f.codes.includes(k)&&u.at>=0&&u.at<f.duration),k+' 未定位到视频');
+  }
+  for(const [code,title,page]of entries.filter(([k])=>parents.has(k))){
+    assert(leaves.some(([k])=>index.units[k].section===code),title+' 无学习项');
+    assert(index.byPage[page].length,title+' 所在页无法查询');
+  }
+  return {chapters:ch.length,sections:144,subsections:398,units:leaves.length};
+}
+function data(){
+  const index=read('index-data','window.RouteIndex=');
+  const catalog=textbook(index);
+  const seen=new Set(),panels=new Map(),all=[],notes={},shots=[];
+  const audit={catalog,seconds:0,chapters:0,frames:0,subtitles:0,actions:0,practices:[],panels:{}};
+  const source=new Map(pm.units.map(p=>[p.code,p]));
+  assert.deepEqual(index.stages,stages);
+  assert.equal(index.films.length,76);
+  for(const f of index.films){
+    const id=f.id,film=released(id);
+    const book=read('notes/'+id,'window.RouteNotes=window.RouteNotes||{};window.RouteNotes["'+id+'"]=');
+    const planned=films[Number(id)-1];
+    for(const field of Object.keys(planned))assert.deepEqual(f[field],planned[field],id+'/'+field);
+    assert.equal(f.duration,film.duration);
+    assert.equal(film.title,f.title);
+    assert.deepEqual(f.codes,book.map(n=>n.code));assert.deepEqual(f.codes,film.nodes.map(n=>n.code));
+    assert(f.exam.options[f.exam.answer]&&f.exam.why&&f.codes.includes(f.exam.key));
+    audit.seconds+=film.duration;audit.frames+=Math.ceil(film.duration*24);
+    audit.chapters+=book.length+1;audit.subtitles+=film.subs.length;
+    for(const [ix,n]of film.nodes.entries()){
+      const v=book[ix],u=source.get(n.code),key=index.units[n.code];
+      assert(!seen.has(n.code)&&v.name===n.title&&v.at===n.at&&key.at===v.at&&v.film===id);
+      seen.add(n.code);notes[n.code]=v;
+      assert.deepEqual(key.quiz,v.test?[v.test.answer,v.test.options.length]:undefined);
+      audit.actions+=n.steps.length;
+      if(n.practice)audit.practices.push([id,n.code,n.practice,n.at,n.recap-n.at]);
+      if(u){
+        for(const k of ['section','chapter','caption','kind','page','end','items','bookTasks','tasks','targets','detail'])assert.deepEqual(v[k],u[k]===undefined?undefined:JSON.parse(JSON.stringify(u[k])),n.code+'/'+k);
+        assert(v.test.options[v.test.answer]&&v.test.why,n.code);
+        assert.deepEqual(v.refs.map(r=>r.slice(0,2)),JSON.parse(JSON.stringify(margin.filter(r=>r[1]===n.code).map(([p,,h])=>[p,h]))));
+        assert(n.panels.length,n.code);
+      }
+      assert.deepEqual(v.panels,n.panels.map(p=>[p.key,p.title,p.at,p.kind]));
+      for(const p of n.panels){
+        assert(p.at>=n.outro-.01&&p.end<=film.duration&&p.end>p.at&&!panels.has(p.key),p.key);
+        panels.set(p.key,{...p,code:n.code,film:id});
+        audit.panels[p.kind]=(audit.panels[p.kind]||0)+1;
+      }
+      assert(n.steps.length>=2&&n.steps.every(s=>s.title&&s.cause&&s.action),n.code);
+      all.push(v);
+    }
+    shots.push({id,duration:f.duration,chapters:film.nodes.length+1,subs:film.subs.length})
+  }
+  assert.equal(source.size,429);assert.deepEqual([...source.keys()].sort(),[...seen].filter(c=>source.has(c)).sort());
+  assert.equal(all.length,433);assert.equal(seen.size,Object.keys(index.units).length);
+  assert.equal(all.filter(n=>n.kind==='book').length,402);
+  assert.equal(all.filter(n=>n.kind==='exercise').length,24);
+  assert.equal(all.filter(n=>n.kind==='extra').length,3);
+  assert.equal(all.filter(n=>n.film==='76'&&n.kind==='extra').length,3);
+  assert.equal(index.toc.length,26);
+  assert.deepEqual(index.toc.flatMap(x=>x.units),[...source.keys()]);
+  assert.equal(index.syllabus.length,271);assert(index.syllabus.every(q=>q[2].length&&q[2].every(k=>notes[k])));
+  assert.equal(Object.keys(index.byPage).length,730);
+  for(let p=1;p<=730;p++)assert(index.byPage[p]?.every(([k,h])=>notes[k].refs.some(([n,title])=>n===p&&title===h)),p);
+  assert.equal(sum(all,n=>n.refs?.length||0),788);
+  assert.equal(sum(all,n=>n.detail?.length||0),1714);
+  assert.equal(sum(all,n=>n.bookTasks?.length||0),238);
+  assert.equal(sum(all,n=>n.items?.length||0),667);
+  assert.deepEqual(audit.panels,{point:350,example:144,figure:339,itto:147,goal:39});
+  assert.deepEqual(audit.practices.map(p=>p[0]),['22','66']);
+  for(const row of atlas)assert.equal(panels.get(row[0])?.code,row[1],row[0]);
+  for(const n of all){
+    if(n.process!=null)assert.equal(panels.get('it'+n.code)?.code,n.code);
+    for(const g of n.goals||[])assert.equal(panels.get(g.id)?.code,n.code)
+  }
+  const tasks=require('../../web/route/practice.js');
+  assert.equal(tasks.length,10);assert.equal(sum(tasks,t=>t.checks.length),29);
+  for(const [ix,t]of tasks.entries()){
+    assert(t.rubric.length===3&&t.brief&&t.model&&t.note&&t.transfer);
+    for(const q of t.checks){
+      const v=notes[q[4]];assert(v&&q[3]&&(!Array.isArray(q[2])||q[2][q[1]]),t.title);
+      assert(index.films[+v.film-1].stage<=ix+1,t.title+' 提前引用 '+v.code);
+    }
+  }
+  return {index,all,notes,panels,audit,shots,tasks}
+}
+function mediaCheck({index,shots}){
+  const rows=['sha256\tbytes\tpath'];let size=0;
+  for(const {id,duration}of shots){
+    const p=file(id,'m4a',media),a=file(id,'audit.json');
+    const bytes=fs.readFileSync(p);
+    assert(bytes.subarray(4,8).toString()==='ftyp');
+    if(exists(a)){
+      const x=JSON.parse(fs.readFileSync(a));
+      assert(x.size===bytes.length&&x.seconds===duration&&Math.abs(x.decoded-duration)<.05&&x.peak<=1.001&&x.rms>.03,'音轨检查 '+id);
+    }else assert(fs.existsSync(path.join(root,'docs','route-voice.tsv')),'正式音轨还没有检查报告 '+id);
+    size+=bytes.length;rows.push([digest(bytes),bytes.length,'voice/'+id+'.m4a'].join('\t'));
+  }
+  assert.equal(rows.length,index.films.length+1);
+  write(path.join(root,'docs','route-voice.tsv'),rows.join('\n'));return size
+}
+function guide(course){
+  const {index:d,tasks,all,audit,panels,notes}=course,core=d.films.filter(f=>f.stage<11);
+  const chapterLink=n=>link('chapter/'+n,(n>24?'补充 '+(n-24):'第 '+n+' 章')+'　'+d.toc[n-1].name);
+  const chapterFile='教材内容对照表.md',pagesFile='按页找课.md',syllabusFile='按大纲找课.md';
+  const chapter=(id,name)=>id>24?'补充 '+(id-24)+'　'+name:'第 '+id+' 章　'+name;
+  const writeDoc=(name,parts)=>write(path.join(bookRoot,name),parts.join('\n'));
+  const page=u=>u.from!==undefined?u.from+(u.to===u.from?'':'–'+u.to):'大纲补充';
+  const indexDir='## 换个入口复习\n\n[按教材目录](教材内容对照表.md) · [按正文页码](按页找课.md) · [按 2023 版考试大纲](按大纲找课.md) · [49 个过程与 39 项绩效目标](过程与绩效.md) · [逐图逐表回看](图表索引.md) · [术语辨析](术语辨析.md) · [换个条件](换个条件.md) · [三馆实作](三馆实作手册.md) · [下载学习手册 PDF](../../web/route/workbook.pdf)';
+  const cards=require('./transfer.cjs').compile(true);
+  const {terms,notes:readings}=require('./terms.cjs').generate(true);
+  const ordered=Object.values(cards).sort((a,b)=>+a.film.id- +b.film.id);
+  const running=sum(ordered,q=>q.film.duration);
+  const changes=['# 换个条件','',
+    '[逐集目录](README.md) · [术语辨析](术语辨析.md) · [阶段实作](三馆实作手册.md)','',
+    '每集先看“本集一问”中的条件，再独立做第二题。试着指出是哪一个条件改变了决定。点击题号可回到课堂作答，答完即可暂停、逐步查看或重播字幕动画。','',
+    '共 '+ordered.length+' 题，动画合计约 '+Math.round(running/60)+' 分钟。每题的情境和数字独立使用。纸面练习可先在下面选出答案，再到文末核对三步推理。'];
+  const keys=['## 参考答案与三步推理'];
+  for(const f of d.films){
+    const q=cards[f.id],n=q.film.nodes[0],s=d.stages[f.stage-1];
+    assert.equal(q.key,f.exam.key);
+    if(f===d.films.find(v=>v.stage===s.id)){
+      changes.push('','## '+(s.id===11?'选修':pad(s.id))+'　'+s.name);
+      keys.push('','### '+s.name)
+    }
+    changes.push('','### '+link('change/'+f.id,f.id+'　'+f.title),'',
+      '**本集条件**　'+f.exam.question,'','**换个条件**　'+q.question,'',
+      ...q.options.map((v,i)=>'- [ ] '+String.fromCharCode(65+i)+'　'+v));
+    keys.push('','**第 '+f.id+' 集　'+String.fromCharCode(65+q.answer)+'　'+q.options[q.answer]+'**','',''+n.takeaway+'。','',
+      ...n.steps.map((s,i)=>(i+1)+'. '+s.title+'。'+s.cause+'。'+q.film.subs[i][2]),'',
+      unit(notes[q.key],'回看第 '+f.id+' 集 '+clock(notes[q.key].at)+' 的讲解'))
+  }
+  writeDoc('换个条件.md',changes.concat([''],keys));
+  const lex=['# 术语辨析','',
+    '[逐集目录](README.md) · [按章页回看](教材内容对照表.md) · '+link('glossary','在课堂中筛选术语'),'',
+    '按教材主题和镜头归组的 '+terms.length+' 条说明，含项目示例、公式适用条件和常见缩写。回看链接指向相关情境，延伸解释保留在随课讲义中。英文简称可用浏览器或阅读器的查找功能检索。','',
+    '同名术语要看语境。RBS 可指资源或风险分解结构，FF 可指完成到完成或自由时差，PV 分为计划价值与现值，ROI 的分子还要看题目采用的收益口径。','',
+    '标准、法规和组织内部约定请按题设或实际业务所适用的版本核对。'];
+  assert.equal(readings.length,429);
+  for(const n of [...Array.from({length:24},(_,i)=>i+1),0,25,26]){
+    const rows=terms.filter(t=>(d.units[t.c].chapter||0)===n);
+    rows.sort((a,b)=>a.c.localeCompare(b.c,'en',{numeric:true})||a.t-b.t);
+    lex.push('','## '+(n?chapter(n,d.toc[n-1].name):'毕业推演'),'','| 术语 | 含义 | 放回情境 | 相关镜头 |','| --- | --- | --- | --- |');
+    for(const t of rows){
+      const u=notes[t.c];
+      lex.push('| '+md(t.name)+' | '+md(t.title)+' | '+md(t.body)+' | '+play(u.film,t.t)+' |');
+    }
+  }
+  writeDoc('术语辨析.md',lex);
+  const main=['# 小约的项目课','',
+    link('film/01/0','从第 01 集开始')+' · '+link('route','查看整条路线')+' · '+link('review','复习清单')+' · '+link('practice','做阶段实作')+' · [本地课堂](../../web/route/index.html) · [原逐章讲义视频](../趣味讲义-从入门到精通/README.md)','',
+    '三家公共图书馆共用一套预约服务，读者还是要排队。你有 12 周时间，让晚高峰平均等候从 20 分钟降到不超过 5 分钟。蓝色预约单“小约”每到一站，你来做一个决定。最后，拿出证据回答馆长，项目到底成功了吗？','',
+    '## 怎样一集一集学','',
+    '1. 先看 01–05 集。用自己的话说明要改变谁的处境、谁能决定项目方向、何时判断做得好不好。',
+    '2. 顺序学完 06–74 集。答完“本集一问”，再做下方的“换个条件”，用三步字幕动画核对新判断。回看不懂的镜头，展开“随课讲义”核对术语、图表、例子与练习。每个阶段再写一份实作。',
+    '3. 到第 75 集，合上笔记，独立算偏差、判断变更、说明验收与移交的依据。第 76 集补充职业道德与专业英语，可单独选学。','',
+    '主线 75 集，'+hms(sum(core,f=>f.duration))+'。加上选修共 76 集，'+hms(audit.seconds)+'。时长按片头至片尾计算，答题、复习与实作另留时间。','',
+    '讲解使用普通话合成语音。第 22 集开头的查验人数试算、第 66 集的岗位职责判断留出约半分钟，按画面和字幕独立作答，倒计时结束后接着看讲解。遇到读音有疑问的术语，可点字幕或随课讲义核对。','',
+    '互动课堂另有 76 段变式题字幕动画，合计约 30 分钟。两道逐集问题与随堂题合计 581 道选择题，题后解析可回看相关镜头。用搜索框可查教材编号、正文段落、字幕和缩写。','',
+    '## 10 个阶段和一集选修','',
+    '| 阶段 | 集号 | 净时长 | 这一步要解决的问题 | 完成一份实作 |','| --- | --- | --- | --- | --- |'];
+  for(const s of d.stages){
+    const g=d.films.filter(f=>f.stage===s.id);
+    main.push('| '+link('stage/'+s.id,(s.id===11?'选修':pad(s.id))+' '+s.name)+' | '+g[0].id+(g.length>1?'–'+g.at(-1).id:'')+' | '+Math.round(sum(g,f=>f.duration)/60)+' 分钟 | '+s.prompt+' | '+(s.id<11?link('practice/'+s.id,tasks[s.id-1].sheet):'英文验收回信')+' |');
+  }
+  main.push('',indexDir,'',
+    '教材对应《信息系统项目管理师教程》第 4 版。项目课沿用本站的 24 章知识目录、教学图表与页码资料，按项目决策重排 402 个正文学习项和 24 组章末练习。原书前言、版权页和附录等不在正文页码索引内。讲解、图示与三馆案例用于学习，对标准条款、法规时效及原文措辞请核对教材和正式文本。','',
+    '在“学习记录”里打开“复习清单”。每阶段分开记录观看、情境题和实作，随堂加练按需选做。打开待订正的题目，重新提交才会更新答案。进度、笔记和作答保存在当前浏览器。跨设备或清缓存前，先导出学习记录，在新设备上导入。独立课堂与原逐章讲义各自保存进度。','',
+    '## 逐集目录','',
+    '点片名从头播放。每集提供独立的 UTF-8 字幕，时间按本集起点计算。下载的 MP4 画面已含中文字幕，外挂字幕可用于检索与文本辅助。');
+  for(const s of d.stages){
+    const group=d.films.filter(f=>f.stage===s.id);
+    main.push('','### '+(s.id===11?'选修':pad(s.id))+'　'+s.name,'',s.goal,'',
+      '| 集号 | 片名 | 时长 | 先想一想 | 字幕 |','| --- | --- | --- | --- | --- |');
+    for(const f of group)main.push('| '+f.id+' | '+play(f.id,0,f.title)+' | '+clock(f.duration)+' | '+md(f.question)+' | [SRT](字幕/'+f.id+'.srt) |');
+    if(s.id<=10)main.push('','**阶段实作**　'+link('practice/'+s.id,tasks[s.id-1].title)+'。'+tasks[s.id-1].brief)
+  }
+  main.push('','## 配套资料','','[回到信息系统项目管理师](../README.md) · [考试大纲与样题](../考试大纲.md) · [逐章精炼讲义](../精炼讲义.md) · [制作和校验方法](../../tools/route/README.md)');
+  writeDoc('README.md',main);
+  const chart=['# 教材内容与项目课对照','',
+    '[按学习路线看课](README.md) · [按教材页码查找]('+pagesFile+') · [查看大纲]('+syllabusFile+')','',
+    '《信息系统项目管理师教程》第 4 版，清华大学出版社，2023 年 3 月，ISBN 9787302624318。','',
+    '[新版考试用书出版通知](https://gxt.fujian.gov.cn/zwgk/ztjj/fjrkzl/xxfb/ksxx/202303/t20230310_6128921.htm) · [书目信息](https://lib.squ.edu.cn/info/1024/2826.htm) · [公开转载目录](https://baike.baidu.com/item/%E4%BF%A1%E6%81%AF%E7%B3%BB%E7%BB%9F%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E5%B8%88%E6%95%99%E7%A8%8B%EF%BC%88%E7%AC%AC4%E7%89%88%EF%BC%89/63630590)','',
+    '正文共 '+audit.catalog.chapters+' 章、'+audit.catalog.sections+' 节、'+audit.catalog.subsections+' 个子节。每节只计最细一级，得到 402 个正文学习项和 24 组章末练习。按教材目录核对编号、名称和起始页，再与教材书签、印刷正文第 1–730 页及 339 组图表编号交叉检查。教材书签中 8.4 和 10.7 的“制定”按正文写作“制订”。章末练习以不同案例带练，原有 238 道练习的核对材料在随课讲义中。','',
+    '本表说明课程覆盖与定位。讲解按主题重组，延伸细节、条目清单和部分练习解答保留在随课讲义中。课程没有逐句朗读教材，也未复制原书图页。','',
+    '下表按教材顺序排。页码范围也计入前置导读、图表和随课问题，个别相邻项会共用一页。点击时间会打开对应视频片段。第 25、26 组为大纲补充。','',
+    '| 章名 | 学习项数 | 分布在哪几集 |','| --- | ---: | --- |'];
+  for(const c of d.toc){
+    const ids=[...new Set(c.units.map(k=>notes[k].film))].sort();
+    chart.push('| '+chapterLink(c.n)+' | '+c.units.length+' | '+ids.map(id=>link('film/'+id,id)).join('、')+' |');
+  }
+  for(const c of d.toc){
+    chart.push('','## '+chapter(c.n,c.name),'','| 编号 | 教材主题 | 书内页码 | 讲解起点 | 看完能解释什么 |','| --- | --- | --- | --- | --- |');
+    for(const k of c.units){
+      const u=notes[k];chart.push('| '+k+' | '+(u.kind==='exercise'?'章末练习 · ':'')+md(u.caption)+' | '+page(u)+' | '+unit(u)+' | '+md(u.summary)+' |')
+    }
+  }
+  writeDoc(chapterFile,chart);
+  const pp=['# 按教材页码找课','','[学习路线](README.md) · [教材小节](教材内容对照表.md) · '+link('book','在课堂中输入页码'),'',
+    '使用第 4 版正文印刷页码 1–730。共 788 条页内问题。点击主题会打开相应小节的随课讲义并定位到本页问题，视频从该学习项开头开始。'];
+  for(let p=1;p<=730;p++){
+    if(p%50===1)pp.push('','## 第 '+p+'–'+Math.min(p+49,730)+' 页','','| 页 | 随课问题 | 小节 | 视频位置 |','| ---: | --- | --- | --- |');
+    for(const [k,name]of d.byPage[p])pp.push('| '+p+' | '+link('page/'+p+'/'+k,name)+' | '+k+' | '+unit(notes[k])+' |')
+  }
+  writeDoc(pagesFile,pp);
+  const exam=['# 按 2023 版考试大纲找课','','[学习路线](README.md) · [教材内容](教材内容对照表.md) · [查看大纲原文](../考试大纲.md)','',
+   '下表对应本站整理的 271 个知识点，最后三项为选修。大纲、教材和项目课采用不同顺序，点击小节进入视频。'];
+  let prev='';
+  for(const [scope,name,codes]of d.syllabus){
+    const ch=scope.split('.')[0];
+    if(ch!==prev){prev=ch;exam.push('','## '+ch+'　'+d.toc[+ch-1].name,'','| 大纲号 | 主题 | 项目课 |','| --- | --- | --- |')}
+    exam.push('| '+scope+' | '+md(name)+' | '+codes.map(k=>unit(notes[k],k+' · 第 '+notes[k].film+' 集 '+clock(notes[k].at))).join('、')+' |')
+  }
+  writeDoc(syllabusFile,exam);
+  const fig=['# 逐图逐表回看','',
+    '[学习路线](README.md) · [教材目录](教材内容对照表.md) · [过程与绩效](过程与绩效.md)','',
+    '共 339 组读图与读表动画。按教材图表编号定位到解读开始处。内容根据原理重绘，讲义栏配有读图提示和易错点。'];
+  for(const c of d.toc.slice(0,24)){
+    const figures=atlas.filter(a=>notes[a[1]].chapter===c.n);if(!figures.length)continue;
+    fig.push('','## '+chapter(c.n,c.name),'','| 编号 | 读图主题 | 时间点 | 小节 |','| --- | --- | --- | --- |');
+    for(const [key,code,title]of figures){
+      const p=panels.get(key);fig.push('| '+asKey(key)+' | '+md(title)+' | '+play(p.film,p.at)+' | '+unit(notes[code],code)+' |')
+    }
+  }
+  writeDoc('图表索引.md',fig);
+  const proc=['# 过程与绩效','',
+    '[学习路线](README.md) · [教材目录](教材内容对照表.md) · [图表索引](图表索引.md)','',
+    '## 49 个过程','',
+    '选定一个过程，先说清它要解决的问题，再分别从三列核对输入、工具与技术、输出。点时间进入清单镜头，点过程名看情境。','',
+    '| 教材过程 | 表号 | 输入 | 工具与技术 | 输出 |','| --- | --- | --- | --- | --- |'];
+  for(let i=0;i<49;i++){
+    const a=all.filter(n=>n.process===i).sort((a,b)=>a.code.localeCompare(b.code,'en'));
+    assert.equal(a.length,3);
+    assert(a.every(v=>v.parent===a[0].parent));
+    proc.push('| '+unit(a[0],a[0].section+' '+a[0].parent)+' | '+a[0].sourceTable+' | '+a.map(v=>{
+      const p=panels.get('it'+v.code);return play(p.film,p.at)+'（'+v.items.length+' 项）'
+    }).join(' | ')+' |')
+  }
+  proc.push('','## 八个绩效域的 39 项预期目标','',
+    '每个例子给出观测值、判断依据和要补的证据。尝试先暂停算一遍，再用真实项目的条件说明判断的边界。');
+  const ids=all.filter(v=>v.goals?.length);
+  assert.equal(new Set(ids.map(v=>v.section)).size,8);
+  for(let n=1;n<=8;n++){
+    const u=notes['18.'+n+'.1'];
+    const cases=ids.filter(v=>v.section===u.section).flatMap(v=>v.goals).sort((a,b)=>a.id.localeCompare(b.id));
+    proc.push('','### '+unit(u,u.caption.split(' · ')[0]),'','| 预期目标 | 例题 | 时间点 | 回到现场怎么核对 |','| --- | --- | --- | --- |');
+    for(const g of cases){
+      const p=panels.get(g.id);proc.push('| '+md(g.title)+' | '+md(g.example)+' | '+play(p.film,p.at)+' | '+md(g.check)+' |')
+    }
+  }
+  writeDoc('过程与绩效.md',proc);
+  global.RoutePractice=tasks;
+  require('../../web/route/notebook.js');
+  writeDoc('三馆实作手册.md',[global.RouteNotebook.documentText({},base)]);
+}
+module.exports={data,mediaCheck,guide,base};
+if(require.main===module){
+  const course=data();
+  guide(course);
+  const size=process.argv.includes('--text')?0:mediaCheck(course);
+  const {audit,shots}=course;
+  fs.mkdirSync(local,{recursive:true});
+  if(size)fs.writeFileSync(path.join(local,'publication.json'),JSON.stringify({base,audit,shots,size},null,2)+'\n');
+  console.log(hms(audit.seconds),audit.frames,'帧，'+audit.actions+' 步，'+audit.subtitles+' 条字幕，'+(size?'音轨 '+size+' 字节':'本次只核对文字与时间线'))
+}

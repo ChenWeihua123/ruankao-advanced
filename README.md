@@ -8,6 +8,18 @@
 
 代码副本包含三科网页、讲义、题库、图示、字幕和自编打印资料。克隆后直接打开 `index.html` 即可学习。下方的课程数量与时长描述的是配有本地资源的完整资料站。GitHub 备份不含音视频、原始配音、官方教材 PDF 和个人学习记录，播放前请按[主站与独立课堂资源说明](Instrucation.md)补齐文件。章节目录中的 MP4、ZIP 链接指向原云电脑上保留的文件。
 
+## 小约的项目课 · 按项目决策学全书
+
+[进入独立课堂](https://zhixu-pm-route.lattercroft2.chatgpt.site/) · [从第 01 集开始](https://zhixu-pm-route.lattercroft2.chatgpt.site/#film/01/0) · [做第一份实作](https://zhixu-pm-route.lattercroft2.chatgpt.site/#practice/1) · [本地入口](web/route/index.html)
+
+三家图书馆共用预约服务，为什么读者还得排 20 分钟？跟着蓝色预约单“小约”，用 12 周把晚高峰平均等候时间降到 5 分钟以内。先约定成功的标准，再做立项、范围、排期、预算与技术决策，最后用试运行数据决定能否验收。
+
+第一次学，按 10 个阶段顺序看 01–75 集。第 75 集独立复盘，第 76 集选学职业道德和专业英语。全套 9 小时 43 分 24 秒。每集先答一道情境题，再看条件改变后答案是否相同。提交后跟着三步字幕动画核对判断。每阶段写一份项目记录。学习进度、错题和笔记可在浏览器里备份。
+
+复习时可以从第 4 版教材 24 章反查，全书 402 个正文学习项和 24 组章末练习均标出所在集与时间。搜术语能查看解释、例子与易错点，也能按讲义原话找回镜头。原逐章讲义继续保留，两个课堂分别记录进度。
+
+[逐集目录](信息系统项目管理师/小约的项目课/README.md) · [教材对照](信息系统项目管理师/小约的项目课/教材内容对照表.md) · [页码](信息系统项目管理师/小约的项目课/按页找课.md) · [图表](信息系统项目管理师/小约的项目课/图表索引.md) · [术语辨析](信息系统项目管理师/小约的项目课/术语辨析.md) · [换个条件](信息系统项目管理师/小约的项目课/换个条件.md) · [三馆实作](信息系统项目管理师/小约的项目课/三馆实作手册.md) · [打印手册](web/route/workbook.pdf) · [配音与成片](Instrucation.md#小约的项目课)
+
 ## 高项动画课 · 趣味讲义 · 从入门到精通
 
 [进入独立课堂](https://zhixu-pm-motion.lattercroft2.chatgpt.site/)　·　[从第一节看起](https://zhixu-pm-motion.lattercroft2.chatgpt.site/#learn/1.1.1)　·　[动手算](https://zhixu-pm-motion.lattercroft2.chatgpt.site/#lab)　·　[按考纲找课](https://zhixu-pm-motion.lattercroft2.chatgpt.site/#outline)

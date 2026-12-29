@@ -1,0 +1,41 @@
+/* 与主播放器共用 16∶9 画幅。 */
+.variant{--vblue:#115fbf;--vgood:#087965;--vtext:#182d44;--vmuted:#526b83;--vline:#d6e2ee;line-height:1.64;color:var(--vtext);min-width:0;overflow-wrap:anywhere}
+.variant .varyLead,.variant .varyRead{font-weight:650;font-size:14px;margin:0 0 .55rem;color:var(--vblue)}
+.variant h3{font-size:clamp(17px,2vw,20px);line-height:1.65;margin:0 0 17px;text-align:left}
+.varyOptions{display:grid;gap:10px}
+.variant button{background:#fff;color:var(--vtext);font:inherit;line-height:1.55;padding:9px 14px;border:1px solid var(--vline);border-radius:12px;cursor:pointer;box-sizing:border-box}
+.variant button:focus-visible,.variant input:focus-visible{outline:3px solid #c96616;outline-offset:3px}
+.variant button:not(:disabled):hover{border-color:#5496df;background:#eff7ff;color:var(--vblue)}
+.variant button:disabled{cursor:default;opacity:1}
+.variant .varyOption{display:flex;align-items:center;justify-content:flex-start;gap:12px;font-size:16px;min-height:54px;text-align:left;background:#fbfdff}
+.varyOption b{display:grid;place-items:center;background:#e9f1fa;color:#295589;font-size:14px;border-radius:10px;width:31px;height:31px;flex:0 0 31px}
+.varyOption.isAnswer b,.varyOption.isMistake b{flex-basis:42px;background:#fff;white-space:nowrap;color:inherit}
+.variant .varyOption.isAnswer,.varyOutcome.isOK{border-color:#94d2b7;background:#eaf9f1;color:#095c4b}
+.variant .isAnswer b{background:#087965;color:#fff}
+.variant .varyOption.isMistake,.varyOutcome{background:#fff5e9;color:#8b3d0e;border-color:#eac1a7}
+.variant .isMistake b{background:#a14c1e;color:#fff}
+.variant .varyOutcome{margin:15px 0;padding:13px 15px;border-radius:12px;scroll-margin-top:95px;outline:none}
+.variant .varyRead{color:var(--vmuted);font-weight:500}
+.varyCanvas{display:block;width:100%;aspect-ratio:16/9;max-width:100%;border-radius:14px;background:#ddf1fa}
+.varyControls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:9px 0 12px}
+.variant .varyControls button,.variant .varySteps button,.variant .varyLinks button{font-size:14px;font-weight:600;color:var(--vblue);min-height:37px;padding:6px 12px;white-space:normal}
+.varyControls input{display:block;flex:auto;min-width:60px;width:40%;accent-color:var(--vblue);padding:0;height:23px;border:0;cursor:pointer}
+.varyControls time{color:var(--vmuted);font-size:13px;font-variant-numeric:tabular-nums}
+.varySteps,.varyLinks{display:flex;gap:8px;flex-wrap:wrap}
+.variant .varySteps button{font-size:13px;font-weight:500;padding:6px 9px;color:#35597a}
+.variant .varySteps [aria-pressed=true],.variant .varyControls button{background:var(--vblue);color:white;border-color:var(--vblue)}
+.variant .varyText{margin:18px 0 15px;border:0;padding:0;background:transparent}
+.variant .varyText summary{list-style:revert;display:list-item;color:#245784;font-size:15px;cursor:pointer;font-weight:600;padding:6px 0}
+.variant .varyText ol{padding-left:24px;margin:12px 0;font-size:15px;list-style:decimal}
+.variant .varyText li{padding-bottom:8px}
+.variant .varyText p{font-size:15px;margin:2px 0;color:var(--vmuted)}
+@media(max-width:510px){
+ .variant .varyControls{gap:8px}
+ .variant .varyControls button{font-size:13px;padding-inline:8px}
+ .variant .varyControls input{width:20%;min-width:50px}
+ .variant .varyOption{padding:10px 11px;font-size:15px}
+ .variant .varyControls time{font-size:12px}
+ .variant .varySteps{display:grid;grid-template-columns:1fr 1fr}
+ .variant .varySteps button{padding-inline:5px}
+}
+.variant .varyCaption:not([hidden]){display:flex;align-items:center;justify-content:center;min-height:3.6em;background:#162e48;border-radius:11px;font-size:clamp(16px,4vw,19px);line-height:1.46;text-align:center;padding:5px 12px;color:white;margin-top:7px}

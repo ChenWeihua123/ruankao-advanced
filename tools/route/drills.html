@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' file:; media-src 'self' file:">
+<title>换个条件 · 小约的项目课</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f8fc;color:#202e49;font:16px/1.62 "Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:1312px;padding:22px 32px 48px;margin:auto}
+header,nav,.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header img{height:50px;width:67px;object-fit:cover;border-radius:14px;background:#dceffd}
+header span{font-size:15px;color:#476580;font-weight:600}
+header span:last-child{color:#1567be;margin-left:auto}
+h1{font-size:clamp(24px,3.5vw,38px);margin:14px 0 0;line-height:1.4}
+h2{font-size:20px;margin:0} h3{margin:16px 0 6px} p{color:#415f7d;margin:8px 0}
+.intro{margin:6px 0 22px}
+section,aside{min-width:0}
+section{display:grid;align-content:start;gap:16px}
+.grid{display:grid;gap:20px;grid-template-columns:minmax(0,2.6fr) minmax(285px,1fr)}
+.card{padding:20px;border-radius:22px;background:#fff;box-shadow:0 4px 18px #d6e3ed55}
+.movie{background:#dbeef7;overflow:hidden;border-radius:22px}
+video{display:block;width:100%;aspect-ratio:16/9;background:#dbeef7}
+.head{justify-content:space-between}
+button,a,select{font:inherit}
+button,select,nav a{border:1px solid #cfdfed;background:#fff;display:block;padding:9px 16px;min-height:45px;border-radius:12px;color:#234766;text-decoration:none}
+button,select,summary{cursor:pointer}
+[disabled]{opacity:.5;cursor:default}
+a{color:#1365bf}
+button:hover:not([disabled]),nav a:hover,.list a:hover,summary:hover{background:#e6f3ff}
+button.main{background:#146ac1;color:white;border-color:#146ac1;font-weight:700}
+button.main:hover:not([disabled]){background:#1658a0}
+select{width:100%;margin:8px 0 6px}
+:focus-visible{outline:3px solid #fb9e29;outline-offset:3px}
+nav{gap:8px}
+nav a{margin-left:auto;background:#f9fbfe}
+.list{display:grid;gap:5px;margin-top:7px}
+.list a{font-size:15px;color:#294764;border-radius:12px;text-decoration:none;padding:11px 9px;display:grid;grid-template-columns:27px 1fr 49px;gap:7px;align-items:center}
+.list time{font-size:13px;font-variant-numeric:tabular-nums;text-align:right}
+.list a[aria-current]{font-weight:700;background:#dceefe;color:#0c5ba7}
+.list strong{font-size:14px}
+.small{font-size:14px}
+summary{font-weight:700;color:#146ac1;min-height:36px;border-radius:8px;padding:6px 8px;margin-left:-8px}
+details li{padding:5px 0}
+details p{color:#165b54;font-weight:700}
+ol{padding-left:1.6em;margin:8px 0}
+details ol{margin-bottom:0}
+#field{font-size:18px;font-weight:600;color:#283d57}
+a[hidden],[hidden]{display:none!important}
+footer{font-size:14px;color:#476580;margin-top:18px}
+label{display:flex;align-items:center;min-height:38px;gap:6px}
+input{width:19px;height:19px;accent-color:#146ac1}
+#trouble{padding:18px 22px;color:#8a3d11}
+@media(max-width:880px){.grid{grid-template-columns:1fr}.card{padding:16px}main{padding:14px}.grid{gap:14px}header{gap:6px}header span{font-size:13px}header img{width:48px;height:36px}nav a{margin-left:0}nav a,button{padding:9px 11px}.head{gap:4px}h2{font-size:18px}section{gap:12px}}
+@media(max-width:470px){body{font-size:15px}.intro{font-size:14px;margin-bottom:12px}header span:last-child{margin-left:0}nav a{font-size:14px;margin-left:auto}.movie{border-radius:14px}.list a{padding:12px 4px}#field{font-size:16px}}
+</style>
+</head>
+<body>
+<main>
+<header><img src="小约.webp" alt=""><span>小约的项目课　/　信息系统项目管理师</span><span>76 道题 · 无声字幕版</span></header>
+<h1>换个条件</h1>
+<p class="intro">先在倒计时里作答，时间不够就暂停。看完三步推演，试着说出改变结论的那个条件。</p>
+<noscript>请直接打开同目录内的视频，或使用播放器打开“变式练习.m3u8”。</noscript>
+<div class="grid">
+<section aria-label="练习视频">
+<div class="head"><h2 id="title" aria-live="polite"></h2><span class="small" id="stamp"></span></div>
+<div class="movie">
+<video controls playsinline preload="metadata" aria-label="变式练习，题目、选项、推演和答案均有屏幕文字"></video>
+<p id="trouble" role="alert" hidden>视频暂时不能播放。请先完整解压，也可用本地播放器打开同一目录下对应阶段的 MP4。</p>
+</div>
+<nav aria-label="切换练习">
+<button id="prev">上一题</button><button id="next" class="main">下一题</button>
+<button id="again">重做</button><a id="direct" href="#">打开 MP4</a>
+</nav>
+<div class="card">
+<div class="head"><h2>本题文字</h2><label><input type="checkbox" id="advance">同阶段连续播放</label></div>
+<p id="field"></p>
+<ol type="A" id="choices"></ol>
+<details><summary>核对答案与三步推演</summary><p id="key"></p><ol id="reasons"></ol>
+<p id="takeaway"></p></details>
+</div>
+</section>
+<aside class="card" aria-label="按学习阶段选题">
+<h2><label for="stage">按阶段选题</label></h2>
+<select id="stage"></select>
+<p class="small" id="scope"></p>
+<div class="list"></div>
+<p class="small">时间指本题在对应阶段短片中的起点。连播到第 75 题自动停。第 76 题是职业判断与英语选修。</p>
+</aside>
+</div>
+<footer>全部短片都已配上画面内字幕。SRT 文件可单独检索。题号对应正课集号，题内的条件和计算数据各自独立。</footer>
+</main>
+<script type="application/json" id="problems">__DRILLS__</script>
+<script>
+'use strict';
+const $=x=>document.querySelector(x),v=$('video'),stage=$('#stage');
+const data=JSON.parse($('#problems').textContent),rows=data.flatMap(s=>s.items.map(q=>({...q,stage:s})));
+const pad=n=>String(n).padStart(2,'0'),clock=t=>pad(Math.floor(t/60))+':'+pad(Math.floor(t%60));
+let active=null,selected=null,point=null,shouldPlay=false;
+function item(tag,text){
+ const node=document.createElement(tag);node.textContent=text;return node
+}
+for(const s of data){const opt=item('option',s.title);opt.value=s.id;stage.append(opt)}
+function choose(q){
+ active=q;const s=q.stage;
+ if(selected!==s){
+   selected=s;stage.value=s.id;$('.list').replaceChildren();
+   $('#scope').textContent=s.items.length+' 道题　·　'+clock(s.duration);
+   for(const e of s.items){
+     const a=item('a','');a.href='#'+e.id;
+     a.append(item('strong',e.id),item('span',e.name),item('time',clock(e.at)));
+     a.onclick=ev=>{if(ev.button||ev.ctrlKey||ev.metaKey||ev.shiftKey)return;ev.preventDefault();go(rows[+e.id-1],false,true)};
+     $('.list').append(a)
+   }
+ }
+ for(const a of $('.list').children)if(a.hash==='#'+q.id)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current');
+ $('#title').textContent=(q.id==='76'?'选修　':'第 '+q.id+' 题　')+q.name;
+ $('#stamp').textContent=clock(q.at)+' – '+clock(q.end);
+ $('#prev').disabled=q===rows[0];$('#next').disabled=q===rows.at(-1);
+ $('#next').textContent=q.id==='75'?'选修题':'下一题';
+ $('#field').textContent=q.question;
+ $('#choices').replaceChildren(...q.options.map(s=>item('li',s)));
+ $('details').open=false;
+ $('#key').textContent='选 '+'ABC'[q.answer]+'　'+q.options[q.answer];
+ $('#reasons').replaceChildren(...q.steps.map(s=>item('li',s)));
+ $('#takeaway').textContent=q.why;
+ $('#direct').href=s.file+'#t='+q.at;
+}
+function seek(){
+ if(point===null||v.readyState===0)return;
+ const p=point;point=null;
+ try{v.currentTime=p}catch(e){point=p;return}
+ if(shouldPlay){shouldPlay=false;v.play().catch(()=>{})}
+}
+function updateHash(id){
+ if(location.hash==='#'+id)return;
+ try{history.replaceState(null,'','#'+id)}catch{}
+}
+function go(q,play,scroll=false){
+ if(!q)return;
+ const changed=q.stage!==selected;
+ v.pause();point=q.at;shouldPlay=play;
+ choose(q);updateHash(q.id);
+ if(changed){$('#trouble').hidden=true;v.src=q.stage.file;v.load()}
+ seek();
+ if(scroll)$('.head').scrollIntoView({block:'start'})
+}
+function fromHash(){const id=location.hash.slice(1);go(rows.find(q=>q.id===id)||rows[0],false)}
+stage.onchange=()=>go(rows.find(q=>q.stage.id===stage.value),false);
+$('#prev').onclick=()=>go(rows[+active.id-2],false);
+$('#next').onclick=()=>go(rows[+active.id],false);
+$('#again').onclick=()=>go(active,true);
+v.addEventListener('loadedmetadata',seek);
+v.addEventListener('canplay',seek);
+v.addEventListener('error',()=>{$('#trouble').hidden=false});
+function position(){
+ if(point!==null||!active||!v.readyState||v.seeking)return;
+ const t=v.currentTime;
+ if(!v.paused&&(!$('#advance').checked||active.id==='75')&&t>=active.end-.28&&t<=active.end+.5&&!v.ended){
+   v.pause();v.currentTime=Math.max(active.at,active.end-.38);return
+ }
+ const q=rows.find(e=>e.stage===selected&&t>=e.at&&t<e.end);
+ if(q&&q!==active){choose(q);updateHash(q.id)}
+}
+v.addEventListener('timeupdate',position);
+v.addEventListener('seeked',position);
+v.addEventListener('play',()=>{
+ if(point===null&&active&&v.currentTime>=active.end-.47&&v.currentTime<active.end+.25)v.currentTime=active.at
+});
+window.addEventListener('hashchange',fromHash);
+fromHash();
+</script>
+</body>
+</html>

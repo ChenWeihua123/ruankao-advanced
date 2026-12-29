@@ -574,3 +574,16 @@
 @media print{
  .pmNav.pmDirectory,.pmGrid.pmHub>.pmAside{display:none!important}
 }
+
+/* 与逐章课堂并行的项目课入口，只在信息系统项目管理师专题显示。 */
+.pmProjectEntry{display:grid;grid-template-columns:145px 1fr max-content;gap:22px;align-items:center;margin-bottom:16px;padding:22px 26px;background:#e7f5fb;color:#17334c;border-color:#c5e1f1}
+.pmProjectEntry>img{width:100%;height:123px;object-fit:contain;object-position:center}
+.pmProjectEntry small{font-size:.845rem;font-weight:650;color:#185b99}
+.pmProjectEntry h2{font-size:1.42rem;line-height:1.45;letter-spacing:.015em;margin:3px 0}
+.pmProjectEntry p{font-size:1rem;line-height:1.75;color:#3c556c;max-width:670px;margin:0}
+.pmProjectEntry>.buttons{flex-direction:column;align-items:stretch}
+[data-theme=dark] .pmProjectEntry{background:#193749;border-color:#285067}
+[data-theme=dark] .pmProjectEntry h2{color:#eff9ff}
+[data-theme=dark] .pmProjectEntry p,[data-theme=dark] .pmProjectEntry small{color:#bcdcee}
+@media(max-width:1060px){.pmProjectEntry{grid-template-columns:115px 1fr;gap:9px 20px}.pmProjectEntry>.buttons{grid-column:2;flex-direction:row;align-items:center}}
+@media(max-width:680px){.pmProjectEntry{grid-template-columns:1fr;gap:14px;padding:18px}.pmProjectEntry>img{display:none}.pmProjectEntry>.buttons{grid-column:1;flex-wrap:wrap}.pmProjectEntry h2{font-size:1.25rem}}

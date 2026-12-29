@@ -8,21 +8,24 @@ import io
 import re
 import os
 import tempfile
-from local_media import inventory, MANIFEST, VOICE_MANIFEST, BOOK, checked_path
+from local_media import inventory, MANIFEST, VOICE_MANIFEST, ROUTE_MANIFEST, BOOK, checked_path
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, required=True, help='原始完整项目根目录')
-    parser.add_argument('--classroom', action='store_true', help='仅检查独立课堂目录下的 voice/ 音轨')
+    group=parser.add_mutually_exclusive_group()
+    group.add_argument('--classroom', action='store_true', help='仅检查逐章课堂目录下的 voice/ 音轨')
+    group.add_argument('--route', action='store_true', help='仅检查小约的项目课目录下的 voice/ 音轨')
     parser.add_argument('--write', action='store_true', help='确认后写入本仓库的清单')
     args=parser.parse_args()
     root=args.root.resolve(strict=True)
-    manifest=VOICE_MANIFEST if args.classroom else MANIFEST
-    old=inventory(args.classroom)
+    standalone=args.classroom or args.route
+    manifest=ROUTE_MANIFEST if args.route else VOICE_MANIFEST if args.classroom else MANIFEST
+    old=inventory(args.classroom,args.route)
     before=manifest.read_bytes()
-    found=set() if args.classroom else {BOOK}
-    for folder in (['voice'] if args.classroom else ['web','信息系统项目管理师']):
+    found=set() if standalone else {BOOK}
+    for folder in (['voice'] if standalone else ['web','信息系统项目管理师']):
         base=checked_path(root, folder)
         if not base.is_dir():
             parser.error('资料目录不存在 '+str(base))
@@ -30,6 +33,10 @@ def main():
             if p.suffix.lower() not in ('.m4a','.mp4'):
                 continue
             name=p.relative_to(root).as_posix()
+            if not standalone and name.startswith('web/route/'):
+                continue
+            if args.route and name not in old:
+                parser.error('项目课按 01–76 集管理，发现未登记的音轨 '+name)
             if args.classroom and not re.fullmatch(r'voice/ch[0-9]{2}\.m4a',name):
                 parser.error('请先核对课堂音轨的路径和名称 '+name)
             if p.suffix not in ('.m4a','.mp4') or any(part.startswith('.') for part in Path(name).parts):

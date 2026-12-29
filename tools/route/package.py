@@ -1,0 +1,343 @@
+"""生成无需服务器的离线课堂，以及配有片内检索和播放列表的 MP4 包。"""
+import argparse
+import csv
+from hashlib import sha256
+import json
+from pathlib import Path, PurePosixPath
+import re
+from shutil import disk_usage
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED, ZIP_STORED
+
+ROOT=Path(__file__).resolve().parents[2]
+OUT=ROOT/'exports'
+NAME='小约的项目课'
+PRODUCT=OUT/NAME
+GUIDES=ROOT/'信息系统项目管理师'/NAME
+WEB=ROOT/'web'/'route'
+CACHE=ROOT/'tools'/'local'/'route'/'verified'
+BASE='https://zhixu-pm-route.lattercroft2.chatgpt.site/'
+CHAPTERS='https://zhixu-pm-motion.lattercroft2.chatgpt.site/'
+MAIN='https://zhixu-ruankao-studio.lattercroft2.chatgpt.site/'
+INDEX=json.loads((WEB/'index-data.js').read_text(encoding='utf-8').split('=',1)[1].strip().rstrip(';'))
+FILMS=INDEX['films']
+assert [f['id'] for f in FILMS]==[f'{i:02d}'for i in range(1,77)]
+UNITS=INDEX['units']
+TERMS=json.loads((WEB/'terms.js').read_text(encoding='utf-8').split('=',1)[1].strip().rstrip(';'))
+assert len(TERMS)==537
+TRANSFER=json.loads((WEB/'transfer.js').read_text(encoding='utf-8').split('=',1)[1].strip().rstrip(';'))
+assert set(TRANSFER)=={f['id']for f in FILMS}
+STAGES=INDEX['stages']
+assert len(UNITS)==433 and len(STAGES)==11
+URL=re.compile(r'\]\(([^()\n]*)\)')
+HASHES='校验码.sha256'
+INFONAME='打开前请读.txt'
+COVER=WEB/'art'/'mark.webp'
+
+def clock(sec):
+    return '%02d:%02d'%divmod(int(sec),60)
+
+def digest(v):
+    if isinstance(v,bytes):return sha256(v).hexdigest()
+    with v.open('rb')as f:return hash_stream(f)
+
+def hash_stream(f):
+    h=sha256()
+    while True:
+        part=f.read(1024**2)
+        if not part:return h.hexdigest()
+        h.update(part)
+
+def voice():
+    with (ROOT/'docs/route-voice.tsv').open(encoding='utf-8') as f:
+        d={r['path']:(int(r['bytes']),r['sha256']) for r in csv.DictReader(f,delimiter='\t')}
+    assert set(d)=={'voice/'+f['id']+'.m4a' for f in FILMS}
+    return d
+
+def checked_video(f,audio):
+    k=f['id']
+    video=PRODUCT/'视频'/(k+'.mp4')
+    record=CACHE/(k+'.json')
+    assert record.is_file(),f'第 {k} 集尚未执行 verify.cjs'
+    note=json.loads(record.read_text(encoding='utf-8'))
+    assert note['id']==k and note['bytes']==video.stat().st_size
+    assert digest(video)==note['sha256']
+    parts=[6,note['sha256'],audio['voice/'+k+'.m4a'][1],digest(WEB/'films'/(k+'.js')),
+           digest(GUIDES/'字幕'/(k+'.srt')),digest(WEB/'movie.js')]
+    key=digest(json.dumps(parts,separators=(',',':')).encode())
+    assert key==note['signature'],f'第 {k} 集在校验后更改，须重新检查'
+    return video
+
+def zip_entry(z,name,v):
+    key=PurePosixPath(name)
+    assert name and str(key)==name and not key.is_absolute()and '..'not in key.parts and '\\'not in name
+    item=ZipInfo(name,date_time=(2026,1,1,0,0,0))
+    item.external_attr=0o100644<<16
+    item.compress_type=ZIP_STORED if key.suffix in {'.m4a','.mp4','.webp','.pdf'} else ZIP_DEFLATED
+    raw=v if isinstance(v,bytes) else v.read_bytes()
+    assert raw and len(raw)<2**31-1
+    z.writestr(item,raw)
+    return digest(raw)
+
+def listing(sums):
+    return ''.join(f'{sums[k]}  {k}\n' for k in sorted(sums)).encode()
+
+def test_archive(dest,content,sums=None):
+    with ZipFile(dest)as z:
+        names=z.namelist()
+        assert len(names)==len(set(names))==len(content)+1
+        assert set(names)==set(content)|{HASHES}
+        recorded=z.read(HASHES)
+        expected=sums or {k:digest(v)for k,v in content.items()}
+        assert recorded==listing(expected)
+        # Reading to the end checks CRC as well as matching the per-file SHA-256.
+        for k,h in expected.items():
+            with z.open(k)as f:assert hash_stream(f)==h,k
+    print(dest.name,len(content),'项',dest.stat().st_size,'字节。全部文件读取、CRC 与 SHA-256 核对通过。')
+
+def archive(dest,content,check=False):
+    if check:return test_archive(dest,content)
+    assert HASHES not in content and 'index.html'in content
+    need=sum(len(v) if isinstance(v,bytes) else v.stat().st_size for v in content.values())
+    if dest.exists():
+        try:return test_archive(dest,content)
+        except (AssertionError,KeyError):pass
+    free=disk_usage(dest.parent).free
+    if free<need+512*1024**2:raise OSError('当前目录空间不足，请调整输出位置')
+    tmp=dest.with_suffix('.zip.part')
+    sums={}
+    with ZipFile(tmp,'w',allowZip64=True)as z:
+        for k in sorted(content):
+            sums[k]=zip_entry(z,k,content[k])
+        zip_entry(z,HASHES,listing(sums))
+    test_archive(tmp,content,sums)
+    tmp.replace(dest)
+    print('已写入',dest)
+
+def film_data(k):
+    full=(WEB/'films'/(k+'.js')).read_text(encoding='utf-8')
+    return json.loads(full[full.index('={')+1:].strip().rstrip(';'))
+
+def validate_web(data):
+    assert {'course.css','index.html','index-data.js','search.js','movie.js','practice.js','player.js','notebook.js','variant.js','variant.css','transfer.js','workbook.pdf','terms.js','read-index.js','brand.svg'}<=set(data)
+    assert set(re.findall(r'(?:href|src)="([^"#:]+)"',(WEB/'index.html').read_text(encoding='utf-8')))<=set(data)
+    for k,(size,h)in voice().items():
+        assert data[k].stat().st_size==size and digest(data[k])==h,k
+    for f in FILMS:
+        k=f['id']
+        assert {f'art/{k}.webp',f'films/{k}.js',f'notes/{k}.js',f'voice/{k}.m4a'}<=set(data)
+    with (ROOT/'docs/workbooks.tsv').open(encoding='utf-8') as t:
+        row=next(a for a in csv.DictReader(t,delimiter='\t')if a['path']=='web/route/workbook.pdf')
+        assert row['sha256']==digest(WEB/'workbook.pdf')
+    for k in data:
+        assert Path(k).suffix in {'.html','.js','.webp','.m4a','.pdf','.svg','.css','.txt'}
+        assert not any(x.startswith('.')for x in Path(k).parts)
+
+def learner_notes(variant):
+    online=variant=='web'
+    lessons={p.name:p.read_text(encoding='utf-8')for p in GUIDES.glob('*.md')}
+    edits={
+      '../../web/route/index.html':'index.html',
+      '../../web/route/workbook.pdf':'workbook.pdf',
+      '../趣味讲义-从入门到精通/README.md':CHAPTERS,
+      '../README.md':MAIN+'#pm/major',
+      '../精炼讲义.md':MAIN+'#pm/major/deep',
+      '../考试大纲.md':CHAPTERS+'#outline',
+    }
+    links={}
+    for name,s in lessons.items():
+        s=s.split('\n## 配套资料\n',1)[0].rstrip()+'\n'
+        for a,b in edits.items():s=s.replace(']('+a+')',']('+b+')')
+        if online:
+            s=s.replace(']('+BASE+'#','](index.html#')
+        else:
+            s=s.replace('本地课堂','离线影片目录')
+            s=re.sub(r'\]\('+re.escape(BASE)+r'#film/(\d{2})/([\d.]+)\)',r'](index.html#film/\1/\2)',s)
+            s=s.replace(']('+BASE+'#unit/','](index.html#unit/').replace(']('+BASE+'#change/','](index.html#change/')
+            s=s.replace(']('+BASE+'#route)','](index.html)')
+        if name=='README.md':
+            intro='本包内的本地课堂、手册、字幕和索引可离线使用。原逐章讲义视频与完整考试大纲链接需要联网。' if online else '本包可离线打开 index.html。正文中的片名和小节回看链接在本地打开，阶段实作等课堂功能需要联网。'
+            s=s.replace('# 小约的项目课\n','# 小约的项目课\n\n'+intro+'\n',1)
+        for url in URL.findall(s):
+            path=url.split('#')[0]
+            assert not path.startswith(('.', '/')) and (path.startswith('https://')or path in lessons or path in {'workbook.pdf','index.html',''}or path.startswith('字幕/')),(name,url)
+        links[name]=s.encode()
+    assert len(links)==9
+    return links
+
+def srt_files(films):
+    return {'字幕/'+f['id']+'.srt':GUIDES/'字幕'/(f['id']+'.srt')for f in films}
+
+def info(online,films):
+    a,b=films[0]['id'],films[-1]['id']
+    text='小约的项目课   /   信息系统项目管理师   /   第 4 版学习路线\n\n'
+    text+=f'本包包含第 {a} 至 {b} 集，共 {len(films)} 集。请将整个压缩包解压到本地文件夹，保持相对位置。\n'
+    if online:
+        text+="""
+用现代浏览器打开 index.html。音轨、动画、随课讲义和练习都在包内，无须登录。
+从第 01 集开始。每一阶段结束后进入“三馆实作”，先答题再对照参考解法。第 75 集结束主线，第 76 集为选修。
+“学习记录”会尝试保存到当前浏览器。不同设备、网页地址或本地目录的记录彼此独立，请主动导出和导入。
+如果浏览器限制本地文件或 AAC 播放，完整解压后改用支持本地媒体的浏览器，或在 MP4 资料包中直接播放影片。
+"""
+    else:
+        text+="""
+打开 index.html 选集、看视频和检索片内字幕。点小节名或字幕可跳到对应位置。
+也可以直接打开“视频”中的 MP4，或使用支持相对路径的播放器打开“学习路线.m3u8”。
+全高清画面已含中文字幕。单独的 SRT 按集号保存在“字幕”目录，可用于检索或无障碍辅助。
+第 75 集结束主线，第 76 集为职业道德与专业英语选修。请先独立回答片头问题，片尾再核对。
+"""
+    text+="""
+检索时可输入具体知识点、术语缩写、小节编号或字幕。术语辨析文字会标出关联镜头的时间。
+在 index.html 的“本集一问”下还有“换个条件”。提交后播放三步字幕动画，也可点选步骤、全景或文字解释。独立 MP4 中不含这些互动内容。
+workbook.pdf 是 44 页的 A4 学习手册。可勾选并另存，也可打印。手册中的二维码和蓝色课堂链接需要联网及相应的访问权限。
+第 22 集开头与第 66 集 01:06 附近为倒计时练习，请跟随画面和字幕独立作答。普通话合成语音有时读音不准，术语请核对文字。
+课程依据已有的第 4 版教学目录组织，训练题和项目数据用于练习。涉及法规标准及考试要求，请核对当前适用的官方原文。
+
+私人课堂   """+BASE+'\n原逐章讲义   '+CHAPTERS+'\n'
+    return text.replace('\n','\r\n').encode('utf-8-sig')
+
+def web_files():
+    files={p.relative_to(WEB).as_posix():p for p in WEB.rglob('*')if p.is_file()}
+    validate_web(files)
+    files.update(learner_notes('web'))
+    files.update(srt_files(FILMS))
+    files[INFONAME]=info(True,FILMS)
+    return files
+
+def timeline(f):
+    k=f['id'];movie=film_data(k)
+    assert movie['id']==k and movie['duration']==f['duration']
+    steps=[]
+    for code in f['codes']:
+        u=UNITS[code]
+        assert u['film']==k
+        steps.append(dict(c=code,t=u['at'],name=u['name'],caption=u.get('caption',''),sub=u['summary'],book='chapter'in u))
+    steps.append(dict(c='',t=movie['summary']['at'],name='回看全景',caption='',sub=f['takeaway'],book=False))
+    return {**{key:f[key]for key in ['id','title','stage','question','duration','exam']},'parts':steps,'subs':movie['subs'],'variant':TRANSFER[k],'terms':[g for g in TERMS if g['c']in f['codes']]}
+
+def page(films):
+    ids={f['stage'] for f in films}
+    content=dict(films=[timeline(f)for f in films],stages=[s for s in STAGES if s['id']in ids])
+    raw=json.dumps(content,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('&','\\u0026')
+    template=Path(__file__).with_name('offline.html').read_text(encoding='utf-8')
+    assert template.count('__LIBRARY__')==1
+    # 一个文件兼容离线浏览和无脚本播放器。交互版复用主课的同一套动画组件。
+    for token,name in [('__VARY_CSS__','variant.css'),('__PAINT__','movie.js'),('__VARIANT__','variant.js')]:
+        code=(WEB/name).read_text(encoding='utf-8')
+        assert '</script' not in code.lower() and '</style' not in code.lower()
+        assert template.count(token)==1
+        template=template.replace(token,code)
+    return template.replace('__LIBRARY__',raw).encode()
+
+def projection(films):
+    script=['#EXTM3U']
+    for f in films:
+        k=f['id']
+        script.extend([f'#EXTINF:{round(f["duration"])},第 {k} 集 · '+f['title'],f'视频/{k}.mp4'])
+    content={INFONAME:info(False,films),'index.html':page(films),'封面/mark.webp':COVER,
+             '学习路线.m3u8':('\n'.join(script)+'\n').encode(),'workbook.pdf':WEB/'workbook.pdf'}
+    content.update(srt_files(films))
+    sources=voice()
+    for f in films:
+        k=f['id']
+        content['视频/'+k+'.mp4']=checked_video(f,sources)
+        content['封面/'+k+'.webp']=WEB/'art'/(k+'.webp')
+    if films==FILMS:
+        content.update(learner_notes('mp4'))
+    return content
+
+def write_folder(content,check=False,folder=PRODUCT):
+    sums={k:digest(v)for k,v in content.items()}
+    for k,v in {**content,HASHES:listing(sums)}.items():
+        path=folder/k
+        if v==path:continue
+        if path.exists()and digest(path)==digest(v):continue
+        if check:raise ValueError('目录缺少文件或摘要不匹配 '+k)
+        if path.exists()and path.suffix=='.mp4':raise ValueError(str(path))
+        path.parent.mkdir(parents=True,exist_ok=True)
+        path.write_bytes(v if isinstance(v,bytes)else v.read_bytes())
+        assert digest(path)==digest(v)
+    print('离线目录、播放列表与校验文件已核对。')
+
+def stage_films(k):
+    assert 1<=k<=10
+    return [f for f in FILMS if f['stage']==k or k==10 and f['stage']==11]
+
+def split(k,check):
+    films=stage_films(k)
+    out=OUT/'分阶段视频'
+    out.mkdir(exist_ok=True,parents=True)
+    name=f"{k:02d} {STAGES[k-1]['name']}（{films[0]['id']}-{films[-1]['id']}）.zip"
+    archive(out/name,projection(films),check)
+
+def drill_plan(published=False):
+    import subprocess
+    cmd=['node',str(Path(__file__).with_name('drills-plan.cjs'))]
+    if published:cmd.append('--published')
+    rows=json.loads(subprocess.check_output(cmd))
+    assert len(rows)==10 and [q['id']for a in rows for q in a['items']]==[f['id']for f in FILMS]
+    for i,r in enumerate(rows,1):
+        assert r['id']==f'{i:02d}' and r['title']==r['id']+' '+STAGES[i-1]['name']
+        assert r['items'][0]['at']==0 and r['items'][-1]['end']==r['duration']
+        assert r['duration']==r['frames']/24
+        assert [q['id']for q in r['items']]==[f['id']for f in stage_films(i)]
+        for n,q in enumerate(r['items']):
+            m=TRANSFER[q['id']]
+            assert all(q[k]==m[k]for k in ('question','options','answer','why'))
+            assert 0<=q['at']<q['at']+q['read']<q['end']
+            if n:assert q['at']==r['items'][n-1]['end']
+    return rows
+
+def drill_page(rows):
+    data=json.dumps([{k:v for k,v in r.items() if k!='record'}for r in rows],ensure_ascii=False,separators=(',',':'))
+    text=Path(__file__).with_name('drills.html').read_text(encoding='utf-8')
+    assert text.count('__DRILLS__')==1
+    return text.replace('__DRILLS__',data.replace('<','\\u003c').replace('&','\\u0026')).encode()
+
+def drill_files():
+    rows=drill_plan(True)
+    folder=OUT/(NAME+'-变式练习')
+    assets={'index.html':drill_page(rows),'小约.webp':COVER}
+    playlist=['#EXTM3U']
+    note=['小约的项目课  /  换个条件','',
+          '先解压全部内容。打开 index.html，按学习阶段选题。点击重做可从该题开头播放。',
+          '也可直接打开各阶段 MP4，或用支持相对路径的播放器打开变式练习.m3u8。',
+          '本包是无声字幕版。有些播放器会自动加载同名 SRT，可关闭外部字幕，直接看画面内文字。',
+          '每道题先暂停作答，再看三个步骤和全景。第 75 题为毕业推演。第 76 题选修，附在第十阶段。','',
+          '题号与正课集号相同，时间均为该阶段练习短片内的位置。']
+    for r in rows:
+        meta=r['record']
+        mp4=folder/r['file']
+        captions=mp4.with_suffix('.srt')
+        assert mp4.stat().st_size==meta['bytes'] and digest(mp4)==meta['sha256']
+        assert digest(captions)==meta['srt']
+        assert len(re.findall(r'\d\d:\d\d:\d\d,\d{3} -->',captions.read_text(encoding='utf8')))==len(r['items'])*6
+        assets[mp4.name]=mp4;assets[captions.name]=captions
+        playlist.extend([f'#EXTINF:{round(r["duration"])},'+r['title'],mp4.name])
+        note+=['',r['title']]+[clock(q['at'])+'    '+q['id']+'　'+q['name']for q in r['items']]
+    assets[INFONAME]=('\r\n'.join(note)+'\r\n').encode('utf-8-sig')
+    assets['变式练习.m3u8']=('\n'.join(playlist)+'\n').encode()
+    return folder,assets
+
+def main():
+    cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('action',choices=['web','video','stage','folder','all','drills'])
+    cli.add_argument('stages',type=int,nargs='*',help='选择阶段，如 1 2 3。第十阶段附第 76 集选修。')
+    cli.add_argument('--check',action='store_true',help='只检查现有包')
+    args=cli.parse_args()
+    if args.stages and args.action!='stage':cli.error('只有 stage 可以指定阶段')
+    OUT.mkdir(exist_ok=True,parents=True)
+    if args.action=='drills':
+        folder,assets=drill_files()
+        write_folder(assets,args.check,folder)
+        archive(OUT/(folder.name+'.zip'),assets,args.check)
+    if args.action in ('web','all'):
+        archive(OUT/(NAME+'-离线课堂.zip'),web_files(),args.check)
+    if args.action in ('video','folder','all'):
+        content=projection(FILMS)
+        write_folder(content,args.check)
+        if args.action!='folder':archive(OUT/(NAME+'-全套视频.zip'),content,args.check)
+    if args.action in ('stage','all'):
+        for k in args.stages or range(1,11):
+            split(k,args.check)
+
+if __name__=='__main__':main()

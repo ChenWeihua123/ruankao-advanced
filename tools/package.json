@@ -7,6 +7,7 @@
   "scripts": {
     "test": "node validation/check-web.cjs",
     "test:classroom": "node animation/parent.cjs && node animation/testweb.cjs all",
+    "test:route": "node route/terms.cjs --check && node route/transfer.cjs --check && node route/testweb.cjs && node route/testoffline.cjs && node route/testdrills.cjs",
     "test:animation": "node validation/check-animation.cjs"
   },
   "dependencies": {

@@ -51,13 +51,14 @@ const boot=()=>$('#mast'),icoBtn=(what,icon,title,other='')=>'<button class="ico
 function progressbar(c,v,label='完成进度'){return '<div class="rail" role="progressbar" aria-label="'+label+'" aria-valuemin="0" aria-valuenow="'+c+'" aria-valuemax="'+v+'"><i style="width:'+pct(c,v)+'%"></i></div>'}
 function modeIcon(){let mode=document.documentElement.dataset.theme||'auto';let map={auto:['screen','跟随系统','浅色'],light:['day','浅色','深色'],dark:['moon','深色','跟随系统']};return map[mode]||map.auto}
 const root='https://zhixu-ruankao-studio.lattercroft2.chatgpt.site/',parentURL=root+'#pm/major';
+const projectLesson=(code='',text='小约的项目课',style='btn')=>'<a class="'+style+'" target="_blank" rel="noopener" href="../web/route/index.html'+(code?'#unit/'+encodeURIComponent(code):'')+'">'+text+'</a>';
 let page='home',current=null,book=null,run=null,flow=0,under='guide',side='menu',filter=0,libraryTab='later',view='cards',chosenScope=0,searchValue='';
 function topbar(){
  let [ico,mode,to]=modeIcon();
  mast.innerHTML='<div class="shell top"><a href="#home" class="brand"><img alt="" src="mark.svg" width="32" height="32"><b>知序</b><span>趣味讲义</span></a><nav aria-label="主导航">'+
   [['home','课程目录'],['lab','动手算'],['outline','考纲对照'],['my','学习记录']].map(([id,l])=>'<a '+((id===page||id==='home'&&page==='learn')?'aria-current="page"':'')+' href="#'+id+'">'+l+'</a>').join('')+
  '</nav><div class="top-right"><button type="button" class="querybox" data-a="search" aria-label="搜索课程、术语和字幕">'+ic('search')+'<span>搜索考点与字幕</span><kbd>/</kbd></button>'+icoBtn('tone',ico,mode+'，切换至'+to)+'<a href="'+parentURL+'" class="parent">'+ic('panels',16)+'高项专题</a></div></div>';
- foot.innerHTML='<div class="shell"><span>知序 · 信息系统项目管理师</span><a href="'+parentURL+'">回到高项专题</a><a href="#outline">2023 版大纲</a><button class="link" type="button" data-a="about">课程说明</button></div>';
+ foot.innerHTML='<div class="shell"><span>知序 · 信息系统项目管理师</span>'+projectLesson('','小约的项目课','link')+'<a href="'+parentURL+'">回到高项专题</a><a href="#outline">2023 版大纲</a><button class="link" type="button" data-a="about">课程说明</button></div>';
 }
 function star(u){let active=state.stars[u.c];return icoBtn('star',active?'saved':'flag',active?'取消收藏':'收藏本节','aria-pressed="'+!!active+'" data-code="'+u.c+'"')}
 function dialog(title,html,cls=''){if(modal.open)modal.close();modal.className=cls;modal.innerHTML='<div class="dlghead"><h2 id="modal-title">'+esc(title)+'</h2>'+icoBtn('cancel','close','关闭')+'</div><div class="dlgbody">'+html+'</div>';modal.showModal()}
@@ -120,6 +121,7 @@ function home(){
  '<p class="lead">'+(seen?'<span class="numeric">'+qtype(u)+'</span>　'+esc(u.key):'从一条消息值多少比特，学到怎样管好一个项目。跟着第 4 版教材看动画、做推演、练案例。')+'</p>'+
  '<div class="hstats">'+(seen?'<span>'+esc(place(u))+'</span><i></i><span>'+fmt(timeOf(u))+'</span>':'<span>24 章教材</span><i></i><span>2 门补充课</span><i></i><span>'+all.length+' 个单元</span><i></i><span>'+human(total)+'</span>')+'</div>'+
  '<div class="heroactions"><a href="'+learnLink(u.c,true)+'" class="btn solid large">'+ic('go',17)+(seen?resume?'继续播放':'开始本节':'从第 1 节开始')+'</a>'+
+ projectLesson('','小约的项目课','btn large')+
  (seen?'<a href="#my" class="btn large">学习记录</a>':'<a class="btn large" href="#learn/10.7.2">'+ic('lab')+'试看关键路径</a>')+'</div></div>'+
  '<a href="'+learnLink(u.c,true)+'" class="coverplay" aria-label="播放 '+esc(u.h)+'">'+art(u,seen?'':'intro','wide')+'<div class="screenline"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="cv-play">'+ic('go',23)+'</div><div class="cv-caption"><strong>'+qtype(u)+'　'+esc(u.h)+'</strong><time>'+fmt(timeOf(u))+'</time></div></a>'+
  '</section><section id="catalog"><div class="sectionhead"><h2>逐章精讲</h2><div class="mini-progress"><span>已学 '+count+' / '+all.length+'</span>'+progressbar(count,all.length)+'</div><div class="seg" role="group" aria-label="显示方式">'+icoBtn('cards','panels','卡片')+icoBtn('compact','list','列表')+'</div></div>'+
@@ -506,7 +508,7 @@ function bookText(u,a){
  (a.extra?.length?sectionBlock('多问一步',a.extra.map(([q,r])=>ask(q,r)).join('')):'')+
  (a.lens?sectionBlock('再看一个例子',para(a.lens)):'')+
  (keys?sectionBlock('对应考纲','<a class="scope-ref" href="#outline/'+encodeURIComponent(keys.id)+'">'+ic('target')+esc(keys.id+'　'+keys.h)+'</a>'+para(keys.tag,'aside-text')):'')+
- '<div class="low-actions">'+btn('exportnote','导出讲义','book')+(a.hub?'<a href="'+esc(a.hub)+'" class="btn">原专题资料</a>':'')+'</div>';
+ '<div class="low-actions">'+btn('exportnote','导出讲义','book')+projectLesson(u.c,'看本节项目课')+(a.hub?'<a href="'+esc(a.hub)+'" class="btn">原专题资料</a>':'')+'</div>';
  return notes
 }
 function detailsText(a,u){

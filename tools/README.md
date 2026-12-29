@@ -1,9 +1,10 @@
 # 课程制作工具
 
-备考主站入口为 [web/index.html](../web/index.html)，高项独立课堂入口为 [classroom/index.html](../classroom/index.html)。这里是课程制作和备份的源文件，保留了不同阶段的制作脚本。浏览器不依赖这些脚本，也无需安装它们的依赖。
+备考主站入口为 [web/index.html](../web/index.html)，高项逐章讲义入口为 [classroom/index.html](../classroom/index.html)，独立项目课入口为 [web/route/index.html](../web/route/index.html)。这里是课程制作和备份的源文件，保留了不同阶段的制作脚本。浏览器不依赖这些脚本，也无需安装它们的依赖。
 
 | 目录 | 作用 | 常用入口 |
 | --- | --- | --- |
+| [route](route/README.md) | 小约的项目课，按项目决策组织的独立动画路线、实作及纸质手册 | [路线](route/itinerary.txt) · [分镜](route/lessons/README.md) · [渲染](route/render.cjs) · [验片](route/verify.cjs) · [打包](route/package.py) |
 | [animation](animation/) | 趣味讲义的扁平 MG、分镜、旁白文字、录音选择和剪辑参数 | [动画装配](animation/runG.cjs) · [时间轴](animation/final/) · [渲染](animation/render.cjs) · [字幕对齐](animation/captions.py) |
 | [rendering/video](rendering/video/) | 三科基础课的场景和讲稿 | [画面](rendering/video/make.py) · [台词](rendering/video/episodes.txt) |
 | [rendering/pmpro](rendering/pmpro/) | 高项教学、计算与练习册的制作工程 | [逐章讲义](rendering/pmpro/book/) · [课程表明文](rendering/pmpro/deep/plain/) · [试卷](rendering/pmpro/fulltests/) · [随身讲义](rendering/pmpro/pocket/) |

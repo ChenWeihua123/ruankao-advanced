@@ -60,6 +60,8 @@ async function main(){
  const units=C.chapters.flatMap(ch=>ch.units),byC=new Map(units.map(u=>[u.c,u]));
  const testAll=process.argv.includes('all');
  const strict=process.argv.includes('release');
+ const routeHome=process.env.PM_ROUTE_TEST_URL || '../web/route/index.html';
+ assert($$('.heroactions a').some(a=>a.getAttribute('href')===routeHome));
  assert.equal(units.length,429);assert.equal(byC.size,429);assert.equal(C.outline.length,271);
  assert.equal($$('.chapcard').length,26);
  assert($('h1').textContent.includes('从入门到精通'));
@@ -129,6 +131,7 @@ async function main(){
    assert.equal($$('#notesBody .choices button').length>=0,true);
    checkLinks($('#sidebody'));clean(c,'page');
    click(act('under','guide'));clean(c,'guide');assert($('.read-block'),c);
+   assert($$('#notesBody a').some(a=>a.getAttribute('href')===routeHome+'#unit/'+c&&a.rel.includes('noopener')),c+' 项目课链接');
    for(const el of Array.from($$('#notesBody .casebox .stamp'))){
     let x=Number(el.dataset.at);assert(x>=unit.start&&x<unit.b,'clip outside '+c)
    }
@@ -194,4 +197,3 @@ async function main(){
  dom.window.close()
 }
 main().catch(e=>{console.error(e.stack);if(anomalies.length)console.log(anomalies.slice(0,4));process.exitCode=1;win.close()})
-

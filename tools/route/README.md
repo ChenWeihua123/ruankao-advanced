@@ -1,0 +1,146 @@
+# 小约的项目课 · 制作与验收
+
+[学习入口](../../web/route/index.html) · [逐集导学](../../信息系统项目管理师/小约的项目课/README.md) · [分镜写法](lessons/README.md) · [媒体恢复](../../Instrucation.md#小约的项目课) · [动画规范](../../AGENTS.md)
+
+## 课程怎样组成
+
+先从晚高峰排队的实际问题出发，让读者、馆员和项目经理一起界定成功。再从授权、范围走到工期、预算、技术、团队和风险。试运行之后用实测数据判断变更与验收，最后独立复盘。第 01–75 集构成主线，第 76 集补充大纲中的职业道德和英语。
+
+每个知识对象随小约移动，画面的上方标签说明动作及原因，片尾拉远看全景。网页和成片根据同一份时间线绘制。讲义、术语辨析和随堂题可以展开阅读。逐集变式题在提交后用新的三步动画说明条件改变的影响。阶段实作要求学员先写下自己的决定，再逐项核对。
+
+| 修改范围 | 原始输入与处理 | 生成物 |
+| --- | --- | --- |
+| 全书与路线 | [教材课程数据](../rendering/pmpro/deep/plain/)、[编号展开](plan.cjs)、[学习路线](itinerary.txt)、[全景道具](recaps.txt) | 10 个学习阶段及 1 集选修 |
+| 分镜与讲解 | [分镜](lessons/)、[各章实作场景](workshop.txt)、[讲解细节](depth.cjs)、[标注](focus.txt)、[步骤节奏](beats.txt) | 时间线中的镜头、动作、图表、计算与讲解 |
+| 播放 | [动画绘制](../../web/route/movie.js)、[播放器](../../web/route/player.js)、[页面](../../web/route/course.js) | [每集时间线](../../web/route/films/)与本地编码的视频 |
+| 讲义与检索 | [索引生成](compile.cjs)、[术语源稿](terms.txt)、[术语索引](terms.cjs) | [讲义](../../web/route/notes/)、章节、页码、大纲、字幕和讲义正文检索 |
+| 练习 | [本集一问](questions.txt)、[变式题](changes.txt)、[变式时间线](transfer.cjs)、[阶段任务](../../web/route/practice.js) | 581 道选择题、10 份实作和[可导出记录](../../web/route/notebook.js) |
+| 导学与纸质资料 | [导学](guide.cjs)、[手册插图](workbook.cjs)、[手册组版](workbook.py) | [教材对照](../../信息系统项目管理师/小约的项目课/教材内容对照表.md)、[阅读指南](../../信息系统项目管理师/小约的项目课/README.md)、[手册](../../web/route/workbook.pdf) |
+| 交付 | [编码](render.cjs)、[验片](verify.cjs)、[分阶段练习](drills.cjs)、[压缩与验证](package.py) | 76 集正课与选修、10 段独立练习、字幕、选集页和校验码 |
+
+第 4 版的 24 章含 144 节、398 个三级子节。有子节的节按子节计，没有子节的节按整节计，共 402 个正文学习项。另计 24 组章末习题、3 项大纲补充、导入和毕业推演 4 段，共 433 段。每集再有一个结尾全景，MP4 内共 509 个章节标记。索引中的页码均为正文印刷页码。课程是讲解、举例与演练，材料不含教材扫描页。
+
+## 使用已有发布数据
+
+下面的命令都从仓库根目录执行。静态课堂不依赖 Node.js。开发和测试需要 Node.js 20 以上、npm、Python 3.10 以上，影片生产还需要带 libx264 的 FFmpeg、ffprobe、Noto Sans CJK Regular 和 Bold。制作字体时使用 Python 的 fonttools，脚本读取 Debian 系统字体目录。
+
+```bash
+npm --prefix tools ci
+(cd tools/animation && python3 -B fonts/zh.py)
+node tools/route/plan.cjs
+node tools/route/story.cjs
+ROUTE_RELEASE=1 node tools/route/guide.cjs --check --text
+npm --prefix tools run test:route
+```
+
+`ROUTE_RELEASE=1` 指定使用已发布的逐集时间线，避免本地试制文件干扰。音频原件、识别模型、剪辑缓存、原书和视频留在 Git 外。没有语音文件也能核对课程、目录、字幕、题库与网页。恢复语音时，在下一段把路径改成解压后的离线课堂目录，应能看到 `voice/01.m4a`。
+
+```bash
+ROUTE_SOURCE="/路径/解压后的离线课堂"
+python3 -B tools/validation/local_media.py --route --source "$ROUTE_SOURCE"
+python3 -B tools/validation/local_media.py --route --source "$ROUTE_SOURCE" --copy
+python3 -B tools/validation/local_media.py --route
+ROUTE_RELEASE=1 node tools/route/guide.cjs --check
+```
+
+[语音摘要](../../docs/route-voice.tsv)逐条列出 76 个 M4A 的 SHA-256 和字节数。复制命令只补齐缺项，已存在但摘要不同的文件需要先核对。发布版所有影片可以从这组音频和仓库内时间线重新渲染。
+
+## 导出和检查正课
+
+```bash
+export ROUTE_RELEASE=1
+node tools/route/render.cjs frames 01 0 4.5 32.6
+node tools/route/render.cjs sheet 01
+node tools/route/qa-frames.cjs
+node --expose-gc tools/route/render.cjs export 01
+node --expose-gc tools/route/verify.cjs 01
+```
+
+`frames` 的最后几个数字为秒，`sheet` 提供抽样拼图。图片保存在 `tools/local/route/proofs/`。检查主角、动作、箭头方向、中文标签、转场和字幕安全区。静音时仍应能顺着动作说明原因。使用以下命令处理全套。
+
+```bash
+ROUTE_RELEASE=1 node --expose-gc tools/route/render.cjs export
+node --expose-gc tools/route/verify.cjs
+```
+
+输出目录为 `exports/小约的项目课/视频/`。默认 1920×1080、24 帧每秒、H.264 High、BT.709、AAC 单声道。每集带章节标记与画面内中文字幕，独立的 [SRT](../../信息系统项目管理师/小约的项目课/字幕/) 可检索。默认复用指纹与摘要都匹配的成片。编码未结束时可以使用 `verify.cjs --ready` 仅检查已有影片。指定 `--fresh` 可忽略本地验片报告。
+
+验片检查每帧能否解码、异常亮度及连续静止画面，核对音频解码结果与原 M4A、字幕时序、章节起止、帧率和时长。每条字幕中点、动作和转场等关键帧还会与相同时间的课程绘图做像素比较。报告写入 `tools/local/route/verified/`。不同平台和 FFmpeg 版本可能产生字节不同的成片，请先看本次验片结果。
+
+## 独立变式练习
+
+```bash
+node tools/route/drills.cjs proof 01 23 60 76
+node --expose-gc tools/route/drills.cjs export
+node --expose-gc tools/route/drills.cjs check
+python3 -B tools/route/package.py drills
+python3 -B tools/route/package.py drills --check
+```
+
+练习由相同的 76 个变式题生成。按十个学习阶段制作无声字幕版 MP4，阶段十的最后一题为选修。读题倒计时按字数变化，答案揭示后有三步推演及总结全景。独立练习共约 58 分 43 秒，其中约 30 分钟是互动课堂已有的推演，勿把两项重复相加。按题定位的[本地页](drills.html)与字幕均按实际帧号换算。导出时逐帧检查，使用 `recheck` 可重新解码。单独制作某个阶段可在 `export` 后追加阶段号。
+
+## 打包与分发
+
+```bash
+python3 -B tools/route/package.py web
+python3 -B tools/route/package.py stage 1 2
+python3 -B tools/route/package.py all
+python3 -B tools/route/package.py all --check
+```
+
+| 子命令 | 生成位置与用途 |
+| --- | --- |
+| `web` | `exports/小约的项目课-离线课堂.zip`，含 76 条语音和浏览器端动画、讲义、变式题、实作与手册 |
+| `stage 1 2` | `exports/分阶段视频/`，只生成第一、二阶段。省略编号生成十包 |
+| `folder` | `exports/小约的项目课/`，补齐本地选集、章节、字幕、全书对照与播放列表 |
+| `video` | 在目录以外生成 `exports/小约的项目课-全套视频.zip`。超过 4 GiB 的包需要支持 ZIP64 的解压工具和文件系统 |
+| `all` | 离线课堂、影片目录、影片合集与十个分阶段视频包 |
+| `drills` | 另行生成 `exports/小约的项目课-变式练习.zip` 及同名文件夹 |
+
+视频打包前要有对应集数的成品验片报告。压缩包先写入临时文件，全部文件通过 CRC 和 SHA-256 核对后再替换原包。使用 `--check` 复核既有压缩包。完整解压后打开各自的 `index.html`。在仅使用媒体播放器的设备上可直接打开 MP4 或播放列表。二维码、原逐章讲义等外部入口需要联网和相应访问权限。
+
+## 修改教材索引、讲义和练习
+
+```bash
+export ROUTE_RELEASE=1
+node tools/route/compile.cjs
+node tools/route/terms.cjs
+node tools/route/transfer.cjs
+node tools/route/assets.cjs
+node tools/route/guide.cjs
+npm --prefix tools run test:route
+```
+
+保留已发布的集号、教材编号与术语条目顺序，便于旧的书签和学习记录继续使用。术语可用小节、图表或例题编号定位。讲义里的补充说明只链接到相关场景。每个变式和主问题使用同一教材编号。修改动效、讲稿或时长时，应先重建对应的时间线和音轨，再运行上面的索引生成流程。
+
+[原书核对](checkbook.py)是可选的本地检查。提供与 `docs/local-media.tsv` 对应的第 4 版原书文件，安装 PyMuPDF 后执行以下命令。
+
+```bash
+python3 -B tools/route/checkbook.py "/路径/信息系统项目管理师第四版.pdf"
+```
+
+检查程序先匹配整本书的文件摘要，再核对书签、编号、标题、印刷页、图表与课程定位。已人工核对的扫描识别例外列在脚本开头，适用于该份扫描文件。检查结果写入 `tools/local/route/book-audit.json`。
+
+## 讲解制作资料
+
+目前的发布音轨有 431 段新录制的合成讲解和 1,058 处原逐章课堂选段。第 22 集的 13.4.1 与第 66 集的 23.1.2 分别留出约半分钟进行查验人数试算、岗位职责判断。两个片段按字幕与屏幕倒计时作答，随后继续语音讲解。术语优先核对文字。
+
+已有成片或 M4A 时，无需重建这些中间件。维护讲稿和声音时，保留 `tools/local/route/` 下的录音及校对数据。原讲义音轨位置默认是 `classroom/voice/`。本机对齐工具还用到 NumPy、pypinyin、sherpa-onnx 与配套的中文识别模型。参考 [listen.py](listen.py)、[bank.py](bank.py)、[dialogue.py](dialogue.py)、[refine.py](refine.py)、[master.py](master.py)。[录音选择](takes.json)和[剪辑记录](decisions.json)只描述取材位置、边界及核对数据。它们无法单独恢复缺失的录音。
+
+具备完整且匹配的制作缓存时，`python3 -B tools/route/refine.py --replay tools/route/decisions.json` 可核对原始素材并复现剪辑。随后使用 [film.cjs](film.cjs) 装配时间线、[soundtrack.py](soundtrack.py) 拼接对应语音。仅在制作目录使用 `--draft`，它会写入试制时间线，不能用来导出正式影片。
+
+## 手册及整体测试
+
+制作 PDF 使用 PyMuPDF、fonttools、reportlab、pypdf、zxing-cpp、numpy。先准备插图和文字，再检查手册。去掉 `--check` 可生成新版。换版后同步更新 [练习册清单](../../docs/workbooks.tsv) 中的文件大小和摘要。
+
+```bash
+node tools/route/workbook.cjs
+python3 -B tools/route/workbook.py --check
+npm --prefix tools test
+npm --prefix tools run test:classroom
+npm --prefix tools run test:animation
+npm --prefix tools run test:route
+python3 -B tools/validation/check_backup.py
+```
+
+网页回归使用 JSDOM、Canvas 绘制与媒体事件模拟，覆盖新旧入口、检索、章节跳转、进度、错题、实作、标签切换、缺媒体提示和离线选题。它不能替代实际浏览器上的播放与设备兼容性检查。备份检查读取 Git 索引，在暂存相关文件后执行。

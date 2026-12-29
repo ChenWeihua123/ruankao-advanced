@@ -12,6 +12,14 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory web
 
 新克隆的副本可以使用课程文字、讲义、题库、计算、案例、论文训练和打印功能。缺失视频文件时，播放器和相关下载链接不能完整工作。要恢复媒体，先看 [Instrucation.md](Instrucation.md)。网站的本地存储按浏览器和来源隔离，切换端口或域名之前请导出学习备份。
 
+## 小约的项目课
+
+可直接打开 [web/route/index.html](web/route/index.html)，或使用上方服务进入[第一集](http://127.0.0.1:8000/route/#film/01/0)。初次观看使用默认顺序。按小节定位可试 [10.7.2](http://127.0.0.1:8000/route/#unit/10.7.2)，完成后进入[阶段实作](http://127.0.0.1:8000/route/#practice)。[第 4 版对照表](信息系统项目管理师/小约的项目课/教材内容对照表.md)附各学习项的集号与分秒。
+
+搜索“RBS”可以区分资源分解结构和风险分解结构。打开[术语索引](https://zhixu-pm-route.lattercroft2.chatgpt.site/#glossary)可按章筛选。[第 23 集的变式](https://zhixu-pm-route.lattercroft2.chatgpt.site/#change/23)会在提交后演示共同活动缩短一天的影响。同步更新课程时，保留 `terms.js`、`read-index.js`、`transfer.js` 和 `variant.*`。
+
+新克隆含时间线、字幕、动画、笔记与自测数据，可无声学习。语音需要按[恢复说明](Instrucation.md#小约的项目课)补齐，完整离线课堂包解压后已包含 76 条音轨。分发给学员时使用独立项目课包，勿将个人笔记或生成中间件打进课堂。
+
 ## 独立课堂
 
 在另一个终端从仓库根目录启动课堂，主站与独立课堂的静态资源分别保存在 `web/` 和 `classroom/`。
@@ -39,6 +47,9 @@ npm ci --ignore-scripts --no-audit --no-fund
 npm test
 npm run test:animation
 npm run test:classroom
+npm run test:route
+node route/guide.cjs --check --text
+node route/qa-frames.cjs
 node rendering/pmpro/deep/testpack.cjs
 ```
 

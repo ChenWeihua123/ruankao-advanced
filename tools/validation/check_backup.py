@@ -91,6 +91,17 @@ def main():
     paths=dict(indexed())
     required=['.gitignore','README.md','AGENTS.md','Instrucation.md','DEPLOYMENT.md','PROGRESS.md','ROADMAP.md',
               'docs/local-media.tsv','docs/local-production.tsv','docs/classroom-voice.tsv','docs/local-exports.tsv',
+              'docs/route-voice.tsv','web/route/workbook.pdf','tools/route/package.py','tools/route/offline.html',
+              'tools/route/README.md','tools/route/checkbook.py','tools/route/terms.cjs','tools/route/terms.txt',
+              'tools/route/transfer.cjs','tools/route/changes.txt','tools/route/verify.cjs','tools/route/guide.cjs',
+              'tools/route/drills.cjs','tools/route/drills-plan.cjs','tools/route/drills.html','tools/route/testdrills.cjs',
+              'tools/route/decisions.json','tools/route/qa-frames.cjs','tools/route/compile.cjs','tools/route/testweb.cjs',
+              'web/route/terms.js','web/route/variant.css','web/route/variant.js','web/route/transfer.js','web/route/read-index.js',
+              '信息系统项目管理师/小约的项目课/换个条件.md','信息系统项目管理师/小约的项目课/术语辨析.md',
+              'tools/route/workbook.cjs','tools/route/workbook.py','tools/route/testoffline.cjs',
+              'web/route/index.html','web/route/index-data.js','web/route/player.js',
+              'web/route/course.js','web/route/movie.js','web/route/practice.js','web/route/notebook.js',
+              '信息系统项目管理师/小约的项目课/README.md','tools/route/itinerary.txt','tools/route/render.cjs',
               'classroom/index.html','classroom/library.js','classroom/motion.js','classroom/lecture.js','classroom/class.css','docs/workbooks.tsv','index.html','web/index.html',
               'web/data/pm.js','web/data/arch.js','web/data/sa.js','信息系统项目管理师/考试大纲.md',
               '信息系统项目管理师/高项专题/README.md','系统分析师/README.md','系统架构设计师/README.md',
@@ -127,6 +138,16 @@ def main():
             if not voice or not all(re.fullmatch(r'voice/ch[0-9]{2}\.m4a',v) for v in voice):
                 raise ValueError('独立课堂配音清单无效')
             local.update({'classroom/'+v:entry for v,entry in voice.items()})
+            route=manifest(blob(proc,paths['docs/route-voice.tsv']))
+            expected={f'voice/{i:02d}.m4a' for i in range(1,77)}
+            if set(route)!=expected or any(s<1 or not re.fullmatch('[0-9a-f]{64}',d) for s,d in route.values()):
+                raise ValueError('项目课音轨清单与 76 集目录不符')
+            local.update({'web/route/'+v:entry for v,entry in route.items()})
+            for item in expected:
+                num=PurePosixPath(item).stem
+                for pattern in ['web/route/films/{}.js','web/route/notes/{}.js','web/route/art/{}.webp','信息系统项目管理师/小约的项目课/字幕/{}.srt']:
+                    if pattern.format(num) not in paths:
+                        raise ValueError('项目课缺少文件 '+pattern.format(num))
             exports=csv.DictReader(io.StringIO(blob(proc,paths['docs/local-exports.tsv']).decode()),delimiter='\t')
             for row in exports:
                 item=row['path_under_workspace']
@@ -138,7 +159,7 @@ def main():
             prints=manifest(blob(proc,paths['docs/workbooks.tsv']))
             if local.keys() & paths.keys() or len(local)!=len(ignored(local)):
                 raise ValueError('有应保留在本地的文件未受保护或已被 Git 跟踪')
-            if set(prints)!={s for s in paths if s.endswith('.pdf')} or len(prints)!=17:
+            if set(prints)!={s for s in paths if s.endswith('.pdf')} or len(prints)!=18:
                 raise ValueError('自编讲义与审核清单不一致')
             for path,oid in paths.items():
                 data=blob(proc,oid)
@@ -150,7 +171,8 @@ def main():
                 tally['bytes']+=len(data)
                 tally[suffix]+=1
                 if suffix=='.pdf':
-                    if (not path.startswith('web/print/') or not data.startswith(b'%PDF-') or
+                    if ((not path.startswith('web/print/') and path!='web/route/workbook.pdf') or
+                            not data.startswith(b'%PDF-') or
                             prints.get(path)!=(len(data),hashlib.sha256(data).hexdigest())):
                         raise ValueError('未经审核的 PDF ' + path)
                     continue

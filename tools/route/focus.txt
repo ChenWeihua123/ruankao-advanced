@@ -1,0 +1,349 @@
+1.1.1.1|target gauge calc chart|消息有多意外，信息量就有多大
+1.1.1.2|gauge list test|温度计准，记录就一定可靠吗？
+1.1.2.1|coins talk map gear|从想开馆到正式营业
+1.1.3.1|screen build people chart|同一台冰箱，四种信息化
+1.1.3.2|server build desk map|十项任务，按对象怎么分？
+1.2.1.1|scan net archive calc|感知、传输、存储与运算
+1.2.2.1|net merge key|能连上还有两道题
+1.2.3.1|screen link cloud|三辆车一起说慢，堵在哪儿？
+1.3.1.1|net scan gauge|智慧大棚能不能省水？
+1.3.2.1|calendar list merge gear flag|智能制造的五级台阶
+1.3.3.1|truck scan shield|退款时，谁来证明货已寄出？
+1.4.1.1|file server coins|三种数据价值，哪一步走到了钱？
+1.4.2.1|screen desk team|人在甲省，证在乙省
+1.4.3.1|list scan screen branch merge|防汛时，五种能力怎么分工？
+1.4.4.1|build gate law idea|一家小店怎样搬到网上？
+1.5.1.1|server file book idea|从一个数，走到一次决定
+1.5.2.1|clock split link|我下线了，花还会开吗？
+2.1.1.1|server screen file|机器关了，软件文档还在吗？
+2.1.2.1|map gate test talk|谁管传送，谁管顺序？
+2.1.2.2|screen net link|七层模型，沿着一条语音往下走
+2.1.3.1|merge test lock archive|银行转账为什么不能只做一半？
+2.1.3.2|desk chart server inspect|查一笔订单，还是看三年趋势？
+2.1.3.3|link key file net|一本通讯录可以怎样存？
+2.1.3.5|list merge archive|为什么月报算得快？
+2.1.4.1|flag alert chart|异常行为和整体态势
+2.1.5.1|list split search|抢票一小时，用得着买十倍磁盘吗？
+2.2.1.1|gauge scan net screen|哪个设备会认箱子？
+2.2.2.1|server gear cloud|租厨房，三种云服务就好记了
+2.2.2.2|split merge gate|虚拟机与容器
+2.2.3.1|scan cloud chart|错一位，整座城市都发烧
+2.2.4.1|net vote contract inspect|一车水果，谁能给它记账？
+2.2.5.1|chart sort merge loop|让机器来挑橘子
+2.2.5.2|book server gear talk|电脑里的老师傅
+2.2.6.1|talk scan gear|虚拟练车，谁在控制谁？
+3.1.1.1|flag team desk|谁决定全院共用一份病历？
+3.1.2.1|law map server screen sort|五个关键决定，先问谁说了算
+3.1.3.1|map target gear idea team|治理任务能写成哪些动作？
+3.1.4.1|vote calendar build chart|从五组动词认出治理和管理
+3.2.1.1|calc file gauge shield|给审计风险算笔账
+3.2.2.1|talk search inspect file|一句口头保证够不够？
+3.2.3.1|test coins loop|钱本来就付对了，还要查审批吗？
+3.2.4.1|build gate screen|同样是查权限，审计层次有区别
+4.1.2.1|list map people file|改一张审批表，为什么动了四处？
+4.1.2.2|list team file|说好夜间送货，谁接货？
+4.1.3.1|merge split desk|一次故障，让你看懂三种架构
+4.1.4.1|desk alert search version|今天先恢复，明天还要追查
+4.1.5.1|list loop team test|测量本身也需要验证
+4.2.1.1|flag map shield loop|八项数据能力，替医院查重
+4.2.1.2|file list shield gauge fix|数据管理能力的五个台阶
+4.2.2.1|people path gear box|值班室少了什么？
+4.2.2.2|server chart gear|智能运维能自动做到哪一步？
+4.2.3.1|people law shield list|等级保护，先看受影响的对象
+5.1.1.1|path archive alert|看数据怎样走，识别架构风格
+5.1.1.2|alert gear inspect scale|敏感点与权衡点
+5.1.2.1|people loop mail link|用哪张图讲清楚一笔退款？
+5.1.2.2|merge branch split|箭头究竟往哪儿指？
+5.1.2.3|people mail gear archive|画数据流图，先把收银台拆开
+5.1.2.4|talk search file test|顾客说尽快，能拿来验收吗？
+5.1.3.1|box link gear|一家商店，三类设计模式
+5.1.3.2|target gate link|几条设计原则落到一个按钮
+5.1.4.1|sort gate flag inspect|边界值，别只测刚好合格
+5.1.4.2|list test split vote|条件覆盖和判定覆盖
+5.1.5.1|split scan undo|部署时怎样减少影响？
+5.1.6.1|list test merge chart fix|软件过程能力，五级怎样辨？
+5.2.1.1|talk map link server|从便利店小票到数据库
+5.2.2.1|file list archive|一张病历，三个容易混的词
+5.2.3.1|archive split scale|周五恢复，究竟拿几份备份？
+5.2.3.2|clock file gear gauge|一条时间轴，两种恢复目标
+5.2.4.1|target list link test|先确定问题，再谈挖掘
+5.2.5.1|key gate inspect|登录成功，为何还看不到工资？
+5.3.1.1|server merge link|两家分店，库存能合在一起吗？
+5.3.2.1|net gauge shield|整栋楼都有信号，就验收吗？
+5.3.3.1|search link test|同一个字段名，值为什么差了一百倍？
+5.3.4.1|screen net server|远端的对象，凭什么在本机调用？
+5.3.5.1|net merge link search|系统能说话，就能一起干活吗？
+5.4.1.1|map build desk|门禁安全，什么时候开始管？
+5.4.2.1|key lock shield sign|一笔付款，安全服务各管一件事
+5.4.3.1|talk list shield|谁来为门禁系统负责？
+5.4.4.1|path gauge test|安全工程为什么要画两个方向？
+6.1.1|book target test|从过程走向价值，书里的数字怎么串？
+6.2.1.1|idea clock flag|两座一模一样的桥，算几个项目？
+6.2.2.1|calendar coins risk|少一周，代价在哪儿？
+6.2.3.1|coins bar calc target|签字那天，怎么算投资回报？
+6.2.4.1|box merge sort desk|一张公交卡，四种管理视角
+6.2.5.1|archive server inspect|同样是数据库，也会分进两类？
+6.2.6.1|talk list flag search|这间办公室，究竟有多大权力？
+6.2.7.1|box split clock|版本结项，产品就结束了吗？
+6.3.1.1|team flag gear|工程师请假，这事找谁？
+6.3.2.1|team build net|两位经理都想要同一个人
+6.3.3.1|flag train team list|权力从哪里来？
+6.4.1.1|shield team talk target|十二项原则之一，先看人和价值
+6.4.1.2|link risk undo loop|十二项原则之三，学会应对变化
+6.4.2.1|calendar flag chart|一条曲线，什么时候改东西最便宜？
+6.4.3.1|flag list gear gauge archive|同一阶段，五组动作
+6.4.4.1|flag archive sort map|四十九个过程，先把两头钉住
+6.4.5.1|people gear box branch|八个域，四对问题
+6.4.6.1|screen desk clock target|上了自助机，怎样证明有价值？
+7.1.1|file search list vote|投资前，先过哪几关？
+7.2.1.1|gear coins build law|能做出来，为什么未必可行？
+7.2.2.1|inspect search list|选址前，要不要先试水？
+7.2.3.1|calendar desk build chart|有无对比，为什么不能拿去年直接减？
+7.2.3.2|gauge list inspect gear|估算的尺子为什么越来越细？
+7.3.1|calendar chart file vote|评估会上要问什么？
+8.1.1.1|link idea map|项目经理用哪三种眼光看整合？
+8.1.2.1|test queue merge|为什么三台好机器凑在一起反而慢？
+8.1.3.1|screen chart book|看板上有十张卡，为什么没人动？
+8.1.4.1|list calendar file|一张进度表，能装进哪个文件夹？
+8.2.1.1|flag list gear gauge archive|整合管理七个过程，怎样分组？
+8.2.2.1|clock people list|结项那天，节电效益能算清吗？
+8.2.3.1|team talk key|一次评审，三种决定
+8.3.3.1|target stamp gate|章程里少了哪一笔？
+8.4.3.1|box calendar coins|九月开馆，三项基准怎样联动？
+8.5.3.1|fix shield test|三张维修单应该贴什么标签？
+8.8.2.1|vote version inspect|已经获批，怎么还会装错？
+8.9.3.1|gauge file loop|结束报告写出证据链
+9.1.1.1|screen gear gate|页面上没有培训按钮，要不要培训？
+9.1.2.1|talk scale search|客户说想加四台机器
+9.2.1.1|mail gate split stamp|收集的二十条需求，都会做吗？
+9.2.2.1|archive key vote|总店验收表，分店能照抄吗？
+9.2.3.1|target split box talk|两周一次，哪些动作要重来？
+9.4.2.1|idea talk sort|主管一开口，大家都点头怎么办？
+9.4.2.2|sort gauge vote|九人投票，四票究竟赢不赢？
+9.4.3.1|people gauge truck|需求分类，不被同一句话绕晕
+9.5.3.1|file list gate|怎样把好用改成能验收？
+9.6.3.1|archive box calendar|控制账户和规划包分别放哪？
+9.7.3.1|test box stamp|测试通过，客户就得收货吗？
+9.8.3.1|alert inspect fix|多做一个按钮也有风险？
+10.1.1.1|flag bar path|同一套数据，怎么画三张图？
+10.1.2.1|gate queue desk|任务墙贴满了，下一张贴哪里？
+10.2.1.1|list sort calendar gauge|厨房开工倒计时
+10.2.2.1|calc train calendar|两台车都空着，为什么还要等？
+10.2.3.1|flag calendar link|赶上开学日，试用意见怎么接？
+10.4.3.1|box list flag|里程碑为什么没有工期？
+10.5.2.1|flag clock gate|从两个动作读懂搭接
+10.5.2.2|link merge path|虚箭线有没有工作量？
+10.5.2.3|search list map|依赖关系，为什么要贴两枚标签？
+10.6.2.1|chart calc calc|三点估算还会考方差
+10.7.2.1|merge clock calendar|自由时差和总时差
+10.7.2.2|path split merge|两条关键路径，怎么省一天？
+10.7.2.3|coins clock gate|赶工费率怎样算？
+10.8.2.1|chart test list|燃尽图为什么往上跑？
+11.1.1.1|sign file coins|账单怎么迟到了两个月？
+11.1.2.1|coins bar split|同一笔钱，为什么能贴两个标签？
+11.1.2.2|gate sort scale|放弃的收益怎么算？
+11.1.3.1|bar calc clock|把钱换回时间，试一次插值
+11.2.1.1|list calc coins gauge|差旅费的四个问题
+11.2.2.1|calendar coins key|三份报表为何算不出挣值？
+11.2.3.1|coins sort talk|预算不加，想多做一件怎么办？
+11.3.3.1|gate split list|完成一半能挣到一半吗？
+11.5.2.1|calc bar coins|八十加十再加五
+11.6.2.1|coins alert chart|同一笔超支，两个完工估算
+11.6.2.2|box merge calc|成本和进度同时拖后腿
+11.6.2.3|list coins gauge|怎样才能守住预算？
+11.6.3.1|coins calc chart|看清三个预测量
+12.1.1.1|target inspect gauge|飞镖扎成一团就算准吗？
+12.1.2.1|list gear team|从售后救火走向主动预防
+12.1.3.1|book list inspect|质量管理标准怎样选？
+12.1.3.2|team gear flag|全面质量管理的四个全面
+12.1.4.1|list gear test loop|自取柜为什么总有人拿错？
+12.2.1.1|list gear test|同一条缺陷，能考三个过程
+12.2.2.1|test talk gate|供应商交来的屏幕偏色，谁来改？
+12.2.3.1|box path loop|只做一个按钮，能试出什么？
+12.4.2.1|list test loop|一个小改动，怎样变成长期做法？
+12.4.2.2|gauge fix gate|六西格玛的五步改进
+12.5.2.1|list file target|核对单和核查表
+12.5.2.2|bar chart gauge branch|四种图各问一个问题
+13.1.1.1|key train team|团队为什么听你的？
+13.1.1.2|shield talk flag|五层需求用一次入职来记
+13.1.1.3|shield flag scale|屋里不漏水了，为什么还不积极？
+13.1.1.4|gate team idea|两位经理的不同假设
+13.1.1.5|target gauge gear|奖品很贵，大家为什么没兴趣？
+13.1.2.1|target team fix|小组自己分工，经理还要做什么？
+13.2.1.1|calendar box team test|一名队员和一台相机
+13.2.2.1|gear people truck|借来的测量仪，拿来就能用吗？
+13.2.3.1|inspect train test|唯一会部署的人请假了
+13.4.3.1|list file split|三名工程师怎么算出来的？
+13.5.2.1|gate scale calc|选队友先过门槛，再比总分
+13.6.2.1|team talk loop|团队会倒退吗？
+13.7.2.1|undo scale talk|五种冲突处理，从一间会议室记起
+14.1.1.1|mail talk test|演示结束，大家都听懂了吗？
+14.1.2.1|mail idea stamp|已读怎么没照做？
+14.1.3.1|gate path file|一封对外邮件，能贴几张标签？
+14.1.4.1|test list link|给通知做一次五项体检
+14.1.5.1|talk vote archive|群里一句同意，能改交货日吗？
+14.2.1.1|list mail inspect|暴雨预警，短信发完了吗？
+14.2.2.1|talk calendar key|说好周五交，哪边的周五？
+14.2.3.1|alert team test|任务卡卡住了，经理要问什么？
+14.3.2.1|people net map|项目经理究竟算不算在内？
+14.3.2.2|mail archive talk|什么消息适合推，什么适合拉？
+14.5.2.1|mail desk test|沟通有效要看行动
+15.1.1.1|risk merge target|零件都按时到，全线就能开吗？
+15.1.2.1|scale chart loop|同一笔损失，谁更紧张？
+15.1.3.1|alert search map|一场暴雨能分进几类风险？
+15.1.3.2|search alert split|一场暴雨，能贴几张风险标签？
+15.1.4.1|coins clock shield risk|一次停机，四本账
+15.1.5.1|chart search undo|长假客流，能算得准吗？
+15.2.1.1|search calc list shield gauge|七个过程，一次演练
+15.2.2.1|box link flag|只有两天的小项目，风险就小吗？
+15.2.3.1|calendar gear test|一张风险卡，怎样跟着迭代走？
+15.4.2.1|team risk merge|内外四格怎样找出风险？
+15.5.2.1|calendar alert clock|三个时钟分别指什么？
+15.6.2.1|coins chart branch|决策树要从哪头算？
+15.7.2.1|flag gauge team stamp|机会也值得主动管理
+15.7.2.2|alert undo risk|应急计划也可能失灵
+15.9.2.1|clock risk coins|风险储备还够不够？
+15.10.1|sort gauge test|风险掉到第三名，就安全了吗？
+16.1.1.1|contract sign scale|一家企业，怎么既买又卖？
+16.1.2.1|list gauge vote|先买一小批，能试出什么？
+16.2.1.1|list sign inspect|请外援的三个关口
+16.2.2.1|net truck team|相机到了，支架还在路上
+16.2.3.1|contract file version|要求变得快，合同怎么办？
+16.3.3.1|search coins file|什么邀请书适合发给供应商？
+16.4.2.1|talk mail scale|为什么问题要让所有人听见？
+16.5.2.1|inspect test law|检查、审计和索赔分别看哪里？
+16.6.1.1|box split gate|同一个项目，谁来接线？
+16.6.1.2|contract coins chart|固定费用和固定总价差在哪？
+16.6.1.3|coins gauge calc|谁分走了节约的钱？
+16.6.1.4|alert coins scale|有最高限价，还要再比一次
+16.6.1.5|sign box gate|工料合同怎样控住总额？
+16.6.2.1|key lock law|付款后，照片能随便用吗？
+16.6.3.1|mail file clock|索赔时钟从哪天起算？
+16.6.3.2|alert chart search|这张索赔单为什么站不住脚？
+17.1.1.1|search flag loop|项目做到一半，谁又出现了？
+17.1.2.1|split team gauge|怎么判断参与有用？
+17.2.1.1|flag list gear test|记住四个动作，各属哪一组？
+17.2.2.1|people net gear|意见相反，能分别谈吗？
+17.2.3.1|box talk loop|迭代评审，谁来按下确认？
+17.3.2.1|team flag talk search|物业改造的四种联系方法
+17.3.2.2|key clock law sort|谁的诉求要先处理？
+17.3.3.1|people gauge sort|登记册有哪三栏？
+17.4.2.1|screen target fix|从抵制到支持，还差几步？
+17.6.2.1|people search gear|会议热闹等于参与充分吗？
+18.1.1.1|search sort gauge|一个站点，三种参与深度
+18.2.1.1|inspect people talk|线路变了，情绪也要管
+18.3.1.1|calendar gear merge|交几次和怎么开发是两回事
+18.4.1.1|gauge target scale|多写几位小数更靠谱吗？
+18.5.1.1|clock path loop|看看时间都花在了哪儿
+18.5.1.2|gate talk truck version|八件日常工作，分四对记
+18.6.1.1|talk list stamp|需求改成有证据的一句话
+18.7.1.1|calendar clock queue|收到请求到真正开工
+18.7.1.2|people calc gauge|推荐值怎么算？
+18.7.1.3|chart inspect alert|追着数字跑，为什么会跑偏？
+18.8.1.1|search map test|两种模糊，解法不一样
+19.1.1.1|file lock archive|一份配置项的三处住所
+19.1.1.2|file stamp version|版本号会讲故事
+19.1.2.1|flag key people|一份说明书搬家，三个人各管什么？
+19.1.3.1|list gear test|配置库能用，为什么还要演习？
+19.1.4.1|test inspect search|功能审计和物理审计
+19.2.1.1|search sort clock|同一项变更怎样分类？
+19.2.2.1|flag inspect path|原来就有的功能，也叫新增需求吗？
+19.2.3.1|file scale vote|谁来帮变更把关？
+19.2.4.1|file scale mail stamp|八步变更程序，一张票走到底
+19.2.5.1|coins calendar contract|报价少了两万，工期反而更长？
+19.2.6.1|flag version mail|回退计划怎样才算能用？
+19.3.1.1|file book archive lock|这份程序需要哪一级文档？
+19.3.2.1|search undo archive|为什么删掉旧文件还不够？
+20.1.1.1|list link target|同用一间办公室，算项目集吗？
+20.1.2.1|people team vote|两个组件抢同一支施工队
+20.1.3.1|target gauge desk|项目集怎样把效益留下来？
+20.2.1.1|gate scale loop|预算只能挑两项，怎样选？
+20.2.2.1|build team vote|收益表里藏着两个明年
+20.2.3.1|box train sort|人够了，为什么活儿还做不完？
+20.2.3.2|flag team risk|组合管理的六个视角
+20.3.1.1|target gauge fix|三个部门，三套开工流程
+20.3.2.1|coins chart clock|省下的工时，能抵掉投入吗？
+20.3.3.1|book team test|经验怎样从一人传到全公司？
+20.3.4.1|list gauge flag|五级成熟度的分水岭
+20.4.1.1|chart chart chart|画一条会说话的钟形曲线
+20.4.2.1|gate bar calc|为什么只取小的那一边？
+20.4.2.2|split gauge chart|先分组，再画控制线
+20.4.3.1|chart file calc|里程碑到了，怎样更新预测？
+20.5.1.1|gear list key gauge|能力成熟度模型的四组实践
+20.5.2.1|key alert test|一条容差线怎样实现例外管理？
+20.5.2.2|search calendar book|七个主题与七个流程
+21.1.1.1|coins loop calc|本金不变还是利滚利？
+21.1.2.1|bar clock calendar|静态和动态回收期
+21.1.2.2|calendar coins gauge|净现值率的分母
+21.1.2.3|chart calc target|内部收益率怎样找？
+21.1.2.4|list coins scale|两套设备，选哪套成本更低？
+21.2.1.1|gate map path|为什么最优点要查交点？
+21.2.1.2|clock gear scale|联立两条资源线
+21.2.2.1|truck undo calc|运费表为什么要沿圈改？
+21.2.2.2|map inspect test|用位势法确认还能不能省
+21.2.3.1|people sort split|每行减掉最小数，答案为什么不变？
+21.2.3.2|gauge gear file|零已经很多，为什么还要调整？
+21.2.4.1|branch flag search|只有两份预算怎么分？
+21.2.5.1|path file stamp|最短路为什么不能见终点就停？
+21.2.5.2|net test split|连通四栋楼需要几条线？
+21.2.6.1|list split merge|找到鞍点之后还要验什么？
+21.2.7.1|map risk scale|悔值一定要竖着算
+21.2.7.2|flag shield scale|不知道概率，怎么选？
+22.1.1.1|map gear target|书店有了新想法，先分清是哪类战略
+22.1.2.1|build idea target|三句话分清使命愿景和目标
+22.1.3.1|flag fix risk shield|把四个格子变成行动
+22.1.4.1|list test search|资源在手，能力就有了吗？
+22.1.5.1|test fix train|好主意怎么变成持续改进？
+22.2.1.1|gauge list target|绩效表上三个容易混的数字
+22.2.2.1|inspect archive talk|主管的笔记，哪条算亲自记录？
+22.2.3.1|team target test talk|治理八步，画成一圈
+22.2.4.1|train gear people coins|平衡计分卡的四扇窗
+22.2.4.2|file vote test|给绩效打分，怎么减少偏见？
+22.2.5.1|mail search calendar|绩效面谈，试试这三句话
+22.2.6.1|flag people train gauge|一张成绩单，能做几种决定？
+22.3.1.1|gear desk box build|一张阅读会员卡，牵动四条主线
+22.3.2.1|idea gear loop|数字化转型从哪里开始
+23.1.1.1|map people shield train gauge|维修店开张，五类人力工作
+23.1.2.1|split key test|多干一种活，和多一点决定权
+23.1.3.1|chart box scale|明年还要招几个人？
+23.1.4.1|list talk merge|面试官手里有几张题卡？
+23.1.5.1|talk train gear gauge|培训效果分几层看？
+23.1.6.1|coins bar split|两种差距不要混
+23.1.7.1|people flag build|职业规划的三张便签
+23.2.1.1|box gear link file target|把一次修理拆成六个要素
+23.2.2.1|merge split test|同一张流程图，两种画法
+23.2.3.1|people flag shield|流程助手和负责人有什么区别？
+23.2.4.1|target gauge loop|效果、效率和弹性
+23.2.5.1|alert chart version|三封邮件，三种改进导向
+23.3.1.1|target path gauge|知识库里有多少条才算够？
+23.3.2.1|idea archive mail|知识也会过保质期
+23.3.3.1|train talk book loop|一门手艺的四种流动
+23.3.4.1|target map sort list net|一百份维修记录，如何变成知识库？
+23.3.4.2|mail book desk|老师傅发了消息，知识转移完成了吗？
+23.3.5.1|people book clock build|知识协同先凑齐四个要素
+23.3.6.1|bar flag target|师傅愿意教，新人就一定学得会吗？
+23.4.1.1|target idea coins|一杯咖啡怎样从需要变成需求？
+23.4.2.1|desk truck talk coins|四张名片，谁是营销中介？
+23.4.3.1|inspect scale loop sort|四类购买行为看两个轴
+23.4.3.2|loop version box|采购还是那家店，决策变了吗？
+23.4.4.1|mail talk coins|认识你和愿意买还隔多远？
+24.1.1.1|file contract law|合同没写运输费怎么办？
+24.1.2.1|people vote search|开标和评标，谁在主持？
+24.1.3.1|build list branch|只租不买也可能属于政府采购
+24.1.4.1|idea gear box|一台扫码器，三种专利线索
+24.1.4.2|search clock map|国外展览上的旧图案，能直接申请吗？
+24.1.5.1|key contract gate|交了源代码，能随便转卖吗？
+24.1.6.1|team stamp search|谁在用标志，标志证明什么？
+24.1.7.1|flag list test|同一项安全要求，怎样写成案例答案？
+24.1.8.1|server gear sort|纸上的名单也要保护吗？
+24.2.1.1|screen build target|软件生存周期和系统生存周期
+24.2.1.2|clock link shield gear|八项产品质量特性用四问记
+24.2.1.3|people box server|使用质量和产品质量的测量
+24.2.2.1|truck calc test|租云服务，迁移、计量、评价
+24.2.3.2|contract list gauge|机房报警后，十分钟内响应算什么？
+25.1|search talk archive|评委席上遇见老同事
+25.2|file fix loop|进度汇报里的四个动作
+26.1.1|box desk coins|从交付物读到效益
+26.1.2|mail stamp gear|从动词看变更走到哪一步
+26.2.1|chart gauge calc|增加了还是增加到
+26.2.2|law gate search|一句话里的强弱和范围
