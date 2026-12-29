@@ -2,19 +2,15 @@
 // 供只使用视频播放器的学员练习。先倒计时，保留选择题，再复用课堂中的三步动画。
 // 同一组选择题分别在浏览器、打印稿、字幕及十个分阶段 MP4 中使用。
 const path=require('node:path'),fs=require('node:fs'),assert=require('node:assert/strict');
-const {createHash}=require('node:crypto'),{spawn,execFileSync}=require('node:child_process');
-const {once}=require('node:events');
+const {subtitleMovie,fps,seconds,hash,sourceIDs}=require('./silent.cjs');
 const {setup,proofs}=require('./render.cjs');
 const {createCanvas}=require('@napi-rs/canvas');
-const {films,stages,srt,formatTime}=require('./film.cjs');
+const {films,stages,srt}=require('./film.cjs');
 const {compile}=require('./transfer.cjs');
 const {root,local,glyphs}=require('./story.cjs');
-const transfer=compile(true),fps=24,dir=path.join(root,'exports','小约的项目课-变式练习'),tmp=path.join(local,'drills');
-const bytes=p=>fs.readFileSync(p);
-const hash=s=>createHash('sha256').update(s).digest('hex');
-const source=['drills.cjs','../../web/route/movie.js','../animation/fonts/SC-Regular.otf','../animation/fonts/SC-Bold.otf'].map(p=>hash(bytes(path.join(__dirname,p))));
+const transfer=compile(true),dir=path.join(root,'exports','小约的项目课-变式练习'),tmp=path.join(local,'drills');
+const source=sourceIDs('drills.cjs');
 const pad=n=>String(n).padStart(2,'0');
-const seconds=n=>Math.round(n*1000/fps)/1000;
 const sky='#DDF1FA',deep='#202E49',blue='#146DC7',white='#FFFFFF',slate='#426482',teal='#086959';
 const clamp=x=>Math.max(0,Math.min(1,x));
 const ease=x=>clamp(x)**2*(3-2*clamp(x));
@@ -177,85 +173,6 @@ function proof(request){
   console.log('核对了',entries.length,'道题，合计',all.reduce((a,v)=>a+v.frames,0),'帧')
 }
 
-function paths(p){
-  const file=name=>path.join(dir,p.name+'.'+name);
-  return {out:file('mp4'),captions:file('srt'),draft:path.join(tmp,p.id+'.progress.mp4'),
-    meta:path.join(tmp,p.id+'.meta'),log:path.join(tmp,p.id+'.json')}
-}
-function write(f,data){fs.writeFileSync(f,data)}
-function done(p,files){
-  if(!(fs.existsSync(files.log)&&fs.existsSync(files.out)&&fs.existsSync(files.captions)))return false;
-  const report=JSON.parse(bytes(files.log));
-  return p.signature===report.signature&&hash(bytes(files.out))===report.sha256&&p.caption===bytes(files.captions).toString('utf8')
-}
-async function encode(p,files){
-  const {frame}=makePainter(1920);
-  write(files.meta,p.meta);
-  const args=['-y','-v','error','-nostdin','-filter_threads','1','-f','rawvideo','-r',String(fps),'-pix_fmt','rgba','-s','1920x1080',
-    '-i','pipe:0','-f','ffmetadata','-i',files.meta,'-map','0:v','-map_metadata','1','-map_chapters','1','-an',
-    '-c:v','libx264','-threads','2','-preset','veryfast','-crf','20','-profile:v','high','-g',String(fps*3),'-pix_fmt','yuv420p',
-    '-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-vf','scale=in_range=full:out_range=tv:out_color_matrix=bt709',
-    '-movflags','+faststart',files.draft];
-  const ff=spawn('ffmpeg',args,{stdio:['pipe','ignore','inherit']});
-  const end=once(ff,'exit');
-  const time=Date.now();
-  try{
-    for(const e of p.items){
-      for(let i=e.start;i<e.end;i++){
-        if(!ff.stdin.write(frame(e,i).data()))await once(ff.stdin,'drain')
-      }
-      console.log(p.id,e.id,e.end,'/',p.frames,'帧',Math.round(1000*e.end/(Date.now()-time)),'fps');
-      global.gc?.()
-    }
-    ff.stdin.end();
-    assert.equal((await end)[0],0,'编码没有完成')
-  }catch(e){ff.kill();throw e}
-}
-async function validate(p,file){
-  const info=JSON.parse(execFileSync('ffprobe',['-v','error','-of','json','-show_format','-show_streams','-show_chapters',file]));
-  const video=info.streams.find(s=>s.codec_type==='video');
-  assert(video?.width===1920&&video?.height===1080&&video?.codec_name==='h264'&&video?.color_space==='bt709');
-  assert.equal(+video.nb_frames,p.frames);assert.equal(video.avg_frame_rate,'24/1');
-  assert.equal(info.streams.filter(s=>s.codec_type==='audio').length,0);
-  assert(Math.abs(+video.duration-p.frames/fps)<.002);
-  assert.equal(info.format.tags.title,p.title);
-  assert.deepEqual(info.chapters.map(c=>c.tags.title),p.chapters.map(c=>c.label));
-  for(const [i,row] of info.chapters.entries()){
-    assert(Math.abs(+row.start_time-p.chapters[i].start/fps)<.002);
-    assert(Math.abs(+row.end_time-p.chapters[i].end/fps)<.002);
-  }
-  const {inspectFrames}=require('./verify.cjs');
-  const cues=new Set([0,p.frames-1]);
-  for(const e of p.items){
-    for(const n of [e.start,e.start+12,e.base-e.reveal*fps-2,e.base-e.reveal*fps,e.base-8,e.base,e.base+11,e.end-8,e.end-1])cues.add(n);
-    for(const s of e.film.nodes[0].steps)cues.add(e.base+Math.ceil(s.at*fps))
-  }
-  for(const [a,b] of p.subs)cues.add(Math.round((a+b)/2*fps));
-  const ref=makePainter(1920);
-  const checks=await inspectFrames({id:p.id,src:file,width:1920,fps,count:p.frames,ref,cues,
-    paint:i=>ref.frame(p.items.find(e=>i>=e.start&&i<e.end),i)});
-  return {id:p.id,title:p.title,items:p.items.map(e=>e.id),frames:p.frames,seconds:seconds(p.frames),answers:p.answers,
-    srt:hash(p.caption),sha256:hash(bytes(file)),signature:p.signature,bytes:fs.statSync(file).size,...checks}
-}
-async function run(task,stages){
-  if(task==='proof')return proof(stages);
-  assert(['export','check','recheck'].includes(task),'指定 export、check、recheck 或 proof');
-  fs.mkdirSync(dir,{recursive:true});fs.mkdirSync(tmp,{recursive:true});
-  const data=stages.length?stages.map(Number):Array.from({length:10},(_,k)=>k+1);
-  for(const k of data){
-    const p=lesson(k),files=paths(p);
-    if(task!=='recheck'&&done(p,files)){console.log(p.id,'已核对成片、字幕和制作参数');continue}
-    if(task==='export'){
-      await encode(p,files);global.gc?.()
-    }else assert.equal(bytes(files.captions).toString('utf8'),p.caption);
-    const report=await validate(p,task==='export'?files.draft:files.out);
-    if(task==='export'){
-      fs.renameSync(files.draft,files.out);write(files.captions,p.caption)
-    }
-    write(files.log,JSON.stringify(report,null,2)+'\n');
-    console.log(p.title,report.frames,'帧，逐帧解码和',report.compared,'处画面对比通过，最大色差',report.largest.toFixed(3));
-    global.gc?.()
-  }
-}
+const {paths,done,run}=subtitleMovie({dir,tmp,lesson,makePainter,proof});
 module.exports={lesson,makePainter,fps,paths,dir,tmp,done};
 if(require.main===module)run(process.argv[2],process.argv.slice(3)).catch(e=>{console.error(e);process.exitCode=1});

@@ -14,15 +14,16 @@
 | 分镜与讲解 | [分镜](lessons/)、[各章实作场景](workshop.txt)、[讲解细节](depth.cjs)、[标注](focus.txt)、[步骤节奏](beats.txt) | 时间线中的镜头、动作、图表、计算与讲解 |
 | 播放 | [动画绘制](../../web/route/movie.js)、[播放器](../../web/route/player.js)、[页面](../../web/route/course.js) | [每集时间线](../../web/route/films/)与本地编码的视频 |
 | 讲义与检索 | [索引生成](compile.cjs)、[术语源稿](terms.txt)、[术语索引](terms.cjs) | [讲义](../../web/route/notes/)、章节、页码、大纲、字幕和讲义正文检索 |
+| 概念辨析 | [问题与分镜](concepts.txt)、[组装脚本](concepts.cjs)、[算式绘图](../../web/route/lens-art.js)、[短片页](../../web/route/lens.js) | [189 段、557 步](../../信息系统项目管理师/小约的项目课/概念辨析短片.md)，537 个术语各有对应的动画步骤 |
 | 练习 | [本集一问](questions.txt)、[变式题](changes.txt)、[变式时间线](transfer.cjs)、[阶段任务](../../web/route/practice.js) | 581 道选择题、10 份实作和[可导出记录](../../web/route/notebook.js) |
 | 导学与纸质资料 | [导学](guide.cjs)、[手册插图](workbook.cjs)、[手册组版](workbook.py) | [教材对照](../../信息系统项目管理师/小约的项目课/教材内容对照表.md)、[阅读指南](../../信息系统项目管理师/小约的项目课/README.md)、[手册](../../web/route/workbook.pdf) |
-| 交付 | [编码](render.cjs)、[验片](verify.cjs)、[分阶段练习](drills.cjs)、[压缩与验证](package.py) | 76 集正课与选修、10 段独立练习、字幕、选集页和校验码 |
+| 交付 | [编码](render.cjs)、[验片](verify.cjs)、[分阶段练习](drills.cjs)、[辨析短片](shorts.cjs)、[压缩与验证](package.py) | 76 集正课与选修、10 部独立练习、10 部辨析合集、字幕、选集页和校验码 |
 
 第 4 版的 24 章含 144 节、398 个三级子节。有子节的节按子节计，没有子节的节按整节计，共 402 个正文学习项。另计 24 组章末习题、3 项大纲补充、导入和毕业推演 4 段，共 433 段。每集再有一个结尾全景，MP4 内共 509 个章节标记。索引中的页码均为正文印刷页码。课程是讲解、举例与演练，材料不含教材扫描页。
 
 ## 使用已有发布数据
 
-下面的命令都从仓库根目录执行。静态课堂不依赖 Node.js。开发和测试需要 Node.js 20 以上、npm、Python 3.10 以上，影片生产还需要带 libx264 的 FFmpeg、ffprobe、Noto Sans CJK Regular 和 Bold。制作字体时使用 Python 的 fonttools，脚本读取 Debian 系统字体目录。
+下面的命令都从仓库根目录执行。静态课堂不依赖 Node.js。开发和测试需要 Node.js 20 以上、npm、Python 3.11 以上，影片生产还需要带 libx264 的 FFmpeg、ffprobe、Noto Sans CJK Regular 和 Bold。制作字体时使用 Python 的 fonttools，脚本读取 Debian 系统字体目录。
 
 ```bash
 npm --prefix tools ci
@@ -79,6 +80,21 @@ python3 -B tools/route/package.py drills --check
 
 练习由相同的 76 个变式题生成。按十个学习阶段制作无声字幕版 MP4，阶段十的最后一题为选修。读题倒计时按字数变化，答案揭示后有三步推演及总结全景。独立练习共约 58 分 43 秒，其中约 30 分钟是互动课堂已有的推演，勿把两项重复相加。按题定位的[本地页](drills.html)与字幕均按实际帧号换算。导出时逐帧检查，使用 `recheck` 可重新解码。单独制作某个阶段可在 `export` 后追加阶段号。
 
+## 概念辨析短片
+
+[189 段短片](../../信息系统项目管理师/小约的项目课/概念辨析短片.md)按正课顺序分组。每段先给出问题，再跟随小约走完二至五步，最后展示全景。537 个术语沿用术语表的编号，20 个过渡步骤补足题设、比较或推算。课堂使用各段自己的时间轴，视频包把同阶段短片按顺序合并为一个 MP4，共 1 小时 49 分 44 秒。[离线目录](shorts.html)把术语查找结果换算为文件内的时间点。
+
+```bash
+node tools/route/concepts.cjs --check
+node tools/route/shorts.cjs proof 001 144 182
+node --expose-gc tools/route/shorts.cjs export
+node --expose-gc tools/route/shorts.cjs check
+python3 -B tools/route/package.py shorts
+python3 -B tools/route/package.py shorts --check
+```
+
+[编码与验片](silent.cjs)供变式题和概念短片共用。均为无声字幕版，每秒 24 帧。单阶段可传入编号，如 `shorts.cjs export 2`。强制复核使用 `recheck`。检查片长、章节、画面连续性、全景、中文与算式，时间和字幕由同一帧号生成。正课、变式与概念短片分别计时，课堂和视频包中的对应内容相同。
+
 ## 打包与分发
 
 ```bash
@@ -96,8 +112,9 @@ python3 -B tools/route/package.py all --check
 | `video` | 在目录以外生成 `exports/小约的项目课-全套视频.zip`。超过 4 GiB 的包需要支持 ZIP64 的解压工具和文件系统 |
 | `all` | 离线课堂、影片目录、影片合集与十个分阶段视频包 |
 | `drills` | 另行生成 `exports/小约的项目课-变式练习.zip` 及同名文件夹 |
+| `shorts` | 另行生成 `exports/小约的项目课-概念辨析.zip` 及同名文件夹 |
 
-视频打包前要有对应集数的成品验片报告。压缩包先写入临时文件，全部文件通过 CRC 和 SHA-256 核对后再替换原包。使用 `--check` 复核既有压缩包。完整解压后打开各自的 `index.html`。在仅使用媒体播放器的设备上可直接打开 MP4 或播放列表。二维码、原逐章讲义等外部入口需要联网和相应访问权限。
+视频打包前要有对应集数的成品验片报告。压缩包先写入临时文件，全部文件通过 CRC 和 SHA-256 核对后再替换原包。使用 `--check` 复核既有压缩包。完整解压后打开各自的 `index.html`。完整目录与阶段目录都包含相应正课的变式题、概念辨析播放器和文字讲解。在仅使用媒体播放器的设备上可直接打开 MP4 或播放列表。二维码、原逐章讲义等外部入口需要联网和相应访问权限。
 
 ## 修改教材索引、讲义和练习
 
@@ -106,6 +123,7 @@ export ROUTE_RELEASE=1
 node tools/route/compile.cjs
 node tools/route/terms.cjs
 node tools/route/transfer.cjs
+node tools/route/concepts.cjs
 node tools/route/assets.cjs
 node tools/route/guide.cjs
 npm --prefix tools run test:route
@@ -143,4 +161,4 @@ npm --prefix tools run test:route
 python3 -B tools/validation/check_backup.py
 ```
 
-网页回归使用 JSDOM、Canvas 绘制与媒体事件模拟，覆盖新旧入口、检索、章节跳转、进度、错题、实作、标签切换、缺媒体提示和离线选题。它不能替代实际浏览器上的播放与设备兼容性检查。备份检查读取 Git 索引，在暂存相关文件后执行。
+网页回归使用 JSDOM、Canvas 绘制与媒体事件模拟，覆盖新旧入口、检索、章节跳转、进度、错题、实作、标签切换、缺媒体提示、离线选题、术语直达、分步回放与连播停止条件。它不能替代实际浏览器上的播放与设备兼容性检查。备份检查读取 Git 索引，在暂存相关文件后执行。

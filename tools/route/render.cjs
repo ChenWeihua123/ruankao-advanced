@@ -11,9 +11,9 @@ const Movie=require('../../web/route/movie.js');
 const assert=require('node:assert/strict');
 for(const weight of ['Regular','Bold'])assert(GlobalFonts.registerFromPath(path.join(__dirname,'../animation/fonts/SC-'+weight+'.otf'),'MG'+weight),'请先提取中文字体');
 const proofs=path.join(local,'proofs');fs.mkdirSync(proofs,{recursive:true});
-function setup(width=1280) {
+function setup(width=1280,extraObjects=null) {
   const canvas=createCanvas(width,width/16*9),ctx=canvas.getContext('2d');
-  const pen=Movie.painter(ctx,Path2D,true);
+  const pen=Movie.painter(ctx,Path2D,true,extraObjects);
   return {canvas,ctx,pen}
 }
 function sample(id,secs){

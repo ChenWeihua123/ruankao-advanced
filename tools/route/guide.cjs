@@ -159,7 +159,7 @@ function guide(course){
   const chapter=(id,name)=>id>24?'补充 '+(id-24)+'　'+name:'第 '+id+' 章　'+name;
   const writeDoc=(name,parts)=>write(path.join(bookRoot,name),parts.join('\n'));
   const page=u=>u.from!==undefined?u.from+(u.to===u.from?'':'–'+u.to):'大纲补充';
-  const indexDir='## 换个入口复习\n\n[按教材目录](教材内容对照表.md) · [按正文页码](按页找课.md) · [按 2023 版考试大纲](按大纲找课.md) · [49 个过程与 39 项绩效目标](过程与绩效.md) · [逐图逐表回看](图表索引.md) · [术语辨析](术语辨析.md) · [换个条件](换个条件.md) · [三馆实作](三馆实作手册.md) · [下载学习手册 PDF](../../web/route/workbook.pdf)';
+  const indexDir='## 换个入口复习\n\n[按教材目录](教材内容对照表.md) · [按正文页码](按页找课.md) · [按 2023 版考试大纲](按大纲找课.md) · [49 个过程与 39 项绩效目标](过程与绩效.md) · [逐图逐表回看](图表索引.md) · [术语辨析](术语辨析.md) · [概念辨析短片](概念辨析短片.md) · [换个条件](换个条件.md) · [三馆实作](三馆实作手册.md) · [下载学习手册 PDF](../../web/route/workbook.pdf)';
   const cards=require('./transfer.cjs').compile(true);
   const {terms,notes:readings}=require('./terms.cjs').generate(true);
   const ordered=Object.values(cards).sort((a,b)=>+a.film.id- +b.film.id);
@@ -184,8 +184,12 @@ function guide(course){
       unit(notes[q.key],'回看第 '+f.id+' 集 '+clock(notes[q.key].at)+' 的讲解'))
   }
   writeDoc('换个条件.md',changes.concat([''],keys));
+  const micro=require('./concepts.cjs').compile(true),microSecs=sum(micro,r=>r.film.duration);
+  const byTerm=new Map(micro.flatMap(r=>r.refs.map(id=>[id,r])));
+  assert.equal(byTerm.size,terms.length);
+  const look=(id,label)=>link('concept/'+byTerm.get(id).key+'/'+id,label);
   const lex=['# 术语辨析','',
-    '[逐集目录](README.md) · [按章页回看](教材内容对照表.md) · '+link('glossary','在课堂中筛选术语'),'',
+    '[逐集目录](README.md) · [按章页回看](教材内容对照表.md) · [按课程看辨析](概念辨析短片.md) · '+link('glossary','在课堂中筛选术语'),'',
     '按教材主题和镜头归组的 '+terms.length+' 条说明，含项目示例、公式适用条件和常见缩写。回看链接指向相关情境，延伸解释保留在随课讲义中。英文简称可用浏览器或阅读器的查找功能检索。','',
     '同名术语要看语境。RBS 可指资源或风险分解结构，FF 可指完成到完成或自由时差，PV 分为计划价值与现值，ROI 的分子还要看题目采用的收益口径。','',
     '标准、法规和组织内部约定请按题设或实际业务所适用的版本核对。'];
@@ -193,13 +197,34 @@ function guide(course){
   for(const n of [...Array.from({length:24},(_,i)=>i+1),0,25,26]){
     const rows=terms.filter(t=>(d.units[t.c].chapter||0)===n);
     rows.sort((a,b)=>a.c.localeCompare(b.c,'en',{numeric:true})||a.t-b.t);
-    lex.push('','## '+(n?chapter(n,d.toc[n-1].name):'毕业推演'),'','| 术语 | 含义 | 放回情境 | 相关镜头 |','| --- | --- | --- | --- |');
+    lex.push('','## '+(n?chapter(n,d.toc[n-1].name):'毕业推演'),'','| 术语 | 含义 | 放回情境 | 相关镜头 | 动画 |','| --- | --- | --- | --- | --- |');
     for(const t of rows){
       const u=notes[t.c];
-      lex.push('| '+md(t.name)+' | '+md(t.title)+' | '+md(t.body)+' | '+play(u.film,t.t)+' |');
+      lex.push('| '+md(t.name)+' | '+md(t.title)+' | '+md(t.body)+' | '+play(u.film,t.t)+' | '+look(t.id,'看短片')+' |');
     }
   }
   writeDoc('术语辨析.md',lex);
+  const brief=['# 概念辨析短片','',
+    '[按顺序学项目课](README.md) · [按教材查术语](术语辨析.md) · '+link('concepts','在课堂里筛选短片'),'',
+    '全套 '+micro.length+' 段无声字幕动画，共 '+hms(microSecs)+'。短片按正课的顺序排列，可以按需暂停、逐步回放。以下时间均从该段短片起点算起。','',
+    '先读标题，试着举个例子。点标题从头看，点术语直接看这一步，再用一两句话向同伴解释最后的全景。独立的数字算例以各段给出的条件为准。'];
+  for(const s of d.stages){
+    brief.push('','## '+(s.id===11?'选修':pad(s.id))+'　'+s.name,'',link('concepts/'+s.id,'按本阶段筛选'));
+    for(const r of micro.filter(v=>v.film.stage===s.id)){
+      const f=r.film,lesson=d.films[Number(f.id)-1],n=f.nodes[0];
+      brief.push('','### '+r.key+'　'+link('concept/'+r.key,n.title),'',
+        play(f.id,0,'第 '+f.id+' 集 · '+lesson.title)+'　·　'+clock(f.duration),'');
+      for(const [i,p]of n.steps.entries()){
+        const end=n.steps[i+1]?.at??n.recap;
+        const text=f.subs.filter(q=>q[0]>=p.at&&q[0]<end).map(q=>q[2]).join('');
+        assert(text&&(!p.term||byTerm.get(p.term)===r));
+        const tag=p.term?look(p.term,p.title):md(p.title);
+        brief.push('- '+clock(p.at)+'　**'+tag+'**　'+md(p.cause)+'。'+md(text))
+      }
+      brief.push('','**全景回看**　'+md(n.takeaway))
+    }
+  }
+  writeDoc('概念辨析短片.md',brief);
   const main=['# 小约的项目课','',
     link('film/01/0','从第 01 集开始')+' · '+link('route','查看整条路线')+' · '+link('review','复习清单')+' · '+link('practice','做阶段实作')+' · [本地课堂](../../web/route/index.html) · [原逐章讲义视频](../趣味讲义-从入门到精通/README.md)','',
     '三家公共图书馆共用一套预约服务，读者还是要排队。你有 12 周时间，让晚高峰平均等候从 20 分钟降到不超过 5 分钟。蓝色预约单“小约”每到一站，你来做一个决定。最后，拿出证据回答馆长，项目到底成功了吗？','',
@@ -210,6 +235,7 @@ function guide(course){
     '主线 75 集，'+hms(sum(core,f=>f.duration))+'。加上选修共 76 集，'+hms(audit.seconds)+'。时长按片头至片尾计算，答题、复习与实作另留时间。','',
     '讲解使用普通话合成语音。第 22 集开头的查验人数试算、第 66 集的岗位职责判断留出约半分钟，按画面和字幕独立作答，倒计时结束后接着看讲解。遇到读音有疑问的术语，可点字幕或随课讲义核对。','',
     '互动课堂另有 76 段变式题字幕动画，合计约 30 分钟。两道逐集问题与随堂题合计 581 道选择题，题后解析可回看相关镜头。用搜索框可查教材编号、正文段落、字幕和缩写。','',
+    '遇到容易混淆的概念，打开本集下方的“概念辨析”或点'+link('glossary','术语表')+'里的“看短片”。'+link('concepts',micro.length+' 段无声字幕短片')+'涵盖 '+terms.length+' 个术语，共 '+hms(microSecs)+'，可按需选看，不计入正课时长。','',
     '## 10 个阶段和一集选修','',
     '| 阶段 | 集号 | 净时长 | 这一步要解决的问题 | 完成一份实作 |','| --- | --- | --- | --- | --- |'];
   for(const s of d.stages){

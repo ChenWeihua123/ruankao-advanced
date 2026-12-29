@@ -35,12 +35,49 @@ function openPage(html,hash='',existing=null,local=false){
  w.eval(all('script').at(-1).textContent);
  return {w,d,$,all,v,errors,films,stages,close:()=>{assert.deepEqual(errors,[]);w.close()},key,event}
 }
+function lenses(html){
+ const test=openPage(html,'#film/55/1.42'),{w,$,all,films,v,event,key}=test;
+ const {concepts}=JSON.parse($('#data').textContent),f=films[54],g=f.terms.find(g=>g.id===220);
+ assert.equal(concepts.length,189);assert(g);
+ const jump=()=>$('#definition-220 .conceptTerm');
+ assert.equal(jump().hash,'#concept/144/220');
+ v.currentTime=9.3;v.play();jump().click();assert(v.paused);
+ assert.equal(JSON.parse(w.localStorage.getItem(key)).positions['55'],9.3);
+ assert(!$('#screening').hidden);assert($('main').hidden);
+ assert.equal($('.lensStops [aria-pressed=true]').textContent,'PV');
+ $('.lensStart').click();assert.equal($('.lensStart').getAttribute('aria-pressed'),'true');
+ $('#returnFilm').click();assert($('#screening').hidden);assert(!$('.lensStart'));assert.equal(v.currentTime,9.3);
+ jump().click();assert.equal(w.location.hash,'#concept/144/220');$('.lensMove .primary').click();assert.equal(w.location.hash,'');assert.equal(v.currentTime,9.3);assert(!$('#screening canvas'));
+ jump().click();$('.conceptExplanation.current .link').click();assert($('#termBox').open);assert.equal(v.currentTime,9.3);
+ jump().click();all('.conceptExplanation.current .link')[1].click();
+ assert.equal(v.currentTime,g.t);assert(!$('.lensStart'));
+ $('header a[href="#concepts"]').click();
+ assert.equal(all('#lensPage .conceptRow').length,189);
+ assert.equal(all('#conceptStage option').length,12);
+ $('#conceptQuery').value='36 / 33';$('#conceptQuery').dispatchEvent(event('input'));
+ assert($('#lensPage .conceptRow'));$('#lensPage .conceptRow').click();assert($('.lensCanvas'));
+ $('#find').click();$('#query').value='ＰＶ';$('#query').dispatchEvent(event('input'));
+ $('#results a[href="#concept/144/220"]').click();assert.equal($('.lensStops [aria-pressed=true]').textContent,'PV');
+ $('.crumbs a').click();assert($('#screening').hidden);
+ assert.equal(v.currentTime,g.t);test.close();
+ for(const [hash,title]of [['#concept/144/220','PV'],['#concept/001',null],['#concept/999',null],['#concept/144/777',null]]){
+   const local=openPage(html,hash,null,true),{v,$}=local;
+   if(hash.endsWith('999')||hash.endsWith('777')){
+     assert($('#screening').hidden);assert.equal(v.getAttribute('src'),'视频/01.mp4')
+   }else{
+     assert($('.lensCanvas'));assert(!v.getAttribute('src'));assert($('main').hidden);
+     if(title)assert.equal($('.lensStops [aria-pressed=true]').textContent,title);
+     $('.lensMove .primary').click();assert(!$('.lensCanvas'));assert(!$('#name').hidden);assert(v.getAttribute('src').endsWith('.mp4'))
+   }
+   local.close()
+ }
+}
 function run(){
  const html=generated('FILMS'),{w,$,all,v,films,stages,close,key,event}=openPage(html);
  assert.equal(films.length,76);assert.equal(stages.length,11);
  assert.equal($('#name').textContent,'第 01 集　从二十分钟到五分钟');
  assert.equal($('#prev').disabled,true);
- let pieces=0,cc=0,terms=0;
+ let pieces=0,cc=0,terms=0,movies=0;
  for(const [i,f] of films.entries()){
   if(i)$('#next').click();
   assert.equal($('#name').textContent,'第 '+f.id+' 集　'+f.title);
@@ -63,8 +100,13 @@ function run(){
   $('#retry').click();all('#choices button')[f.exam.answer].click();
   assert(!$('.wrong')&&$('#why').textContent.includes(f.exam.why));assert($('#why a'));
   assert.equal(all('#termItems section').length,f.terms.length);
-  for(const [j,a]of all('#termItems a').entries()){
+  const termLinks=all('#termItems .conceptTerm');
+  assert.equal(termLinks.length,f.terms.length);
+  const shortLinks=all('#paired .conceptRow').map(a=>a.hash);movies+=shortLinks.length;
+  for(const [j,a]of all('#termItems a:not(.conceptTerm)').entries()){
     const g=f.terms[j];assert.equal(a.hash,'#film/'+f.id+'/'+g.t);assert(a.parentElement.textContent.includes(g.body));
+    const parts=termLinks[j].hash.split('/');
+    assert.equal(+parts[2],g.id);assert(shortLinks.includes(parts.slice(0,2).join('/')));
     terms++
   }
   const z=f.variant;
@@ -74,7 +116,7 @@ function run(){
   assert.equal(JSON.parse(w.localStorage.getItem(key)).transfers[f.id],z.answer);
   $('.varyLinks button').click();assert.equal(v.currentTime,f.parts.find(p=>p.c===z.key).t);
  }
- assert.equal(terms,537);assert.equal(pieces,509);assert.equal(cc,9039);
+ assert.equal(movies,189);assert.equal(terms,537);assert.equal(pieces,509);assert.equal(cc,9039);
  assert($('#next').disabled);
  v.e=true;v.dispatchEvent(event('ended'));assert.equal($('#progress').value,1);
  v.e=false;$('#auto').checked=true;$('#prev').click();
@@ -105,16 +147,25 @@ function run(){
  assert.equal(timed.v.getAttribute('src'),'视频/15.mp4');
  timed.v.r=1;timed.v.dispatchEvent(timed.event('loadedmetadata'));assert.equal(timed.v.currentTime,0);
  timed.close();
- const merged=[];
+ lenses(html);
+ if(process.argv.includes('--lens')){console.log('MP4 合集中的概念辨析入口、页内跳转与回看检查通过');return}
+ const merged=[],segments=[];
  for(let i=1;i<=10;i++){
   const subset=openPage(generated('stage_films('+i+')'),'#film/98/0');
   const {films,stages,$}=subset;
   assert.equal(stages.length,i<10?1:2);
   assert.equal($('#name').textContent,'第 '+films[0].id+' 集　'+films[0].title);
   assert($('#prev').disabled);
+  $('header a[href="#concepts"]').click();
+  assert.equal(subset.all('#conceptStage option').length,stages.length+1);
+  const micro=subset.all('#lensPage .conceptRow');
+  assert(micro.length);segments.push(...micro.map(a=>a.hash));
+  micro.at(-1).click();assert($('.lensCanvas'));
+  assert.equal($('.lensMove .primary').hash,'#film/'+films.at(-1).id);
+  $('.lensMove .primary').click();assert($('#screening').hidden);assert($('#name').textContent.includes(films.at(-1).title));
   merged.push(...films.map(f=>f.id));subset.close()
  }
- assert.deepEqual(merged,films.map(f=>f.id));
- console.log('本地影片目录通过 76 集、509 个章节、9,039 条字幕与十个阶段包的路由、选集、答题、续看和检索检查。')
+ assert.deepEqual(merged,films.map(f=>f.id));assert.deepEqual(segments,Array.from({length:189},(_,i)=>"#concept/"+String(i+1).padStart(3,"0")));
+ console.log('本地影片目录通过 76 集、509 个章节、9,039 条字幕、189 段辨析、537 个术语与十个阶段包的路由、选集、答题、续看和检索检查。')
 }
 run();

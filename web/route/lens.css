@@ -1,0 +1,110 @@
+/* 辨析短片索引、逐步解释与播放器。 */
+.termChoice{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;border-top:1px solid var(--line)}
+.termChoice .termRow{border-top:0}
+.termChoice>.conceptTerm{margin:0 20px 0 0;padding:8px 2px;align-self:center;white-space:nowrap}
+.termChoice>.conceptTerm:hover,.conceptTerm:hover{color:var(--blue-hover);text-decoration:underline}
+.term .line{align-items:center;gap:14px;flex-wrap:wrap;margin-top:10px}
+#lexicon .link{margin-left:auto}
+.lensFilters{gap:12px;padding:3px 0 23px;flex-wrap:wrap}
+.lensFilters select,.lensFilters input,.lensControls select{min-width:0;font-size:15px;background:#fff;border:1px solid #c7d7e6;border-radius:12px;padding:8px 11px}
+.lensFilters select{max-width:100%}
+.lensFilters input{width:min(100%,356px);flex:1 1 210px;max-width:450px}
+.lensFilters .link{margin-left:auto}
+.lensView .view,.lensView .lensScreen,.termChoice .termRow{min-width:0}
+.termChoice .termRow>*{max-width:100%}
+.lensList{display:grid;gap:17px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.lensList>.card{min-width:0}
+.learnConcepts,.lensQueue,.conceptUnit{padding:0;overflow:hidden}
+.conceptUnit>.boxhead,.learnConcepts>.boxhead{padding:16px 20px;align-items:center}
+.conceptUnit h2,.lensQueue h2{display:flex;font-weight:650;gap:10px;color:var(--text);font-size:17px;line-height:1.6}
+.conceptUnit h2 .num{color:var(--blue)}
+.learnConcepts>.boxhead{padding:15px 18px 14px}
+.after>.learnConcepts{margin-top:16px}
+.after .learnConcepts h3{font-size:15px;margin:0;color:var(--text)}
+.learnConcepts>.link{padding:13px 18px;display:flex;border-top:1px solid var(--line)}
+.conceptRow{display:grid;gap:12px;grid-template-columns:30px minmax(0,1fr) auto;padding:14px 18px;align-items:center;border-top:1px solid var(--line);font-size:15px;line-height:1.55;overflow-wrap:anywhere}
+.conceptRow:hover,.conceptRow[aria-current]{background:var(--soft)}
+.conceptRow[aria-current] b{color:var(--blue)}
+.conceptRow b{font-weight:610}
+.conceptRow small{display:block;margin-top:3px;font-size:13px;font-weight:400;color:var(--muted)}
+.conceptRow time,.lensControls time{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);white-space:nowrap}
+.conceptNum{display:grid;place-items:center;background:#eef4fb;color:var(--blue);border-radius:100%;width:30px;height:30px;font-variant-numeric:tabular-nums;font-weight:620;font-size:12px}
+.conceptRow[aria-current] .conceptNum{color:white;background:var(--blue)}
+.conceptMini,.lensQueue{max-height:450px;overflow:auto;overscroll-behavior:contain}
+.learnConcepts .conceptRow,.lensQueue .conceptRow{padding:14px;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;font-size:14px}
+.learnConcepts .conceptNum,.lensQueue .conceptNum{height:23px;width:23px}
+.learnConcepts .conceptRow small,.lensQueue .conceptRow small{font-size:12px}
+.lensScreen{scroll-margin-top:90px}
+.lensCanvas{display:block;aspect-ratio:16/9;width:100%;background:#ddf1fa;border-radius:16px;cursor:pointer;touch-action:manipulation}
+.lensScreen:fullscreen,.lensScreen.inWindow{background:#0c1d30;display:flex;justify-content:center;align-items:center;flex-direction:column;gap:5px;padding:6px;overflow:auto}
+.lensScreen.inWindow{position:fixed;inset:0;z-index:400}
+body.lensCinema{overflow:hidden}
+.lensScreen:is(:fullscreen,.inWindow) .lensCanvas{width:min(100%,calc((100vh - 78px)*16/9));max-width:100%;max-height:calc(100vh - 78px);border-radius:0;object-fit:contain;flex:0 1 auto;min-height:0;background:#0c1d30}
+.lensScreen:is(:fullscreen,.inWindow) .lensControls{width:min(100%,1000px);padding:6px 13px;background:white;border-radius:12px;margin:0}
+.lensCap:not([hidden]){display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;width:100%;min-height:6.85em;text-align:center;line-height:1.45;color:white;background:#152e48;border-radius:11px;margin-top:7px;padding:9px 14px;font-size:clamp(16px,4vw,19px)}
+.lensCap b{color:#afddff;font-size:.92em;font-weight:600}
+.lensControls{display:flex;align-items:center;gap:12px;margin:12px 0 10px;flex-wrap:wrap;max-width:100%}
+.lensControls .lensStart{flex:none}
+.lensControls input{flex:auto;width:35%;min-width:58px;accent-color:var(--blue);height:26px;cursor:pointer;margin:0}
+.lensControls select{font-size:13px;border-radius:10px;padding:6px 8px}
+.lensControls .lensExpand{display:grid;place-items:center;width:33px;height:35px;border-radius:10px;color:var(--blue)}
+.lensControls .lensExpand:hover{background:var(--soft)}
+.lensStops{gap:6px;margin:10px 0 20px}
+.lensStops button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:white}
+.lensText h2{font-size:19px}
+.conceptExplanation{padding-block:16px;border-top:1px solid var(--line);line-height:1.65}
+.conceptExplanation:first-child{margin-top:15px}
+.conceptExplanation button{display:inline-flex;align-items:center;gap:11px;max-width:100%;font-size:17px;text-align:left;line-height:1.55}
+.conceptExplanation button .num{color:var(--blue);font-size:14px}
+.conceptExplanation button:hover,.conceptExplanation.current button{color:var(--blue)}
+.conceptExplanation p{margin-top:6px}
+.conceptExplanation p:first-of-type{color:var(--muted);font-size:14px}
+.conceptExplanation .line{padding-top:9px;gap:17px}
+.lensResult{padding:15px 18px;background:var(--ice);line-height:1.65;border-radius:12px}
+.lensResult b{display:block;color:var(--teal);margin-bottom:3px;font-size:14px}
+.lensView aside{display:flex;flex-direction:column;min-width:0}
+.lensQueue h2{background:white;padding:14px 19px}
+.lensMove{margin:16px 0;gap:9px;flex-wrap:wrap}
+.lensMove .link{margin-right:7px}
+@media(max-width:1000px){.lensList{grid-template-columns:minmax(0,1fr)}.lensView{grid-template-columns:100%;gap:17px}.lensQueue{max-height:none}.lensMove{order:-1;margin:0 0 16px}.lensText{padding:18px}.lensScreen{scroll-margin-top:99px}.lensQueue h2{font-size:16px}}
+@media(max-width:720px){
+ .lensView .view{display:contents}
+ .lensScreen,.lensStops{grid-column:1}
+ .lensView aside{grid-row:3}
+ .lensStops{margin:0}
+ .lensText{grid-row:4}
+ .lensControls{margin:10px 0 0}
+ .lensScreen:is(:fullscreen,.inWindow) .lensControls{padding:5px}
+ .lensFilters select{width:calc(100% - 54px)}
+ .lensFilters input{max-width:none;flex:1 1 100%}
+ .lensFilters{gap:10px}
+ .conceptUnit>.boxhead{padding:14px 15px}
+ .conceptUnit h2{font-size:16px}
+ .conceptRow{padding:13px;grid-template-columns:24px minmax(0,1fr) auto;gap:10px}
+ .conceptNum{width:24px;height:24px}
+ .termChoice .termRow{padding:10px 0 10px 14px;display:flex;flex-direction:column;align-items:flex-start}
+ .termChoice .termRow .stamp{font-size:12px;max-width:145px}
+ .termChoice>.conceptTerm{font-size:13px;margin:0 13px}
+ #lexicon .link{margin:0}
+}
+@media(max-width:480px){
+ .lensControls{gap:7px}
+ .lensControls .lensStart{font-size:13px;padding:6px 10px}
+ .lensControls input{width:17%;min-width:39px}
+ .lensControls time{font-size:12px}
+ .lensControls select{font-size:13px;padding:5px 3px}
+ .lensControls .lensExpand{width:26px}
+ .lensScreen{scroll-margin-top:120px}
+ .lensStops .btn{font-size:13px;padding:6px 9px}
+}
+@media(max-width:365px){
+ .lensControls{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;row-gap:3px}
+ .lensControls input{width:100%;grid-area:1/1/2/5}
+ .lensControls time{text-align:center}
+ .termChoice .termRow{padding-left:10px}
+ .termChoice>.conceptTerm{margin:0 8px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ .lensScreen:is(:fullscreen,.inWindow) .lensCap:not([hidden]){font-size:15px;min-height:0;padding:5px 9px;line-height:1.3;gap:1px;margin:0}
+ .lensScreen:is(:fullscreen,.inWindow) .lensCap b{display:none}
+}

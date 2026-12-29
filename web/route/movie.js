@@ -146,7 +146,7 @@ const calculations={
   '23.5':{0:['面试 20　计划 8　到岗 6','成功率 6 ÷ 20 = 30%','达成率 6 ÷ 8 = 75%']}
 };
 
-function painter(ctx,Path,offline=false) {
+function painter(ctx,Path,offline=false,extraObjects=null) {
   let svg='',p;
   const cache=new Map(), attr=n=>number(n);
   const style=color=>' fill="'+color+'"';
@@ -641,11 +641,16 @@ function painter(ctx,Path,offline=false) {
     txt(text,x,y-1,s,col,true,w);
   }
 
+  // 辨析短片在跟拍镜头中加演算和实例。全景与主课都沿用原来的道具。
+  const extra=extraObjects?.({R,C,E,poly,group,end,rod,arrow,txt,tick,star,miniNote,formula,matrix,frameSheet,
+    book,parcel,person,gearTruck,sheet,coin,stack,terminal,wheelClock,cog,pin,loupe,badge,shadow,
+    clamp,pulse,spring,mix,span,ease,ink,deep,steel,water,blue,white,butter,orange,coral,green,leaf,mint,teal,violet,pale});
   function object(s, progress, t, mini=false, unit=null, index=0) {
     const a=s.action, p=clamp(progress), q=span(p,.08,.83), f=span(p,.12,.9), endFx=span(p,.62,.85);
     const phase=mini?1:clamp(p*1.24),bob=mini?0:sin(t*2.9)*3.5, vibrate=mini?0:sin(t*26)*pulse(p,.4,.25);
     const hue=pigments[((unit?.code?.length||0)*3+index)%6];
     const id=unit?.code||'';
+    if(!mini&&extra?.(s,p,t,unit,index))return;
     if(!mini&&(id==='26.2'||id==='26.1')){mailReading(id,index,p);return}
     if(!mini&&worked(id,index,p,q,t,s))return;
     if(!mini&&id==='6.2.3'&&index===1){

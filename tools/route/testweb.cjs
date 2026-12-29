@@ -190,7 +190,7 @@ async function playTest(){
  key('/');await wait();assert($('#lookup').open);
  for(const word of ['10.7.2','关键路径','返工','三馆','赶工','项目章程','187','挣值']){
    set('#lookup input',word);assert(all('.result').length,word+' 未找到');
-   for(const a of all('.result'))assert(/^#(film|page|read|term)\/[a-zA-Z0-9./]+$/.test(a.hash),a.hash)
+   for(const a of all('.result'))assert(/^#(film|page|read|term|concept)\/[a-zA-Z0-9./]+$/.test(a.hash),a.hash)
  }
  for(const word of ['DBMS','PDM','COQ','SWEBOK','RPO','RTO','EV-AC','DAMA-DMBOK2']){
     set('#lookup input',word);assert($('.result').hash.startsWith('#term/'),word+' 的术语没有优先显示')
@@ -260,6 +260,107 @@ async function workbook(){
  await jump('#stage/11');assert(!$('.deskEntry'));
  console.log('通过 10 份阶段实作、'+tested+' 个判断与计算、订正、自评、回看、持久化和导出检查');
 }
+async function conceptTest(){
+ await jump('#route');
+ const before=JSON.stringify(data()),D=win.RouteIndex,source=win.RouteConcepts;
+ assert.equal(source.length,189);
+ require('postcss').parse(read('lens.css'));
+ await jump('#concepts');assert.equal(all('.conceptUnit').length,D.films.length);
+ assert.equal(all('.conceptUnit .conceptRow').length,source.length);
+ const indexed=all('.conceptRow').map(e=>e.hash);
+ assert.deepEqual(indexed,Array.from(source,entry=>'#concept/'+entry.key));
+ set('#conceptStage','6','change');
+ assert.equal(win.location.hash,'#concepts/6');
+ assert.equal(all('.conceptUnit').length,11);assert.equal(all('.conceptRow').length,53);
+ const replace=win.history.replaceState;
+ win.history.replaceState=()=>{throw new Error('本地页限制历史记录')};
+ set('#conceptStage','1','change');assert.equal(all('.conceptRow').length,8);
+ win.history.replaceState=replace;
+ set('#conceptStage','6','change');assert.equal(all('.conceptRow').length,53);
+ set('#conceptQuery','ＯＦＤＭＡ');assert.equal(all('.conceptRow').length,1);
+ assert($('.conceptRow').textContent.includes('MIMO'));
+ set('#conceptQuery','<img src=x>');assert($('#conceptReset'));assert(!$('#conceptList img'));
+ click('#conceptReset');assert.equal(all('.conceptRow').length,189);
+ await jump('#glossary');
+ assert.equal(all('.termChoice a.conceptTerm').length,537);
+ const pointers=all('.termChoice a.conceptTerm').map(el=>el.hash);
+ assert.equal(new Set(pointers).size,537);
+ const labels=new Map();
+ for(const link of pointers){
+   const [,key,word]=link.split('/');
+   const p=source[Number(key)-1];assert(p.key===key&&p.refs.includes(Number(word)));
+   const term=win.RouteGlossary[Number(word)-1];
+   assert(D.films[+p.film.id-1].codes.includes(term.c));
+   labels.set(+word,link)
+ }
+ await jump(labels.get(220));
+ assert.equal($('.conceptExplanation.current b').textContent,'PV');
+ assert.equal($('.lensStops [aria-pressed=true]').textContent,'PV');
+ assert.equal($('.conceptExplanation.current .link').hash,'#term/220');
+ let width=320;
+ Object.defineProperty($('.lensCanvas'),'clientWidth',{get:()=>width});
+ trigger(win,'resize');
+ assert(!$('.lensCap').hidden);
+ assert($('.lensCap span').textContent.includes('50%'));
+ click(all('.lensStops button')[3]);
+ assert($('.lensCap b').textContent.includes('AC'));
+ assert($('.lensCap span').textContent.includes('27 万'));
+ click(all('.lensStops button').at(-1));
+ assert.equal($('.lensCap span').textContent,source.find(r=>r.refs.includes(220)).film.nodes[0].takeaway);
+ width=871;trigger(win,'resize');assert($('.lensCap').hidden);
+ let height=212;
+ Object.defineProperty($('.lensCanvas'),'clientHeight',{get:()=>height});
+ trigger(win,'resize');assert(!$('.lensCap').hidden);
+ height=486;trigger(win,'resize');assert($('.lensCap').hidden);
+ const slider='.lensControls input',at=()=>Number($(slider).value);
+ set(slider,2);key('ArrowRight');assert(Math.abs(at()-7)<.03);
+ key('ArrowLeft');assert(Math.abs(at()-2)<.03);
+ key('k');assert.equal($('.lensStart').getAttribute('aria-pressed'),'true');
+ click('.lensCanvas');assert.equal($('.lensStart').getAttribute('aria-pressed'),'false');
+ set('.lensControls select','1.5','change');set(slider,+$(slider).max);
+ assert.equal($('.lensStart').textContent,'重播');
+ click('.lensStart');assert(at()<1);
+ click('.lensExpand');assert($('.lensScreen').classList.contains('inWindow'));
+ $('.lensExpand').dispatchEvent(new win.KeyboardEvent('keydown',{bubbles:true,key:'Escape'}));
+ assert(!doc.body.classList.contains('lensCinema'));
+ click('[data-do=find]');await wait();
+ assert.equal($('.lensStart').getAttribute('aria-pressed'),'false');
+ set('#lookup input','PV');assert(all('.result').some(e=>e.hash===labels.get(220)));
+ set('#lookup input','告警、指标');assert(all('.result').length);
+ set('#lookup input','36 ÷ 33');assert(all('.result').some(e=>e.hash===labels.get(232)));
+ click('[data-do=close]');click('.lensExpand');await jump('#concepts/1');
+ assert(!doc.body.classList.contains('lensCinema'));assert.equal(all('.conceptRow').length,8);
+ await jump('#concept/001');assert.equal($('.lensControls select').value,'1.5');
+ const orig=win.Path2D;win.Path2D=undefined;
+ await jump('#concept/002');assert(!$('.lensCanvas'));assert($('.lensText').textContent.includes('净收益'));win.Path2D=orig;
+ let seen=0;
+ for(const row of source){
+   const {film:f,key}=row,n=f.nodes[0];
+   await jump('#concept/'+key);
+   assert.equal($('.lensQueue .conceptRow[aria-current]').hash,'#concept/'+key);
+   assert.equal($('.lensMove .primary').hash,'#film/'+f.id);
+   assert.equal($('.lensResult').textContent,'全景回看'+n.takeaway);
+   const b=all('.conceptExplanation button');
+   assert.equal(b.length,n.steps.length);
+   let narrow=Number(key)%2===0?340:800;
+   Object.defineProperty($('.lensCanvas'),'clientWidth',{get:()=>narrow});
+   for(const [j,s]of n.steps.entries()){
+     click(b[j]);assert.equal($('.conceptExplanation.current b').textContent,s.title);
+     assert(Math.abs(at()-s.at-.34)<.03);
+     assert.equal($('.lensCap').hidden,narrow>=670);
+     if(narrow<670){
+       assert($('.lensCap b').textContent.includes(s.title));
+       const line=f.subs.find(([a])=>a>=s.at)[2];
+       assert.equal($('.lensCap span').textContent,line)
+     }
+     if(s.term)seen++
+   }
+   assert(!$('.lensScreen audio'));assert.equal(errors.length,0);
+ }
+ assert.equal(seen,537);
+ await jump('#route');assert.equal(JSON.stringify(data()),before);
+ console.log('189 段概念辨析、537 条术语直达和全部 557 个步骤的定位通过。已核对窄屏显示和正课进度隔离。')
+}
 async function visitAll(){
  let refs=0,tests=0,chapters=0,subtitles=0;
  for(const f of win.RouteIndex.films){
@@ -281,6 +382,8 @@ async function visitAll(){
    assert.equal($('.variant h3').textContent,v.question);
    const ts=win.RouteGlossary.filter(t=>f.codes.includes(t.c));
    assert.equal(all('section.term').length,ts.length);
+   assert.equal(all('.conceptMini a').length,win.RouteConcepts.filter(e=>e.film.id===f.id).length);
+   assert.equal(all('section.term .conceptTerm').length,ts.length);
    for(const t of ts){
      const el=$('section.term[data-term="'+t.id+'"]');
      assert.equal(el.closest('.lesson').dataset.note,t.c);
@@ -301,10 +404,11 @@ async function visitAll(){
 }
 (async()=>{
  for(const tag of all('script[src]'))run(tag.getAttribute('src'));
+ if(process.argv.includes('--concepts')){await conceptTest();return}
  if(!process.argv.includes('--practice'))await reviewChecklist();
  if(process.argv.includes('--review')){assert.equal(errors.length,0);return}
  if(!process.argv.includes('--practice'))await playTest();
  await workbook();
- if(!process.argv.includes('--practice'))await visitAll();
+ if(!process.argv.includes('--practice')){await conceptTest();await visitAll()}
  assert.equal(errors.length,0);
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>win.close());

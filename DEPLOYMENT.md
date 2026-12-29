@@ -18,6 +18,8 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory web
 
 搜索“RBS”可以区分资源分解结构和风险分解结构。打开[术语索引](https://zhixu-pm-route.lattercroft2.chatgpt.site/#glossary)可按章筛选。[第 23 集的变式](https://zhixu-pm-route.lattercroft2.chatgpt.site/#change/23)会在提交后演示共同活动缩短一天的影响。同步更新课程时，保留 `terms.js`、`read-index.js`、`transfer.js` 和 `variant.*`。
 
+用[辨析短片 144](https://zhixu-pm-route.lattercroft2.chatgpt.site/#concept/144)核对预算 60 万元时 PV、EV、AC 分别为 30 万、24 万、27 万。点击[术语直达](https://zhixu-pm-route.lattercroft2.chatgpt.site/#concept/144/220)应停在 PV 这一幕。可用空格播放或暂停，左右键跳转五秒。回正课后从原观看位置继续。
+
 新克隆含时间线、字幕、动画、笔记与自测数据，可无声学习。语音需要按[恢复说明](Instrucation.md#小约的项目课)补齐，完整离线课堂包解压后已包含 76 条音轨。分发给学员时使用独立项目课包，勿将个人笔记或生成中间件打进课堂。
 
 ## 独立课堂
