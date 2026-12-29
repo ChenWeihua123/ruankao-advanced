@@ -72,23 +72,24 @@ async function verify(id){
     chapters:chapters.length,subtitles:film.subs.length,...inspection};
   fs.writeFileSync(report,JSON.stringify(result,null,2)+'\n');return result
 }
-// 课堂和变式练习共用相同的逐帧解码与像素对比判据。
+// 课堂和配套练习共用逐帧解码与像素对比。按整像素块平均，避免在参考图里引入插值。
 async function inspectFrames({id,src,width,fps,count,ref,cues,paint}){
-  assert.equal(width,1920);
-  const w=192,h=108,stride=w*h*3;
+  assert([1920,1280].includes(width));
+  const block=width===1920?10:8,area=1/(block*block),rowBytes=4*block;
+  const w=width/block,h=w*9/16,stride=w*h*3;
   const expected=new Float32Array(stride);
   function average(){
     const rgba=ref.canvas.data();
     for(let y=0,offset=0;y<h;y++)for(let x=0;x<w;x++){
       let r=0,g=0,b=0;
-      for(let j=0,row=(y*width+x)*40;j<10;j++,row+=width*4){
-        for(let i=row,stop=row+40;i<stop;i+=4){r+=rgba[i];g+=rgba[i+1];b+=rgba[i+2]}
+      for(let j=0,row=(y*width+x)*rowBytes;j<block;j++,row+=width*4){
+        for(let i=row,stop=row+rowBytes;i<stop;i+=4){r+=rgba[i];g+=rgba[i+1];b+=rgba[i+2]}
       }
-      expected[offset++]=r*.01;expected[offset++]=g*.01;expected[offset++]=b*.01;
+      expected[offset++]=r*area;expected[offset++]=g*area;expected[offset++]=b*area;
     }
   }
   const ff=spawn('ffmpeg',['-nostdin','-v','error','-xerror','-threads','1','-filter_threads','1','-i',src,
-    '-map','0:v:0','-an','-vf','scale=192:108:flags=area:in_color_matrix=bt709,format=rgb24',
+    '-map','0:v:0','-an','-vf','scale='+w+':'+h+':flags=area:in_color_matrix=bt709,format=rgb24',
     '-fps_mode','passthrough','-pix_fmt','rgb24','-f','rawvideo','pipe:1'],{stdio:['ignore','pipe','inherit']});
   const done=once(ff,'exit');
   let i=0,cursor=0,last=Buffer.alloc(stride),cur=Buffer.alloc(stride),same=0,maxSame=0,maxAt=0,compared=0,error=0,largest=0,where=0;

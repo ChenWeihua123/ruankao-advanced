@@ -20,7 +20,7 @@
 | 按页推演 | [分镜](pages.txt)、[作图数据](page-art.txt)、[组装脚本](pages.cjs)、[取景与计算](../../web/route/page-art.js) | [正文 730 页](../../信息系统项目管理师/小约的项目课/按页找课.md)共 788 段、2,364 步 |
 | 练习 | [本集一问](questions.txt)、[变式题](changes.txt)、[变式时间线](transfer.cjs)、[阶段任务](../../web/route/practice.js) | 581 道选择题、10 份实作和[可导出记录](../../web/route/notebook.js) |
 | 导学与纸质资料 | [导学](guide.cjs)、[手册插图](workbook.cjs)、[手册组版](workbook.py) | [教材对照](../../信息系统项目管理师/小约的项目课/教材内容对照表.md)、[阅读指南](../../信息系统项目管理师/小约的项目课/README.md)、[手册](../../web/route/workbook.pdf) |
-| 交付 | [编码](render.cjs)、[验片](verify.cjs)、[分阶段练习](drills.cjs)、[辨析短片](shorts.cjs)、[追问推演](cases-video.cjs)、[压缩与验证](package.py) | 先导片、76 集正课与选修、1 部贯通练习、10 部独立练习、10 部辨析合集、10 部追问合集、字幕、选集页和校验码 |
+| 交付 | [编码](render.cjs)、[验片](verify.cjs)、[分阶段练习](drills.cjs)、[辨析短片](shorts.cjs)、[追问推演](cases-video.cjs)、[压缩与验证](package.py) | 先导片、76 集正课与选修、1 部贯通练习、10 部独立练习、10 部辨析合集、10 部追问合集、74 部按页推演、字幕、选集页和校验码 |
 
 第 4 版的 24 章含 144 节、398 个三级子节。有子节的节按子节计，没有子节的节按整节计，共 402 个正文学习项。另计 24 组章末习题、3 项大纲补充、导入和毕业推演 4 段，共 433 段。每集再有一个结尾全景，MP4 内共 509 个章节标记。索引中的页码均为正文印刷页码。课程是讲解、举例与演练，材料不含教材扫描页。
 
@@ -145,6 +145,21 @@ node tools/route/testoffline.cjs --pages
 
 [算例测试](testpages.cjs)从画面取数，独立核对 4×4 指派矩阵、正态分布、内部收益率和后悔值等例题。[抽帧检查](proof-pages.cjs)覆盖入场、三步转场、字幕起止、展开与全景，另外可按段号画出对照图。带 `--full` 的网页测试逐一打开 788 段动画，默认回归按组抽测。
 
+### 按页推演的独立视频包
+
+[导出程序](pages-video.cjs)将 788 道页内问题按所对应的正课编号合为 74 部 MP4。每部为 1280×720、24 帧每秒的 H.264，无声，带画内字幕和同名 SRT。每道题都在单独的章节和关键帧开始。外部字幕在题干和三步之外还列出全景结论，因此比画内分句多 788 条，共 6,123 条。[选片页](pages.html)可以查找印刷页、教材题目及学习项，[播放器](pages-media.js)按每道题的区间回放。如果 MP4 缺失，会从同一分镜绘制动画，无法绘图时仍可看文字讲解。随包的“页码与时间.tsv”按印刷页升序列出每道题在 MP4 中的起点、三步及全景时间。
+
+```bash
+node --expose-gc tools/route/pages-video.cjs export 01 02
+node --expose-gc tools/route/pages-video.cjs export
+node --expose-gc tools/route/pages-video.cjs check
+node tools/route/testpagesmedia.cjs --full
+python3 -B tools/route/package.py pages
+python3 -B tools/route/package.py pages --check
+```
+
+导出时逐帧验证，并比对时间戳、关键帧、字幕、转场、画面亮度和重复帧。在工作副本中重新验片可用 `recheck`。每集通过后才替换原有文件。网页测试可以独立运行，无需本地成片。
+
 ## 49 个过程贯通练习
 
 [一笔超时预约](handoff.txt)用独立的项目数据串联 49 个管理过程。11 个情境共 50 步，整体变更获批后再次执行 8.5。网页和完整影片目录都支持逐题作答、复核和回看正课，单独保存练习记录。成片 14 分钟，内置倒计时和解析，随全套影片提供。分阶段包保持本阶段内的链接。
@@ -179,10 +194,11 @@ python3 -B tools/route/package.py all --check
 | `drills` | 另行生成 `exports/小约的项目课-变式练习.zip` 及同名文件夹 |
 | `shorts` | 另行生成 `exports/小约的项目课-概念辨析.zip` 及同名文件夹 |
 | `cases` | 另行生成 `exports/小约的项目课-再问一步.zip` 及同名文件夹 |
+| `pages` | 另行生成 `exports/小约的项目课-按页推演.zip` 及同名文件夹 |
 
 视频打包前要有对应集数的成品验片报告。压缩包先写入临时文件，全部文件通过 CRC 和 SHA-256 核对后再替换原包。使用 `--check` 复核既有压缩包。完整解压后打开各自的 `index.html`。完整目录与阶段目录都包含相应正课的变式题、概念辨析、追问短片和文字讲解。在仅使用媒体播放器的设备上可直接打开 MP4 或播放列表。二维码、原逐章讲义等外部入口需要联网和相应访问权限。
 
-交付前用[验收脚本](release.py)检查各视频的成片报告、画面、字幕、章节与打包内容。`--ready` 只列出已按本版校验的文件。完整制作后使用 `--write` 汇总 108 个 MP4 和 15 个压缩包，并在 `exports/` 中生成交付校验码。需要复查时改用 `--check`，逐一读取包内文件比对。
+交付前用[验收脚本](release.py)检查各视频的成片报告、画面、字幕、章节与打包内容。`--ready` 只列出已按本版校验的文件。完整制作后使用 `--write` 汇总 182 个 MP4 和 16 个压缩包，并在 `exports/` 中生成交付校验码。需要复查时改用 `--check`，逐一读取包内文件比对。
 
 ```bash
 python3 -B tools/route/release.py --ready

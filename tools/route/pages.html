@@ -11,14 +11,17 @@ body{padding:16px 0 50px}
 .studyOfflineBar{display:flex;align-items:center;flex-wrap:wrap;gap:14px;justify-content:space-between;padding-block:0 12px}
 .studyOfflineBar>a:first-child{font-weight:650;color:var(--blue)}
 #noSave{color:#884207;padding-block:8px}
+.pageMovieInfo{font-size:14px;color:var(--muted);margin:14px 0;gap:6px 16px;flex-wrap:wrap}
+.pageMovieInfo .link{font-weight:600}
+.lensScreen video.lensCanvas{object-fit:contain}
 </style>
 </head>
 <body>
-<header class="wrap studyOfflineBar"><a href="index.html">小约的项目课 · 离线影片目录</a>
+<header class="wrap studyOfflineBar"><a href="__HOME__">小约的项目课 · __LOCATION__</a>
 <nav class="line"><a class="btn sm" href="#pages">全部推演</a><a class="btn sm" href="workbook.pdf">学习手册</a></nav></header>
 <div class="wrap" id="noSave" role="status" hidden>当前浏览器限制了本地存储。推演仍然可用，关闭前请自行记下进度。</div>
 <main class="wrap" id="main" tabindex="-1"></main>
-<noscript>推演需要启用 JavaScript。也可以打开“视频”文件夹中的 MP4 观看正课。</noscript>
+<noscript>推演目录需要启用 JavaScript。__FALLBACK__</noscript>
 <script>__ICONS__</script>
 <script>__MOVIE__</script>
 <script>__PLAYER__</script>
@@ -26,10 +29,11 @@ body{padding:16px 0 50px}
 <script>__SHARED_ART__</script>
 <script>__ART__</script>
 <script>__PAGES__</script>
+__MEDIAPLAYER__
 <script>
 (function(){
 'use strict';
-const main=document.querySelector('#main'),key='zhixu.pm.offline.pages.1';
+const main=document.querySelector('#main'),key=window.RoutePageMovies?'zhixu.pm.movies.pages.1':'zhixu.pm.offline.pages.1';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const pad=n=>String(n).padStart(2,'0');
 const clock=s=>[Math.floor(s/60),Math.floor(s%60)].map(pad).join(':');
@@ -44,7 +48,7 @@ const warn=()=>{document.querySelector('#noSave').hidden=false};
 try{data.pages=RoutePageStudy.read(JSON.parse(localStorage.getItem(key)||'{}'))}catch{warn()}
 function save(){try{localStorage.setItem(key,JSON.stringify(data.pages))}catch{warn()}}
 const pages=RoutePageStudy.init({main,icon,esc,join,clock,btn,href,pad,films,stages,toc,book:()=>data,save,
-  standalone:true,open:url=>{target=url;location.hash=url}});
+  standalone:true,movies:window.RoutePageMovies,open:url=>{target=url;location.hash=url}});
 function route(){
   pages.destroy();window.scrollTo(0,0);
   const [name,id,part]=location.hash.slice(1).split('/');

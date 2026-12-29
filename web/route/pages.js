@@ -22,9 +22,9 @@ function read(raw){
   for(const key of map.keys())if(raw?.[key]===true)out[key]=true;
   return out
 }
-function init({main,icon,btn,esc,join,clock,href,pad,stages,films,toc,book,save,searchText,open,standalone=false}){
-  const $=(q,b=main)=>b.querySelector(q),viewer=RouteLens.player({main,icon,esc,join,clock});
-  const byId=new Map(films.map(f=>[f.id,f])),index='按页推演',dest=standalone?'index.html':'';
+function init({main,icon,btn,esc,join,clock,href,pad,stages,films,toc,book,save,searchText,open,standalone=false,movies=null}){
+  const $=(q,b=main)=>b.querySelector(q),viewer=(movies?.player||RouteLens.player)({main,icon,esc,join,clock});
+  const byId=new Map(films.map(f=>[f.id,f])),index='按页推演',dest=movies?.base||(standalone?'index.html':'');
   const list=id=>episodes.get(id)||[];
   const fmt=r=>clock(Math.ceil(r.film.duration));
   const query=searchText||(s=>String(s).normalize('NFKC').toLowerCase().replace(/\s+/g,''));
@@ -33,9 +33,9 @@ function init({main,icon,btn,esc,join,clock,href,pad,stages,films,toc,book,save,
   const first=group=>group.find(r=>!seen(r))||group[0];
   const count=group=>done(group)+' / '+group.length;
   const origin=r=>dest+'#film/'+r.film.id+'/'+r.origin;
-  const watchLink=r=>href(origin(r),'回看第 '+r.film.id+' 集 '+clock(r.origin));
+  const watchLink=r=>href(origin(r),(movies?'联网回看正课第 ':'回看第 ')+r.film.id+' 集 '+clock(r.origin));
   const crumbs=(current='')=>'<nav class="line crumbs" aria-label="位置">'+
-    (standalone?href('index.html','离线影片目录'):href('#book','教材索引'))+icon('chevron-right',15)+
+    (movies?href('#pages','小约的项目课 · 离线短片'):standalone?href('index.html','离线影片目录'):href('#book','教材索引'))+icon('chevron-right',15)+
     (current?href('#pages',index)+icon('chevron-right',15)+current:'<span>'+index+'</span>')+'</nav>';
   function mark(r,value){
     if(value===seen(r))return;
@@ -136,14 +136,17 @@ function init({main,icon,btn,esc,join,clock,href,pad,stages,films,toc,book,save,
       '<button type="button" data-lens-step="'+j+'"><span class="num">'+clock(s.at)+'</span><b>'+esc(s.title)+'</b>'+icon('circle-play',16)+'</button>'+
       '<p>'+esc(s.cause)+'</p><p>'+esc(parts[j])+'</p>'+
       (s.drawing?'<button type="button" class="caseFigure" data-case-figure="'+j+'">'+icon('search',16)+'查看完整图解</button>':'')+'</li>');
-    const lesson=byId.get(f.id);
+    const lesson=byId.get(f.id),after=movies&&!next&&byId.get(pad(+f.id+1));
+    const sibling=after&&list(after.id).length?after:null;
+    const destURL=next?url(next):movies?sibling?'#pages/'+sibling.id:'#pages':origin(r);
+    const destText=next?'下一段 · 第 '+next.page+' 页':movies?sibling?'下一集推演 · '+sibling.id:'返回全部推演':'回到第 '+f.id+' 集';
     main.innerHTML=crumbs(href('#pages/'+f.id,'第 '+f.id+' 集')+icon('chevron-right',15)+'<span>教材第 '+r.page+' 页</span>')+
       '<div class="filmTitle"><h1>'+esc(f.title)+'</h1><p class="muted">第 '+r.chapter+' 章 · '+esc(r.code)+' '+esc(r.topic)+'</p></div>'+
       '<div class="studio lensView pageView"><div class="view"><p class="studyPrompt">'+esc(question)+'</p>'+viewer.view(f,index)+
       '<section class="card clipPath"><div class="clipLine"><span>本集第 '+(idx+1)+' / '+all.length+' 段 · 无声字幕</span>'+
       '<button class="clipToggle" type="button" aria-pressed="false"></button>'+
       (next?'<label><input type="checkbox" id="pageChain"'+(chain===f.id?' checked':'')+'>连播本集推演</label>':'')+'</div>'+
-      '<a class="clipNext" href="'+(next?url(next):origin(r))+'"><b>'+(next?'下一段 · 第 '+next.page+' 页':'回到第 '+f.id+' 集')+'</b><span>'+esc(next?next.film.title:lesson.title)+'</span>'+icon('arrow-right',17)+'</a><div class="clipMissed"></div></section>'+
+      '<a class="clipNext" href="'+destURL+'"><b>'+esc(destText)+'</b><span>'+esc(next?next.film.title:movies?sibling?.title||'查看已学内容':lesson.title)+'</span>'+icon('arrow-right',17)+'</a><div class="clipMissed"></div></section>'+
       '<div class="line caseOrigin">'+watchLink(r)+(!standalone?href('#page/'+keyOf(r),'打开本页的随课讲义'):'')+href('#pages/chapter/'+r.chapter,'按第 '+r.chapter+' 章页码复习')+'</div>'+
       '<details class="card pad lensText studyScript"><summary>展开三步讲解与结论</summary><ol>'+article+'</ol>'+
       '<p class="lensResult"><b>全景回看</b>'+esc(n.takeaway)+'</p></details></div>'+

@@ -67,8 +67,13 @@ class Shipment(unittest.TestCase):
             self.assertEqual(fixed.read_bytes(), wrong)
 
     def test_rejected(self):
-        self.assertEqual(len(self.video), 108)
-        self.assertEqual(len(self.packs), 15)
+        self.assertEqual(len(self.video), 182)
+        self.assertEqual(len(self.packs), 16)
+        self.assertEqual(len([s for s in self.video if '按页推演/'in s]),74)
+        self.assertIn('小约的项目课-按页推演/01 从二十分钟到五分钟.mp4',self.video)
+        self.assertIn('小约的项目课-按页推演.zip',self.packs)
+        with self.assertRaises(ValueError):
+            media.export_paths({**INDEX,'films':[dict(INDEX['films'][0],title='../越界'),*INDEX['films'][1:]]})
         for filename, option in [('route-video.tsv', dict(route_video=True)), ('route-packages.tsv', dict(route_packages=True))]:
             path = self.docs / filename
             initial = path.read_text(encoding='utf-8')

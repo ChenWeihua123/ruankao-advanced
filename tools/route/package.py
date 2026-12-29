@@ -2,6 +2,7 @@
 import argparse
 import csv
 from hashlib import sha256
+from io import StringIO
 import json
 from pathlib import Path, PurePosixPath
 import re
@@ -274,7 +275,7 @@ def relay_page():
     assert '视频/'+RELAY+'.mp4'in template
     return template.encode()
 
-def study_page():
+def study_page(rows=None):
     template=standalone('pages.html',[('__PAGES_CSS__','pages.css'),('__STORY__','page-stories.js'),
                                       ('__SHARED_ART__','case-art.js'),('__ART__','page-art.js'),('__PAGES__','pages.js')])
     content=dict(films=[{k:f[k]for k in ('id','stage','title')}for f in FILMS],stages=STAGES,
@@ -282,6 +283,18 @@ def study_page():
     raw=json.dumps(content,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('&','\\u0026')
     assert template.count('__LIST__')==1
     template=template.replace('__LIST__',raw)
+    media=''
+    if rows:
+        script=Path(__file__).with_name('pages-media.js').read_text(encoding='utf-8')
+        index=dict(base=BASE,files=[[q['file'],[[e['key'],e['start'],e['end']]for e in q['items']]] for q in rows])
+        raw=json.dumps(index,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('&','\\u0026')
+        assert script.count('__MOVIE_INDEX__')==1 and '</script'not in script.lower()
+        media='<script>'+script.replace('__MOVIE_INDEX__',raw)+'</script>'
+    for k,v in [('__HOME__','#pages'if rows else 'index.html'),('__LOCATION__','按页推演 · 74 部 MP4' if rows else '离线影片目录'),
+                ('__FALLBACK__','也可以打开同目录下的 MP4，按“页码与时间.tsv”查找。'if rows else '也可以打开“视频”文件夹中的 MP4 观看正课。'),
+                ('__MEDIAPLAYER__',media)]:
+        assert template.count(k)==1
+        template=template.replace(k,v)
     return template.encode()
 
 def relay_files():
@@ -542,16 +555,107 @@ def short_files(cases=False):
     assets[label+'.m3u8']=('\n'.join(playlist)+'\n').encode()
     return folder,assets
 
+def page_plan(published=False):
+    """检查 74 部按页影片的章节边界、时间轴和三步讲解。"""
+    import subprocess
+    cmd=['node',str(Path(__file__).with_name('pages-video.cjs')),'plan']
+    if published:cmd.append('--published')
+    rows=json.loads(subprocess.check_output(cmd))
+    ref=json.loads((WEB/'page-stories.js').read_text(encoding='utf-8').split('=',1)[1].strip().rstrip(';'))
+    assert len(rows)==74 and [r['id']for r in rows]==[f['id']for f in FILMS[:74]]
+    assert [e['key']for r in rows for e in r['items']]==list(range(1,789))
+    assert sum(q['frames']for q in rows)==785194
+    assert sum(q['subtitles']for q in rows)==6123
+    assert len(ref)==788 and {r['page']for r in ref}==set(range(1,731))
+    assert len({(r['page'],r['code'])for r in ref})==788
+    for q,f in zip(rows,FILMS):
+        assert q['title']==f['title'] and q['stage']==f['stage']
+        assert q['file']==f['id']+' '+f['title']+'.mp4'
+        assert Path(q['file']).name==q['file'] and not re.search(r'[<>:"/\\|?*#]',q['file'])
+        at=0;captions=0
+        for e in q['items']:
+            r=ref[e['key']-1];film=r['film'];n=film['nodes'][0]
+            assert e['start']==at and e['end']==at+r['frames'] and film['id']==f['id']
+            assert e['title']==film['title'] and all(e[key]==r[key]for key in ('chapter','page','topic','origin','code'))
+            unit=UNITS[e['code']]
+            assert unit['at']==e['origin'] and unit['film']==f['id'] and unit['chapter']==e['chapter']
+            assert unit['from']<=e['page']<=unit['to']
+            steps=[[at+round(s['at']*24),s['title'],s['cause']]for s in n['steps']]
+            assert e['moments']==steps+[[at+round(24*n['recap']),'看全景',n['takeaway']]]
+            timeline=e['timeline']
+            assert len(timeline)==len(film['subs'])+1
+            assert [t[0]for t in timeline]==sorted(t[0]for t in timeline)
+            assert {t[0]for t in timeline}==set(range(-1,4))
+            for t,(a,b,text)in zip(timeline,film['subs']):
+                assert t[1:]==[at+round(24*a),at+round(24*b),text]
+                assert t[0]==sum(1 for st in steps if st[0]<=t[1])-1
+            assert timeline[-1]==[3,at+round(24*n['recap'])+3,e['end']-2,n['takeaway']]
+            at=e['end'];captions+=len(timeline)
+        assert at==q['frames'] and captions==q['subtitles']
+        if published:
+            report=q['record']
+            assert report['id']==q['id'] and report['frames']==at and report['subtitles']==captions
+            assert report['items']==[e['key']for e in q['items']]
+            assert report['anchors']==report['chapters']==len(q['items'])
+            assert report['compared']>=captions and report['maxSame']<72
+    return rows
+
+def page_assets(rows):
+    def stamp(frame):
+        t,s=divmod(frame//24,60)
+        return f'{t:02d}:{s:02d}.{frame%24*1000//24:03d}'
+    note=['小约的项目课 / 按页推演','',
+          '按正课第 01–74 集的学习顺序，共 74 部无声 MP4。每部内的一道题对应一个章节标记。',
+          '先看正课，遇到难点再按页查找。第 75 集是毕业推演，第 76 集为大纲选修。',
+          '全部解压后打开 index.html，可按页码、关键词、集数、阶段和教材章序查找 788 个问题。',
+          '每道题先自己回答，再跟着小约走三步，看最后的全景。连播仅限本集，回看正课的链接需要联网和相应权限。',
+          '可以直接打开 MP4，或用播放器打开“按页推演.m3u8”。同名 SRT 供检索，如字幕重叠可关闭外部字幕。',
+          '如果想从教材第 1 页开始查找，请用下方的页码表，或查看“页码与时间.tsv”。',
+          '同一页可能对应多个学习项，按小节号区分。时间为本集 MP4 内的分、秒和毫秒。','']
+    playlist=['#EXTM3U']
+    pages=[]
+    for q in rows:
+        playlist.extend([f"#EXTINF:{round(q['frames']/24)},第 {q['id']} 集 · "+q['title'],q['file']])
+        for e in q['items']:pages.append((e['page'],e['key'],q,e))
+    note.append('页码　　小节　　　　MP4 集号　　起点　　　　题目')
+    tab=StringIO()
+    writer=csv.writer(tab,delimiter='\t',lineterminator='\r\n')
+    writer.writerow(['印刷页','学习项','教材主题','正课集号','正课回看','影片名','提问','第一步','第二步','第三步','全景','标题','题干','结论'])
+    for page,key,q,e in sorted(pages):
+        note.append(f"{page:03d}　{e['code']}　　第 {q['id']} 集　{stamp(e['start'])}　{e['title']}")
+        writer.writerow([page,e['code'],e['topic'],q['id'],clock(e['origin']),q['file'],stamp(e['start']),
+                         *[stamp(a)for a,_,_ in e['moments']],e['title'],
+                         ''.join(t[-1]for t in e['timeline']if t[0]==-1),e['moments'][-1][-1]])
+    return {'index.html':study_page(rows),'workbook.pdf':WEB/'workbook.pdf',
+            '页码与时间.tsv':tab.getvalue().encode('utf-8-sig'),
+            '按页推演.m3u8':('\n'.join(playlist)+'\n').encode(),
+            INFONAME:('\r\n'.join(note)+'\r\n').encode('utf-8-sig')}
+
+def page_files():
+    rows=page_plan(True)
+    folder=OUT/(NAME+'-按页推演')
+    assets=page_assets(rows)
+    for q in rows:
+        item=q['record']
+        mp4=folder/q['file'];captions=mp4.with_suffix('.srt')
+        assert mp4.stat().st_size==item['bytes'] and digest(mp4)==item['sha256']
+        assert digest(captions)==item['srt']
+        assert len(re.findall(r'\d\d:\d\d:\d\d,\d{3} -->',captions.read_text(encoding='utf8')))==item['subtitles']
+        assets[mp4.name]=mp4;assets[captions.name]=captions
+    return folder,assets
+
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
-    cli.add_argument('action',choices=['web','video','stage','folder','all','drills','shorts','cases'])
+    cli.add_argument('action',choices=['web','video','stage','folder','all','drills','shorts','cases','pages'])
     cli.add_argument('stages',type=int,nargs='*',help='选择阶段，如 1 2 3。第十阶段附第 76 集选修。')
     cli.add_argument('--check',action='store_true',help='只检查现有包')
     args=cli.parse_args()
     if args.stages and args.action!='stage':cli.error('只有 stage 可以指定阶段')
     OUT.mkdir(exist_ok=True,parents=True)
-    if args.action in ('drills','shorts','cases'):
-        folder,assets=drill_files() if args.action=='drills' else short_files(args.action=='cases')
+    if args.action in ('drills','shorts','cases','pages'):
+        if args.action=='pages':folder,assets=page_files()
+        elif args.action=='drills':folder,assets=drill_files()
+        else:folder,assets=short_files(args.action=='cases')
         write_folder(assets,args.check,folder)
         archive(OUT/(folder.name+'.zip'),assets,args.check)
     if args.action in ('web','all'):
