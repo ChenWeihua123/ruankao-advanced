@@ -208,6 +208,7 @@ async function playTest(){
  trigger($('audio'),'ended');await new Promise(ok=>setTimeout(ok,80));await wait();
  assert.equal(win.location.hash,'#film/03/0');assert($('.screen.running'));
  await jump('#film/75');trigger($('audio'),'ended');await wait();assert.equal(win.location.hash,'#film/75');assert($('.endPanel:not([hidden])'));
+ assert.equal(data().progress['75'].pos,D.films[74].duration);
  await jump('#about');assert($('.guide h2'));checkPDF();assert(read('workbook.pdf').startsWith('%PDF-'));
  console.log('通过路线、章页、大纲、检索、标记、笔记、错题、定位、倍速、静音、续看、止播和缺音回退检查');
 }
@@ -259,6 +260,81 @@ async function workbook(){
  await jump('#practice/99');assert.equal(all('.workGrid>section').length,10);
  await jump('#stage/11');assert(!$('.deskEntry'));
  console.log('通过 10 份阶段实作、'+tested+' 个判断与计算、订正、自评、回看、持久化和导出检查');
+}
+const clipOrder=id=>[...Array.from(win.RouteConcepts.filter(r=>r.film.id===id),r=>'#concept/'+r.key),
+                     ...Array.from(win.RouteCases.filter(r=>r.film.id===id),r=>'#case/'+r.key)];
+function checkNext(id,url){
+ const group=clipOrder(id),pos=group.indexOf(url);
+ assert(pos>=0);assert.equal($('.clipNext').hash,group[pos+1]||'#recall/'+id);
+ assert($('.clipLine').textContent.includes((pos+1)+' / '+group.length));
+ assert.equal(!!$('[name=clipChain]'),pos+1<group.length)
+}
+async function sequenceTest(){
+ const start=data(),initial=JSON.stringify(start);
+ const load=async raw=>{
+   await jump('#mine');
+   win.confirm=()=>true;
+   const value=JSON.stringify(raw),file={size:value.length,text:async()=>value};
+   Object.defineProperty($('#backup'),'files',{value:[file]});trigger($('#backup'),'change');
+   await wait();await wait()
+ };
+ const base=start.version?start:{version:1,progress:{},answers:{},marks:[],prefs:{},work:{},clips:{}};
+ const prior={...base,clips:{'#concept/999':true,'#case/001':false,'#case/002':'true',constructor:true}};
+ await load(prior);assert.deepEqual(data().clips,{});
+ const raf=win.requestAnimationFrame,caf=win.cancelAnimationFrame,clock=win.performance.now;
+ let frame,t=0,called=0;win.requestAnimationFrame=fn=>{frame=fn;return ++called};win.cancelAnimationFrame=()=>{frame=null};
+ win.performance.now=()=>t;
+ const end=async()=>{
+   assert(frame);const fn=frame;frame=null;
+   const expect=$('input[name=clipChain]')?.checked?$('.clipNext').hash:null;
+   const moved=expect?new Promise(ok=>win.addEventListener('hashchange',()=>ok(),{once:true})):null;
+   t+=180000;fn(t);
+   if(moved){
+     assert.equal(win.location.hash,expect);
+     await Promise.race([moved,new Promise((_,bad)=>{const t=setTimeout(()=>bad(Error('无下一段')),16000);t.unref()})]);
+     await wait()
+   }
+ };
+ const lessonBefore=JSON.stringify(data().progress),answersBefore=JSON.stringify(data().answers);
+ try{
+   const links=clipOrder('01');assert.equal(links.length,4);
+   await jump(links[0]);assert(!$('[name=clipChain]').checked);
+   const slider='.lensControls input';set(slider,$(slider).max);assert.deepEqual(data().clips,{});
+   click('.lensStart');await end();assert.equal(win.location.hash,links[0]);assert(!frame);
+   assert.equal($('.clipToggle').getAttribute('aria-pressed'),'true');
+   click('.clipToggle');assert.deepEqual(data().clips,{});
+   click('[name=clipChain]');click('.lensStart');
+   for(const [i,url]of links.entries()){
+     assert.equal(win.location.hash,url);checkNext('01',url);
+     assert.equal($('.lensStart').getAttribute('aria-pressed'),'true');
+     await end();assert.equal(data().clips[url],true);assert.equal(Object.keys(data().clips).length,i+1)
+   }
+   assert.equal(win.location.hash,links.at(-1));
+   assert(!frame);assert(!$('.clipMissed a'));assert($('.caseQuestion'));
+   assert.equal(JSON.stringify(data().progress),lessonBefore);assert.equal(JSON.stringify(data().answers),answersBefore);
+   assert.equal(data().last??null,base.last??null);
+   click('.clipToggle');await jump(links[1]);click('.clipToggle');await jump(links.at(-1));
+   assert.equal($('.clipMissed a').hash,links[1]);await jump('#review/1');
+   assert.equal($('[data-review="01"] .clipStart').hash,links[1]);
+   await jump('#case/003');assert(!$('[name=clipChain]')?.checked);
+   for(const id of ['75','76']){
+     const [url]=clipOrder(id);await jump(url);checkNext(id,url);click('.lensStart');await end();
+     assert.equal(win.location.hash,url);assert(!frame)
+   }
+ }finally{win.requestAnimationFrame=raf;win.cancelAnimationFrame=caf;win.performance.now=clock}
+ const state=data();
+ await jump('#mine');assert($('.clipRecord').textContent.includes('4 / 380'));
+ await load({...base,clips:{}});assert.deepEqual(data().clips,{});
+ await load(state);assert.deepEqual(data().clips,state.clips);
+ await jump('#film/01');assert.equal($('.clipEnd').hash,$('.clipStart').hash);assert.equal($('.clipEnd').hash,clipOrder('01')[1]);
+ await jump('#recall/01');
+ assert.equal($('[data-tab=test]').getAttribute('aria-pressed'),'true');
+ assert.equal(JSON.stringify(data().answers),answersBefore);
+ assert.equal(all('.choice[disabled]').length>0,!!state.answers['e/01']);
+ await load(base);
+ if(!start.version)win.localStorage.removeItem(saveKey);
+ assert.deepEqual(data(),JSON.parse(initial));
+ console.log('本集短片顺序、连播和停播、选修隔离、进度、补看提示、返回两题及旧备份兼容通过。')
 }
 async function conceptTest(){
  await jump('#route');
@@ -337,6 +413,7 @@ async function conceptTest(){
  for(const row of source){
    const {film:f,key}=row,n=f.nodes[0];
    await jump('#concept/'+key);
+   checkNext(f.id,'#concept/'+key);
    assert.equal($('.lensQueue .conceptRow[aria-current]').hash,'#concept/'+key);
    assert.equal($('.lensMove .primary').hash,'#film/'+f.id);
    assert.equal($('.lensResult').textContent,'全景回看'+n.takeaway);
@@ -394,6 +471,7 @@ async function caseTest(){
  for(const r of cases){
    const {key,film:f,code,origin}=r,n=f.nodes[0];
    await jump('#case/'+key);
+   checkNext(f.id,'#case/'+key);
    assert.equal($('.lensQueue .caseRow[aria-current]').hash,'#case/'+key);
    assert.equal($('.lensMove .primary').hash,'#film/'+f.id);
    assert.equal($('.caseOrigin a').hash,'#unit/'+code);
@@ -431,6 +509,8 @@ async function visitAll(){
  for(const f of win.RouteIndex.films){
    await jump('#film/'+f.id+'/0');
    const film=win.RouteLessons[f.id],notes=win.RouteNotes[f.id];
+   assert.equal($('.clipStart').hash,clipOrder(f.id)[0]);
+   assert.equal($('.clipEnd').hash,$('.clipStart').hash);
    assert.equal(all('.part').length,f.codes.length);
    assert.equal(all('.lesson').length,f.codes.length);
    assert.equal(all('.extraParts .cue').length,f.parts);
@@ -472,12 +552,13 @@ async function visitAll(){
 }
 (async()=>{
  for(const tag of all('script[src]'))run(tag.getAttribute('src'));
+ if(process.argv.includes('--sequence')){await sequenceTest();assert.equal(errors.length,0);return}
  if(process.argv.includes('--cases')){await caseTest();return}
  if(process.argv.includes('--concepts')){await conceptTest();return}
  if(!process.argv.includes('--practice'))await reviewChecklist();
  if(process.argv.includes('--review')){assert.equal(errors.length,0);return}
  if(!process.argv.includes('--practice'))await playTest();
  await workbook();
- if(!process.argv.includes('--practice')){await conceptTest();await caseTest();await visitAll()}
+ if(!process.argv.includes('--practice')){await conceptTest();await caseTest();await sequenceTest();await visitAll()}
  assert.equal(errors.length,0);
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>win.close());

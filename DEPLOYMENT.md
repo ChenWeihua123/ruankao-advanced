@@ -22,6 +22,8 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory web
 
 可从[再问一步](https://zhixu-pm-route.lattercroft2.chatgpt.site/#cases)搜索“第 639 页”，应有三段推演。点[第 188 段第三步](https://zhixu-pm-route.lattercroft2.chatgpt.site/#case/188/3)应定位到试算折现率，点“查看完整图解”在曲线画完后暂停。同步更新时也要保留 `cases.js`、`case-art.js`、`lens.js` 与 `lens.css`。
 
+测试本集连播时，打开[第 01 集](https://zhixu-pm-route.lattercroft2.chatgpt.site/#film/01)的“看配套短片”，勾选“连播本集短片”。两段概念辨析后接两段推演，最后一段停住。点“做本集两道题”，应回到第 01 集的题目。到复习清单检查短片的独立进度。点步骤、拖动时间轴和看答案不应写入看完标记。
+
 新克隆含时间线、字幕、动画、笔记与自测数据，可无声学习。语音需要按[恢复说明](Instrucation.md#小约的项目课)补齐，完整离线课堂包解压后已包含 76 条音轨。分发给学员时使用独立项目课包，勿将个人笔记或生成中间件打进课堂。
 
 ## 独立课堂

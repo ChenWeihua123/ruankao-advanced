@@ -35,6 +35,42 @@ function openPage(html,hash='',existing=null,local=false){
  w.eval(all('script').at(-1).textContent);
  return {w,d,$,all,v,errors,films,stages,close:()=>{assert.deepEqual(errors,[]);w.close()},key,event}
 }
+function sequenceTest(html){
+ const t=openPage(html,'#film/01/19'),{w,d,$,all,v,key,films}=t;
+ const links=['#concept/001','#concept/002','#case/001','#case/002'];
+ let frame,clock=0;
+ Object.defineProperty(d,'hidden',{get:()=>false});
+ w.performance.now=()=>clock;
+ w.requestAnimationFrame=fn=>{frame=fn;return 1};w.cancelAnimationFrame=()=>{frame=null};
+ const end=()=>{assert(frame);const fn=frame;frame=null;clock+=150000;fn(clock)};
+ const chosen=(films[0].exam.answer+1)%3;
+ all('#choices button')[chosen].click();assert($('#quiz .wrong'));
+ v.play();$('#clipEntry a').click();assert(v.paused);
+ assert(!$('[name=clipChain]').checked);$('[name=clipChain]').click();$('.lensStart').click();
+ for(const [i,url]of links.entries()){
+   assert.equal(w.location.hash,url);
+   assert.equal($('.clipNext').hash,links[i+1]||'#recall/01');
+   assert.equal($('.lensStart').getAttribute('aria-pressed'),'true');
+   end();
+   const stored=JSON.parse(w.localStorage.getItem(key));
+   assert.equal(stored.positions['01'],19);assert(!stored.hits['01']);
+   assert.equal(stored.clips[url],true);assert.equal(Object.keys(stored.clips).length,i+1)
+ }
+ assert(!frame);assert.equal($('.lensStart').textContent,'重播');assert(!$('.clipMissed a'));
+ $('.clipNext').click();assert($('#screening').hidden);assert.equal(v.currentTime,19);
+ assert.equal(d.activeElement,$('#quiz'));assert($('#quiz .wrong'));assert.equal(v.paused,true);
+ assert($('#clipEntry').textContent.includes('重看'));assert.equal(all('.clipSeen').length,4);
+ $('#paired .clipSeen').click();$('.clipToggle').click();$('#returnFilm').click();
+ assert.equal(all('.clipSeen').length,3);assert.equal($('#clipEntry a').hash,links[0]);
+ const record=w.localStorage.getItem(key);t.close();
+ const again=openPage(html,'',record);
+ assert.equal(again.$('#clipEntry a').hash,links[0]);assert.equal(again.all('.clipSeen').length,3);
+ again.close();
+ const direct=openPage(html,'#concept/188',null,true);
+ assert.equal(direct.$('.clipNext').hash,'#recall/75');assert(!direct.$('input[name=clipChain]'));
+ direct.$('.clipNext').click();assert.equal(direct.v.getAttribute('src'),'视频/75.mp4');
+ direct.close()
+}
 function lenses(html){
  const test=openPage(html,'#film/55/1.42'),{w,$,all,films,v,event,key}=test;
  const {concepts}=JSON.parse($('#data').textContent),f=films[54],g=f.terms.find(g=>g.id===220);
@@ -87,6 +123,7 @@ function lenses(html){
 }
 function run(){
  const html=generated('FILMS'),{w,$,all,v,films,stages,close,key,event}=openPage(html);
+ if(process.argv.includes('--sequence')){sequenceTest(html);close();console.log('离线连播测试通过');return}
  assert.equal(films.length,76);assert.equal(stages.length,11);
  assert.equal($('#name').textContent,'第 01 集　从二十分钟到五分钟');
  assert.equal($('#prev').disabled,true);
@@ -118,6 +155,7 @@ function run(){
   assert.equal(termLinks.length,f.terms.length);
   assert.deepEqual(all('#moreCases .caseMini a').map(a=>a.hash),cases.filter(row=>row.film.id===f.id).map(row=>'#case/'+row.key));
   const shortLinks=all('#paired .conceptRow').map(a=>a.hash);movies+=shortLinks.length;
+  assert.equal($('#clipEntry a').hash,shortLinks[0]);
   for(const [j,a]of all('#termItems a:not(.conceptTerm)').entries()){
     const g=f.terms[j];assert.equal(a.hash,'#film/'+f.id+'/'+g.t);assert(a.parentElement.textContent.includes(g.body));
     const parts=termLinks[j].hash.split('/');
@@ -162,7 +200,7 @@ function run(){
  assert.equal(timed.v.getAttribute('src'),'视频/15.mp4');
  timed.v.r=1;timed.v.dispatchEvent(timed.event('loadedmetadata'));assert.equal(timed.v.currentTime,0);
  timed.close();
- lenses(html);
+ lenses(html);sequenceTest(html);
  if(process.argv.includes('--lens')){console.log('MP4 合集中的概念辨析入口、页内跳转与回看检查通过');return}
  const merged=[],segments=[],extra=[];
  for(let i=1;i<=10;i++){

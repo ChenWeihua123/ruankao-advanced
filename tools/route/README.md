@@ -47,6 +47,13 @@ ROUTE_RELEASE=1 node tools/route/guide.cjs --check
 
 [语音摘要](../../docs/route-voice.tsv)逐条列出 76 个 M4A 的 SHA-256 和字节数。复制命令只补齐缺项，已存在但摘要不同的文件需要先核对。发布版所有影片可以从这组音频和仓库内时间线重新渲染。
 
+课堂和离线影片目录用[同一个短片播放器](../../web/route/lens.js)，在每集内按概念辨析、再问一步、回到两道题的顺序学习。只在播放到结尾或手动确认时记录短片看完，点步骤、查术语或拖动滑块不会写入。勾选连播仅限本集。网页版学习记录的 `clips` 字段以完整短片路径作为键，导入旧记录时默认为空。离线影片的进度按包保存。
+
+```bash
+node tools/route/testweb.cjs --sequence
+node tools/route/testoffline.cjs --sequence
+```
+
 ## 导出和检查正课
 
 ```bash

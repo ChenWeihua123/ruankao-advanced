@@ -1,7 +1,83 @@
 /* 短片可以独立查找、逐步看和跳回讲解。这里不写入正课的播放进度。 */
 (function(){
 'use strict';
-function init({rows,terms=[],cases=false,main,icon,btn,esc,join,href,clock,pad,stages,films,searchText}){
+// 两类短片按正课顺序合并，每集独立。看完短片只写入短片记录。
+// 定位术语、拖到末尾、展开答案都不改变记录。旧版备份没有 clips 字段。
+function sequence({concepts,cases,book,save,open,esc,icon,clock}){
+  const groups=new Map(),map=new Map();
+  for(const [base,label,rows]of [['concept','概念辨析',concepts],['case','再问一步',cases]]){
+    for(const {key,film}of rows){
+      const id=film.id;
+      if(!groups.has(id))groups.set(id,[]);
+      const list=groups.get(id),url='#'+base+'/'+key;
+      const item={url,label,id,title:film.title,duration:film.duration,n:list.length};
+      list.push(item);map.set(url,item)
+    }
+  }
+  function read(record){
+    const out={};
+    for(const url of map.keys())if(record?.[url]===true)out[url]=true;
+    return out
+  }
+  const seen=url=>book().clips?.[url]===true;
+  const count=list=>list.filter(r=>seen(r.url)).length;
+  const report=id=>{
+    const list=groups.get(id)||[];
+    const done=count(list),first=list.find(r=>!seen(r.url));
+    const remaining=list.filter(r=>!seen(r.url)).reduce((n,r)=>n+r.duration,0);
+    return {done,size:list.length,remaining,url:first?.url||list[0]?.url}
+  };
+  function entry(id,compact=false){
+    const {done,size,url,remaining}=report(id);
+    if(!size)return '';
+    const label=done===size?'重看本集短片':done?'继续看短片':'看配套短片';
+    return '<a class="clipStart'+(compact?' clipBrief':'')+'" href="'+url+'"><span>'+icon('circle-play',17)+label+
+      '</span><small>'+(done||compact?'已看 '+done+' / '+size+' 段':size+' 段 · 无声字幕')+
+      (compact||done===size?'':'　'+(done?'剩余 ':'')+clock(Math.ceil(remaining)))+'</small>'+icon('chevron-right',16)+'</a>'
+  }
+  function record(){
+    const done=count([...map.values()]);
+    return '<div class="clipRecord">'+icon('circle-play',18)+'<span>配套短片已看 '+done+' / '+map.size+' 段</span></div>'
+  }
+  function mark(url,value){
+    if(!map.has(url)||value===seen(url))return;
+    const data=book();if(!data.clips)data.clips={};
+    if(value)data.clips[url]=true;else delete data.clips[url];
+    save()
+  }
+  let chain='';
+  function mount(el,url){
+    const item=map.get(url),list=groups.get(item.id),to=list[item.n+1];
+    const tail=!to,hasEarlier=()=>list.slice(0,item.n).find(r=>!seen(r.url));
+    const dest=to?.url||'#recall/'+item.id;
+    el.innerHTML='<div class="clipLine"><span>第 '+item.id+' 集 · 配套短片 '+(item.n+1)+' / '+list.length+'</span>'+
+      '<button type="button" class="clipToggle" aria-pressed="false"></button>'+
+      (tail?'':'<label title="只连播本集剩余短片，结束后停下"><input type="checkbox" name="clipChain"'+(chain===item.id?' checked':'')+'>连播本集短片</label>')+'</div>'+
+      '<a class="clipNext" href="'+dest+'"><b>'+(tail?'做本集两道题':'下一段 · '+to.label)+'</b>'+
+      (to?'<span>'+esc(to.title)+'</span>':'')+icon('arrow-right',17)+'</a><div class="clipMissed"></div>';
+    const toggle=el.querySelector('.clipToggle'),auto=el.querySelector('input'),missed=el.querySelector('.clipMissed');
+    const sync=()=>{
+      const done=seen(url);
+      toggle.setAttribute('aria-pressed',String(done));
+      toggle.innerHTML=icon(done?'circle-check':'check',16)+(done?'已看完':'标记看完');
+      toggle.title=done?'撤销这段的看完标记':'标记这段短片已看完';
+      const active=el.closest('.lensView')?.querySelector('.lensQueue [aria-current]');
+      if(active)active.classList.toggle('clipSeen',done);
+      const left=tail&&hasEarlier();
+      missed.innerHTML=left?'<a href="'+left.url+'">补看第 '+(left.n+1)+' 段 · '+esc(left.title)+'</a>':''
+    };
+    toggle.onclick=()=>{mark(url,!seen(url));sync()};
+    if(auto)auto.onchange=()=>{chain=auto.checked?item.id:''};
+    sync();
+    return ()=>{
+      if(!el.isConnected)return;
+      mark(url,true);sync();
+      if(to&&chain===item.id&&!document.hidden&&!document.querySelector('dialog[open]'))open(to.url)
+    }
+  }
+  return {read,seen,report,record,entry,mount}
+}
+function init({rows,terms=[],cases=false,sequence:series,main,icon,btn,esc,join,href,clock,pad,stages,films,searchText}){
   const buckets=Array.from({length:films.length},()=>[]),lookup=new Map(),units=new Map();
   const $=(s,b=main)=>b.querySelector(s);
   const fmt=s=>clock(Math.max(0,Math.floor(s+.001)));
@@ -34,8 +110,8 @@ function init({rows,terms=[],cases=false,main,icon,btn,esc,join,href,clock,pad,s
     const name=brief?'看短片':'看辨析短片';
     return '<a class="link conceptTerm" href="'+toTerm(r,id)+'" aria-label="'+esc(name+'，'+r.film.title+'，定位到'+terms[id-1].name)+'">'+icon('circle-play',16)+name+'</a>'
   }
-  const rowLine=(r,i,active=false)=>'<a class="conceptRow'+(cases?' caseRow':'')+'" href="'+url(r)+'"'+(active?' aria-current="page"':'')+'>'+
-    '<span class="conceptNum">'+(active?icon('play',16):pad(i+1))+'</span><span><b>'+esc(r.film.title)+'</b><small>'+esc(cases?caption(r)+' · '+r.topic:names(r).join(' · '))+'</small></span><time>'+fmt(r.film.duration)+'</time></a>';
+  const rowLine=(r,i,active=false)=>'<a class="conceptRow'+(cases?' caseRow':'')+(series.seen(url(r))?' clipSeen':'')+'" href="'+url(r)+'"'+(active?' aria-current="page"':'')+'>'+
+    '<span class="conceptNum">'+(active?icon('play',16):series.seen(url(r))?'<span aria-label="已看完" role="img">'+icon('check',16)+'</span>':pad(i+1))+'</span><span><b>'+esc(r.film.title)+'</b><small>'+esc(cases?caption(r)+' · '+r.topic:names(r).join(' · '))+'</small></span><time>'+fmt(r.film.duration)+'</time></a>';
   function unit(code){
     if(!cases)return '';
     const near=rows.filter(r=>r.code===code);
@@ -122,7 +198,7 @@ function init({rows,terms=[],cases=false,main,icon,btn,esc,join,href,clock,pad,s
     $('#conceptStage').onchange=change;$('#conceptQuery').oninput=refresh;
     refresh()
   }
-  function watch(key,focus){
+  function watch(key,focus,auto=false){
     const r=units.get(key);
     if(!valid(key,focus))throw Error('没有找到这段'+title+'短片。');
     const f=r.film,n=f.nodes[0],mainFilm=films[+f.id-1],group=byFilm(f.id),adjacent=group.indexOf(r);
@@ -144,12 +220,13 @@ function init({rows,terms=[],cases=false,main,icon,btn,esc,join,href,clock,pad,s
       '<button class="lensExpand" aria-label="全屏播放">'+icon('maximize',19)+'</button></div></section>'+
       '<nav class="line lensStops" aria-label="片段定位">'+join(n.steps,(s,i)=>'<button class="btn sm" data-lens-step="'+i+'">'+esc(s.title)+'</button>')+
       '<button class="btn sm" data-lens-step="'+n.steps.length+'">看全景</button></nav>'+
-      origin+challenge+'<section class="card pad lensText"><h2>跟着小约一步步看</h2><ol>'+text+'</ol><p class="lensResult"><b>全景回看</b>'+esc(n.takeaway)+'</p></section></div>'+
+      origin+challenge+'<section class="card clipPath" aria-label="本集学习顺序"></section><section class="card pad lensText"><h2>跟着小约一步步看</h2><ol>'+text+'</ol><p class="lensResult"><b>全景回看</b>'+esc(n.takeaway)+'</p></section></div>'+
       '<aside><section class="card lensQueue"><h2>第 '+f.id+' 集 · '+esc(mainFilm.title)+'</h2>'+
       join(group,(item,i)=>rowLine(item,i,item.key===r.key))+'</section>'+
       '<div class="line lensMove">'+(adjacent?btn(url(group[adjacent-1]),'上一段','chevron-left','sm'):'')+
       (adjacent+1<group.length?btn(url(group[adjacent+1]),'下一段','chevron-right','sm soft'):'')+btn('#film/'+f.id,'回到正课','play','sm primary')+
       href(stageUrl(f.stage),'本阶段'+title)+href(listing,'全部'+title)+'</div></aside></div>';
+    const complete=series.mount($('.clipPath'),url(r));
     const rail=$('.lensQueue'),item=$('[aria-current]',rail);
     if(rail.scrollHeight>rail.clientHeight)rail.scrollTop+=item.getBoundingClientRect().top-rail.getBoundingClientRect().top-.4*rail.clientHeight;
     const box=$('.lensScreen'),canvas=$('canvas',box),ctx=canvas.getContext('2d',{alpha:false});
@@ -200,7 +277,7 @@ function init({rows,terms=[],cases=false,main,icon,btn,esc,join,href,clock,pad,s
       const time=performance.now();
       now=Math.min(end,now+Math.max(0,time-stamp)*rate/1000);
       stamp=time;paint();
-      if(now>=end){pause();return}
+      if(now>=end){pause();complete();return}
       raf=requestAnimationFrame(tick)
     }
     function play(){
@@ -267,10 +344,10 @@ function init({rows,terms=[],cases=false,main,icon,btn,esc,join,href,clock,pad,s
       if(document.fullscreenElement===box)document.exitFullscreen()?.catch(()=>{})
     };
     const target=focus?n.steps.find(s=>site(r,s)===Number(focus)):null;
-    seek(target?target.at+.34:0);
+    seek(target?target.at+.34:0,auto);
     return n.title
   }
   return {index,watch,term,stageLink,lesson,unit,search,valid,pause:()=>stop?.(),destroy(){dispose?.();dispose=null;stop=null}}
 }
-window.RouteLens={init};
+window.RouteLens={init,sequence};
 })();

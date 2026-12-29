@@ -190,9 +190,10 @@ __LENS_CSS__
     <div class="row"><button id="prev">上一集</button><button class="primary" id="next">下一集</button><label><input type="checkbox" id="auto">连播</label></div>
     <div class="row"><p aria-live="polite" id="playNote"></p><a id="open" class="btn" href="">单独播放</a><a id="srt" class="btn" href="" download>字幕</a></div>
   </div>
+  <div id="clipEntry"></div>
  </section>
  <section class="card"><div class="row apart"><h2>本集小节</h2><span class="muted">点标题回看</span></div><div id="segments" class="lineup"></div></section>
- <section id="quiz" class="card"><div class="row apart"><h2>本集一问</h2><button class="muted" id="retry" hidden>重新作答</button></div>
+ <section id="quiz" class="card" tabindex="-1"><div class="row apart"><h2>本集一问</h2><button class="muted" id="retry" hidden>重新作答</button></div>
  <p id="ask"></p><div id="choices"></div><div id="why" hidden role="status"></div></section>
  <section class="card" id="changeQuestion"></section>
  <div id="paired"></div>
@@ -247,7 +248,8 @@ const defaultState=()=>({last:'',hits:{},positions:{}});
 let state=defaultState(),memory=true;
 try{
  const prev=JSON.parse(localStorage.getItem(tag));
- if(prev&&ids.has(prev.last)&&prev.hits&&prev.positions)state=prev
+ if(prev&&ids.has(prev.last)&&prev.hits&&prev.positions)state=prev;
+ else if(prev?.clips)state.clips=prev.clips
 }catch(_){memory=false}
 let variant=null;
 if(!state.transfers||typeof state.transfers!=='object'||Array.isArray(state.transfers))state.transfers={};
@@ -264,13 +266,16 @@ const allStages=[],allFilms=[];
 for(const s of stages)allStages[s.id-1]=s;
 for(const f of films)allFilms[+f.id-1]=f;
 const screening=$('#screening'),library=$('main');
-const clipOpts={main:$('#lensPage'),icon,btn,esc,join,href,clock,pad,stages:allStages,films:allFilms,searchText:norm};
+const sequence=RouteLens.sequence({concepts,cases:questions,book:()=>state,save:persist,esc,clock,icon,open:url=>openLens(url,true)});
+state.clips=sequence.read(state.clips);
+const clipOpts={sequence,main:$('#lensPage'),icon,btn,esc,join,href,clock,pad,stages:allStages,films:allFilms,searchText:norm};
 const lens=RouteLens.init({...clipOpts,rows:concepts,terms:words});
 const cases=RouteLens.init({...clipOpts,rows:questions,cases:true});
 function closeLens(){
  if(screening.hidden)return;
  lens.destroy();cases.destroy();screening.hidden=true;library.hidden=false;
  $('#lensPage').replaceChildren();
+ if(current)refreshClips(current);
  if(current)document.title=current.id+' · '+current.title+' | 小约的项目课'
 }
 function back(){
@@ -278,9 +283,14 @@ function back(){
  if(!current)go(ids.has(state.last)?state.last:head,null);
  else if(location.hash)try{history.replaceState(null,'',location.href.split('#')[0])}catch{}
 }
-function openLens(hash){
+function openLens(hash,auto=false){
  if(!hash?.startsWith('#'))return false;
  const [kind,id,term]=hash.slice(1).split('/');
+ if(kind==='recall'&&ids.has(id)){
+   if(dialog.open)dialog.close();
+   player.pause();variant?.pause();go(id,null);
+   $('#quiz').scrollIntoView({block:'start'});$('#quiz').focus({preventScroll:true});return true
+ }
  if(['concepts','concept','cases','case'].includes(kind)){
    const more=kind==='case'||kind==='cases',short=more?cases:lens;
    const film=kind==='concept'||kind==='case';
@@ -291,7 +301,7 @@ function openLens(hash){
    library.hidden=true;screening.hidden=false;
    $('#returnFilm').textContent=current?'← 回到上次观看位置':'← 回到正课';
    if(location.hash!==hash)try{history.replaceState(null,'',hash)}catch{}
-   if(film)document.title=short.watch(id,term)+' | 小约的项目课';
+   if(film)document.title=short.watch(id,term,auto)+' | 小约的项目课';
    else{short.index(+id);document.title=(more?'再问一步':'概念辨析')+' | 小约的项目课'}
    const jump=$('#lensPage a[href="#glossary"]');
    if(jump)jump.textContent='搜索本包';
@@ -376,11 +386,15 @@ function exercise(f){
  });
  $('#retry').onclick=()=>{exercise(f);choices.firstChild.focus()}
 }
+function refreshClips(f){
+ $('#clipEntry').innerHTML=sequence.entry(f.id);
+ $('#paired').innerHTML=lens.lesson(f);
+ $('#moreCases').innerHTML=cases.lesson(f)
+}
 function glossary(f){
  const box=$('#termItems');box.replaceChildren();
  $('#termBox').open=false;
- $('#paired').innerHTML=lens.lesson(f);
- $('#moreCases').innerHTML=cases.lesson(f);
+ refreshClips(f);
  $('#termBox summary').textContent='术语辨析 · '+f.terms.length+' 条';
  for(const q of f.terms){
    const card=el('section'),a=el('a','','回看相关镜头　'+seconds(q.t)+'　→');
