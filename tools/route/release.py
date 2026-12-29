@@ -1,0 +1,180 @@
+"""把交付用视频与压缩包逐项对回课表、时间线和验片结果，生成可独立核对的清单。"""
+import argparse
+import csv
+from io import StringIO
+import json
+import math
+from pathlib import Path
+import re
+from zipfile import ZipFile
+
+from package import (FILMS, OUT, PRODUCT, NAME, ROOT, STAGES, CACHE, GUIDES,
+                     checked_video, digest, drill_plan, short_plan, case_plan, CASES, film_data,
+                     stage_films, voice, HASHES, hash_stream)
+
+DOCS=ROOT/'docs'
+VIDEO=DOCS/'route-video.tsv'
+PACKAGES=DOCS/'route-packages.tsv'
+GROUPS={'变式练习':'drills','概念辨析':'shorts','再问一步':'cases-video'}
+MOVIE_KEYS=['sha256','bytes','path','title','frames','seconds','chapters','subtitles',
+            'compared','mean_error','max_error','max_unchanged','subtitle_sha256']
+ZIP_KEYS=['sha256','bytes','path','entries','episodes','concepts','drills','cases']
+CUE=re.compile(r'(?m)^(\d+)\n\d\d:[0-5]\d:[0-5]\d,\d{3} --> \d\d:[0-5]\d:[0-5]\d,\d{3}\n')
+
+def tsv(fields,records):
+    stream=StringIO()
+    writer=csv.DictWriter(stream,delimiter='\t',fieldnames=fields,lineterminator='\n')
+    writer.writeheader()
+    writer.writerows(records)
+    return stream.getvalue()
+
+def record(path,title,caption,meta,frames,chapters,subtitles):
+    assert path.is_file() and path.suffix=='.mp4' and not path.is_symlink(),path
+    assert path.stat().st_size==meta['bytes'] and meta['bytes']>0
+    assert re.fullmatch('[0-9a-f]{64}',meta['sha256'])
+    assert meta['frames']==frames and meta['chapters']==chapters and meta['subtitles']==subtitles
+    assert meta['compared']>=subtitles and meta['compared']<=frames
+    assert 0<=meta['maxSame']<72 and 0<=meta['meanError']<=meta['largest']<=6
+    assert 36<=meta['stats']['min']<=meta['stats']['max']<=254
+    assert abs(meta.get('duration',meta.get('seconds'))-frames/24)<1/24+.001
+    assert [int(n)for n in CUE.findall(caption.read_text(encoding='utf-8'))]==list(range(1,subtitles+1))
+    return dict(sha256=meta['sha256'],bytes=meta['bytes'],path=path.relative_to(OUT).as_posix(),
+                title=title,frames=frames,seconds=f'{frames/24:.3f}',chapters=chapters,subtitles=subtitles,
+                compared=meta['compared'],mean_error=f"{meta['meanError']:.4f}",
+                max_error=f"{meta['largest']:.4f}",max_unchanged=meta['maxSame'],subtitle_sha256=digest(caption))
+
+def primary(f,audio):
+    k=f['id']
+    path=checked_video(f,audio)
+    item=json.loads((CACHE/(k+'.json')).read_text(encoding='utf-8'))
+    movie=film_data(k)
+    assert movie['id']==k and movie['duration']==f['duration']
+    assert re.fullmatch('SHA256=[a-f0-9]{64}',item['stream'])
+    assert f['title']==movie['title'] and f['codes']==[n['code']for n in movie['nodes']]
+    return record(path,f['title'],GUIDES/'字幕'/(k+'.srt'),item,math.ceil(f['duration']*24),
+                  len(movie['nodes'])+1,len(movie['subs']))
+
+def extra(label,q):
+    path=OUT/(NAME+'-'+label)/q['file']
+    item=q.get('record')
+    if not item:
+        log=CACHE.parent/GROUPS[label]/(q['id']+'.json')
+        item=json.loads(log.read_text(encoding='utf-8'))
+    assert item['id']==q['id'] and item['items']==[e['id']if label=='变式练习'else e['key']for e in q['items']]
+    assert digest(path)==item['sha256']
+    caption=path.with_suffix('.srt')
+    assert digest(caption)==item['srt']
+    return record(path,label+' · '+q['title'],caption,item,q['frames'],len(q['items']),item['subtitles'])
+
+def videos(partial=False):
+    rows=[];audio=voice();pending=[]
+    for f in FILMS:
+        k=f['id']
+        if partial and not ((CACHE/(k+'.json')).is_file() and (PRODUCT/'视频'/(k+'.mp4')).is_file()):
+            pending.append(k);continue
+        try:
+            rows.append(primary(f,audio))
+        except AssertionError as ex:
+            if not partial or '在校验后更改' not in str(ex):raise
+            pending.append(k)
+    for label,plan in [('变式练习',drill_plan),('概念辨析',short_plan),('再问一步',case_plan)]:
+        for q in plan(not partial):
+            if partial:
+                log=CACHE.parent/GROUPS[label]/(q['id']+'.json')
+                if not log.exists() or not (OUT/(NAME+'-'+label)/q['file']).is_file() or 'chapters'not in json.loads(log.read_text()):
+                    pending.append(label+q['id']);continue
+            rows.append(extra(label,q))
+    if partial:
+        print('本次按当前版本核对到',len(rows),'个视频。其余',len(pending),'个仍在制作或复核。')
+        print('通过的文件',', '.join(q['path'].split('/')[-1].removesuffix('.mp4') for q in rows))
+        return rows
+    assert len(set(r['path']for r in rows))==len(set(r['sha256']for r in rows))==len(rows)==106
+    for group,frames,caps,chapters in [(rows[:76],840134,9039,509),(rows[76:86],84549,456,76),(rows[86:96],158014,1013,189),(rows[96:],160961,1048,191)]:
+        assert sum(r['frames']for r in group)==frames
+        assert sum(r['chapters']for r in group)==chapters
+        assert sum(r['subtitles']for r in group)==caps
+    return rows
+
+def packages(movies):
+    primary_map={r['path'][-6:-4]:r for r in movies[:76]}
+    mic=json.loads((ROOT/'web/route/concepts.js').read_text(encoding='utf-8').split('=',1)[1].strip().rstrip(';'))
+    plans=[('离线课堂',OUT/(NAME+'-离线课堂.zip'),list(primary_map)),
+           ('正课',OUT/(NAME+'-全套视频.zip'),list(primary_map))]
+    for k in range(1,11):
+        ids=[f['id']for f in stage_films(k)]
+        name=f"{k:02d} {STAGES[k-1]['name']}（{ids[0]}-{ids[-1]}）.zip"
+        plans.append(('正课',OUT/'分阶段视频'/name,ids))
+    plans.extend((label,OUT/(NAME+'-'+label+'.zip'),[])for label in GROUPS)
+    rows=[];audio=voice()
+    for kind,zfile,ids in plans:
+        with ZipFile(zfile) as bundle:
+            names=set(bundle.namelist())
+            assert {'index.html',HASHES,'打开前请读.txt'}<=names
+            assert len(names)==len(bundle.namelist())
+            listing={}
+            for s in bundle.read(HASHES).decode().splitlines():
+                h,p=s.split('  ',1)
+                assert re.fullmatch('[a-f0-9]{64}',h) and p not in listing and p!=HASHES
+                listing[p]=h
+            assert set(listing)==names-{HASHES}
+            for name,h in listing.items():
+                with bundle.open(name)as stream:
+                    assert hash_stream(stream)==h,(zfile,name)
+            mp4={}
+            if kind=='正课':
+                mp4={'视频/'+k+'.mp4':primary_map[k]for k in ids}
+                assert all(listing['字幕/'+k+'.srt']==r['subtitle_sha256'] for k,r in primary_map.items() if k in ids)
+                assert '学习路线.m3u8'in names and 'workbook.pdf'in names
+            elif kind=='离线课堂':
+                for p,(_,h)in audio.items():assert listing[p]==h
+                assert {'concepts.js','cases.js','case-art.js','再问一步.md','workbook.pdf'} <= names
+                assert listing['cases.js']==digest(ROOT/'web/route/cases.js')
+                assert all(listing['字幕/'+k+'.srt']==r['subtitle_sha256']for k,r in primary_map.items())
+            else:
+                mp4={Path(r['path']).name:r for r in movies[76:] if r['path'].startswith(NAME+'-'+kind+'/')}
+                assert all(listing[p[:-4]+'.srt']==r['subtitle_sha256']for p,r in mp4.items())
+                assert kind+'.m3u8'in names
+            assert set(mp4)=={f for f in names if f.endswith('.mp4')}
+            assert all(listing[p]==r['sha256']for p,r in mp4.items())
+            if kind=='正课':
+                content=bundle.read('index.html').decode()
+                data=json.loads(content.split('<script id="data" type="application/json">',1)[1].split('</script>',1)[0])
+                assert [f['id'] for f in data['films']]==ids
+                assert data['concepts']==[q for q in mic if q['film']['id']in ids]
+                assert data['cases']==[q for q in CASES if q['film']['id']in ids]
+            count=len(names)-1
+        rows.append(dict(sha256=digest(zfile),bytes=zfile.stat().st_size,path=zfile.relative_to(OUT).as_posix(),
+                         entries=count,episodes=len(ids),concepts=189 if kind=='概念辨析'else sum(q['film']['id']in ids for q in mic),
+                         cases=191 if kind=='再问一步'else sum(q['film']['id']in ids for q in CASES),
+                         drills=76 if kind=='变式练习'else len(ids)))
+        print('已读完',zfile.name,flush=True)
+    assert len(rows)==15
+    assert len(set(r['path']for r in rows))==len(set(r['sha256']for r in rows))==15
+    return rows
+
+def save(dest,body,check):
+    if check:
+        assert dest.read_text(encoding='utf-8')==body,'清单与成品不同 '+str(dest)
+    elif not dest.exists() or dest.read_text(encoding='utf-8')!=body:
+        temp=dest.with_suffix(dest.suffix+'.part')
+        temp.write_text(body,encoding='utf-8',newline='\n')
+        temp.replace(dest)
+
+def main():
+    arg=argparse.ArgumentParser(description=__doc__)
+    action=arg.add_mutually_exclusive_group(required=True)
+    action.add_argument('--write',action='store_true',help='全套成片与压缩包通过检查后更新清单')
+    action.add_argument('--check',action='store_true',help='复查已有清单和压缩包内全部文件')
+    action.add_argument('--ready',action='store_true',help='仅统计当前通过本版验片的影片，不写清单')
+    args=arg.parse_args()
+    if not __debug__:raise RuntimeError('请启用 Python 断言')
+    content=videos(args.ready)
+    if args.ready:return
+    archives=packages(content)
+    reports=[(VIDEO,tsv(MOVIE_KEYS,content)),(PACKAGES,tsv(ZIP_KEYS,archives))]
+    checks=''.join(f'{r["sha256"]}  {r["path"]}\n' for r in content+archives)
+    for name,src in reports+[(OUT/'交付校验码.sha256',checks)]:save(name,src,args.check)
+    print('核对了',len(content),'个视频和',len(archives),'个压缩包')
+    print('画面',sum(r['frames']for r in content),'帧，检查',sum(r['compared']for r in content),'个时间点，字幕',sum(r['subtitles']for r in content),'条。')
+
+if __name__=='__main__':main()

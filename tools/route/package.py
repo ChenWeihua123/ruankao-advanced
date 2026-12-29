@@ -27,6 +27,8 @@ assert len(TERMS)==537
 TRANSFER=json.loads((WEB/'transfer.js').read_text(encoding='utf-8').split('=',1)[1].strip().rstrip(';'))
 assert set(TRANSFER)=={f['id']for f in FILMS}
 STAGES=INDEX['stages']
+CASES=json.loads((WEB/'cases.js').read_text(encoding='utf-8').split('=',1)[1].strip().rstrip(';'))
+assert len(CASES)==191
 MICROS=json.loads((WEB/'concepts.js').read_text(encoding='utf-8').split('=',1)[1].strip().rstrip(';'))
 assert len(UNITS)==433 and len(STAGES)==11
 URL=re.compile(r'\]\(([^()\n]*)\)')
@@ -119,7 +121,7 @@ def film_data(k):
     return json.loads(full[full.index('={')+1:].strip().rstrip(';'))
 
 def validate_web(data):
-    assert {'course.css','index.html','index-data.js','search.js','movie.js','practice.js','player.js','notebook.js','variant.js','variant.css','transfer.js','lens.js','concepts.js','lens-art.js','lens.css','workbook.pdf','terms.js','read-index.js','brand.svg'}<=set(data)
+    assert {'course.css','index.html','index-data.js','search.js','movie.js','practice.js','player.js','notebook.js','variant.js','variant.css','transfer.js','lens.js','concepts.js','lens-art.js','cases.js','case-art.js','lens.css','workbook.pdf','terms.js','read-index.js','brand.svg'}<=set(data)
     assert set(re.findall(r'(?:href|src)="([^"#:]+)"',(WEB/'index.html').read_text(encoding='utf-8')))<=set(data)
     for k,(size,h)in voice().items():
         assert data[k].stat().st_size==size and digest(data[k])==h,k
@@ -155,6 +157,7 @@ def learner_notes(variant):
             s=re.sub(r'\]\('+re.escape(BASE)+r'#film/(\d{2})/([\d.]+)\)',r'](index.html#film/\1/\2)',s)
             s=s.replace(']('+BASE+'#unit/','](index.html#unit/').replace(']('+BASE+'#change/','](index.html#change/')
             s=s.replace(']('+BASE+'#route)','](index.html)')
+            s=s.replace(']('+BASE+'#case','](index.html#case')
             s=s.replace(']('+BASE+'#concept','](index.html#concept').replace(']('+BASE+'#term/','](index.html#term/')
         if name=='README.md':
             intro='本包内的本地课堂、手册、字幕和索引可离线使用。原逐章讲义视频与完整考试大纲链接需要联网。' if online else '本包可离线打开 index.html。正文中的片名和小节回看链接在本地打开，阶段实作等课堂功能需要联网。'
@@ -163,7 +166,7 @@ def learner_notes(variant):
             path=url.split('#')[0]
             assert not path.startswith(('.', '/')) and (path.startswith('https://')or path in lessons or path in {'workbook.pdf','index.html',''}or path.startswith('字幕/')),(name,url)
         links[name]=s.encode()
-    assert len(links)==10
+    assert len(links)==11
     return links
 
 def srt_files(films):
@@ -184,12 +187,13 @@ def info(online,films):
     else:
         text+="""
 打开 index.html 选集、看视频和检索片内字幕。点小节名或字幕可跳到对应位置。
-每集都配有无声概念辨析短片。在本集下方或术语说明里点开，也可在“辨析短片”按关键词选看。
+每集都配有无声概念辨析短片。在本集下方或术语说明里点开，也可在“概念辨析”按关键词选看。
 也可以直接打开“视频”中的 MP4，或使用支持相对路径的播放器打开“学习路线.m3u8”。
 全高清画面已含中文字幕。单独的 SRT 按集号保存在“字幕”目录，可用于检索或无障碍辅助。
 第 75 集结束主线，第 76 集为职业道德与专业英语选修。请先独立回答片头问题，片尾再核对。
 """
     text+="""
+“再问一步”用新例子演示计算和决策。选片后先看推演，再回答一题，展开参考答案核对。第 01–74 集均有配套短片。
 检索时可输入具体知识点、术语缩写、小节编号或字幕。术语辨析文字会标出关联镜头的时间。
 在 index.html 的“本集一问”下还有“换个条件”。提交后播放三步字幕动画，也可点选步骤、全景或文字解释。独立 MP4 中不含这些互动内容。
 workbook.pdf 是 44 页的 A4 学习手册。可勾选并另存，也可打印。手册中的二维码和蓝色课堂链接需要联网及相应的访问权限。
@@ -222,14 +226,17 @@ def page(films):
     ids={f['stage'] for f in films}
     selected={f['id']for f in films}
     concepts=[q for q in MICROS if q['film']['id']in selected]
-    content=dict(films=[timeline(f)for f in films],stages=[s for s in STAGES if s['id']in ids],concepts=concepts)
+    cases=[q for q in CASES if q['film']['id']in selected]
+    assert {q['film']['id']for q in cases}==selected-{'75','76'}
+    assert all(q['origin']==UNITS[q['code']]['at']and q['film']['id']==UNITS[q['code']]['film']for q in cases)
+    content=dict(films=[timeline(f)for f in films],stages=[s for s in STAGES if s['id']in ids],concepts=concepts,cases=cases)
     assert sorted(w for q in concepts for w in q['refs'])==sorted(t['id']for f in content['films']for t in f['terms'])
     raw=json.dumps(content,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('&','\\u0026')
     template=Path(__file__).with_name('offline.html').read_text(encoding='utf-8')
     assert template.count('__LIBRARY__')==1
     # 一个文件兼容离线浏览和无脚本播放器。交互版复用主课的同一套动画组件。
     for token,name in [('__VARY_CSS__','variant.css'),('__PAINT__','movie.js'),('__VARIANT__','variant.js'),
-                       ('__ART__','lens-art.js'),('__LENS__','lens.js'),('__LENS_CSS__','lens.css'),('__ICONS__','icons.js')]:
+                       ('__ART__','lens-art.js'),('__CASE_ART__','case-art.js'),('__LENS__','lens.js'),('__LENS_CSS__','lens.css'),('__ICONS__','icons.js')]:
         code=(WEB/name).read_text(encoding='utf-8')
         if name=='icons.js':
             notice=(WEB/'LUCIDE-LICENSE.txt').read_text(encoding='utf-8')
@@ -330,24 +337,31 @@ def drill_files():
     assets['变式练习.m3u8']=('\n'.join(playlist)+'\n').encode()
     return folder,assets
 
-def short_plan(published=False):
+def case_plan(published=False):
+    return short_plan(published,True)
+
+def short_plan(published=False,cases=False):
     """把课堂片段的相对时间换算成十个阶段文件里的绝对位置。"""
     import subprocess
-    cmd=['node',str(Path(__file__).with_name('shorts.cjs')),'plan']
+    src='cases-video.cjs' if cases else 'shorts.cjs'
+    cmd=['node',str(Path(__file__).with_name(src)),'plan']
     if published:cmd.append('--published')
     stages=json.loads(subprocess.check_output(cmd))
-    micros=MICROS
+    micros=CASES if cases else MICROS
     items=[e for stage in stages for e in stage['items']]
-    assert len(stages)==10 and len(items)==len(micros)==189
-    assert sorted(t for q in items for t in q['terms'])==list(range(1,len(TERMS)+1))
-    assert sum(len(e['steps'])for e in items)==557
-    assert sum(s['frames']for s in stages)==sum(m['frames']for m in micros)==158014
-    assert sum(len(m['film']['subs'])+2 for m in micros)==1013
+    assert len(stages)==10 and len(items)==len(micros)==(191 if cases else 189)
+    if cases:
+        assert len(set('.'.join(q['code'].split('.')[:2])for q in items))==144
+    else:
+        assert sorted(t for q in items for t in q['terms'])==list(range(1,len(TERMS)+1))
+    assert sum(len(e['steps'])for e in items)==(652 if cases else 557)
+    assert sum(s['frames']for s in stages)==sum(m['frames']for m in micros)==(160961 if cases else 158014)
+    assert sum(len(m['film']['subs'])+2 for m in micros)==(1048 if cases else 1013)
     for i,s in enumerate(stages,1):
         assert s['id']==f'{i:02d}' and s['title']==s['id']+' '+STAGES[i-1]['name']
         assert s['file']==s['title']+'.mp4'
         assert s['items'][0]['at']==0 and s['items'][-1]['end']==s['duration']==s['frames']/24
-        assert list(dict.fromkeys(q['episode']for q in s['items']))==[f['id']for f in stage_films(i)]
+        assert list(dict.fromkeys(q['episode']for q in s['items']))==[f['id']for f in stage_films(i) if not cases or int(f['id'])<=74]
         captions=0
         for n,q in enumerate(s['items']):
             if n:assert q['at']==s['items'][n-1]['end']
@@ -356,7 +370,11 @@ def short_plan(published=False):
             movie=m['film']
             node=movie['nodes'][0]
             assert q['key']==m['key'] and q['episode']==movie['id']
-            assert q['terms']==m['refs'] and q['title']==node['title'] and q['why']==node['takeaway']
+            assert q['title']==node['title'] and q['why']==node['takeaway']
+            if cases:
+                assert all(q[key]==m[key]for key in ['ask','answer','code','page'])
+                assert UNITS[q['code']]['film']==q['episode']
+            else:assert q['terms']==m['refs']
             assert len(q['steps'])==len(node['steps'])
             start=round(q['at']*24)
             assert (start+m['frames'])/24==q['end']
@@ -365,11 +383,16 @@ def short_plan(published=False):
             detail=[]
             for j,(name,cause,at,term)in enumerate(q['steps']):
                 beat=node['steps'][j]
-                assert (name,cause,term)==(beat['title'],beat['cause'],beat['term'])
+                assert (name,cause)==(beat['title'],beat['cause'])
+                if not cases:assert term==beat['term']
                 assert at==(start+round(beat['at']*24))/24
                 end=node['steps'][j+1]['at'] if j+1<len(q['steps']) else node['recap']
                 text=[line for t,stop,line in movie['subs']if beat['at']<=t<end]
                 assert text
+                if cases:
+                    assert term==''.join(text)
+                    detail.append(dict(name=name,cause=cause,at=at,term=j+1,text=term,alias='',code=q['code']))
+                    continue
                 if term:
                     entry=TERMS[term-1]
                     code=entry['c']
@@ -381,34 +404,46 @@ def short_plan(published=False):
             captions+=len(movie['subs'])+2
         if published:
             assert s['record']['chapters']==len(s['items']) and s['record']['subtitles']==captions
-    assert [e['key']for e in items]==[f'{n:03d}'for n in range(1,190)]
+    assert [e['key']for e in items]==[f'{n:03d}'for n in range(1,len(micros)+1)]
     return stages
 
 def short_page(rows):
     data=json.dumps([{k:v for k,v in r.items() if k!='record'}for r in rows],ensure_ascii=False,separators=(',',':'))
     text=Path(__file__).with_name('shorts.html').read_text(encoding='utf-8')
+    cases='ask' in rows[0]['items'][0]
+    labels={'__LABEL__':'再问一步' if cases else '概念辨析',
+            '__RANGE__':'每段另有一题，请先独立回答再核对。' if cases else '正课第 75 集结束主线，第 76 集的选修内容可单独打开。',
+            '__INTRO__':'先尝试回答问题。点步骤或时间跳到相应画面，看完再试着解答下方追问。' if cases else '先想一想题目，再跟着小约看一个例子。点术语或时间可以跳到对应画面。',
+            '__ITEMS__':str(sum(len(r['items'])for r in rows))}
+    for a,b in labels.items():
+        assert a in text
+        text=text.replace(a,b)
     assert text.count('__SHORTS__')==1
     return text.replace('__SHORTS__',data.replace('<','\\u003c').replace('&','\\u0026')).encode()
 
-def short_files():
-    rows=short_plan(True)
-    folder=OUT/(NAME+'-概念辨析')
+def short_files(cases=False):
+    label='再问一步' if cases else '概念辨析'
+    rows=short_plan(True,cases)
+    folder=OUT/(NAME+'-'+label)
     assets={'index.html':short_page(rows),'小约.webp':COVER}
-    article=(GUIDES/'概念辨析短片.md').read_text(encoding='utf-8')
-    article=article.replace('[按顺序学项目课](README.md) · [按教材查术语](术语辨析.md) · '+ '[在课堂里筛选短片]('+BASE+'#concepts)',
-        '[在离线目录里筛选短片](index.html) · [私人课堂（联网）]('+BASE+')')
-    article=article.replace(']('+BASE+'#concept/','](index.html#concept/').replace(']('+BASE+'#concepts/','](index.html#concepts/')
-    assert article.count('](index.html#concept/')==189+len(TERMS)
-    assert article.count('](index.html#concepts/')==11
+    name='再问一步.md' if cases else '概念辨析短片.md'
+    slug='case' if cases else 'concept'
+    article=(GUIDES/name).read_text(encoding='utf-8')
+    header='[按顺序学项目课](README.md) · '
+    header+=('[在课堂里筛选追问]('+BASE+'#cases)') if cases else ('[按教材查术语](术语辨析.md) · [在课堂里筛选短片]('+BASE+'#concepts)')
+    article=article.replace(header,'[在离线目录里筛选短片](index.html) · [私人课堂（联网）]('+BASE+')')
+    article=article.replace(']('+BASE+'#'+slug,'](index.html#'+slug)
+    assert article.count('](index.html#'+slug+'/')==(191+652 if cases else 189+len(TERMS))
+    assert article.count('](index.html#'+slug+'s/')==(10 if cases else 11)
     assert '](README.md)' not in article and '](术语辨析.md)' not in article
-    assets['概念辨析短片.md']=article.encode()
+    assets[name]=article.encode()
     playlist=['#EXTM3U']
-    note=['小约的项目课  /  概念辨析','',
-          '本包把 189 段短片按学习阶段合成 10 个 MP4，合计 1 小时 49 分 44 秒。全程使用画内字幕，无声。',
-          '请先解压全部文件。打开 index.html，查找术语或问题，点击当前片段下方的步骤可以定位到相应画面。',
-          '默认在全景处暂停。勾选“同阶段连续播放”可以接着学习。第 76 集对应的选修内容附在第十阶段末尾。',
-          '也可直接打开 MP4，或用支持相对路径的播放器打开概念辨析.m3u8。外部 SRT 供检索，可关闭重叠字幕。',
-          '随附的概念辨析短片.md 可离线阅读。文中的正课与私人课堂链接需要联网和相应的访问权限。','',
+    note=['小约的项目课  /  '+label,'',
+          '本包把 '+('191' if cases else '189')+' 段短片按学习阶段合成 10 个 MP4，合计 '+('1 小时 51 分 47 秒' if cases else '1 小时 49 分 44 秒')+'。全程使用画内字幕，无声。',
+          '请先解压全部文件。打开 index.html，查找关键词或问题，点击当前片段下方的步骤可以定位到相应画面。',
+          '默认在全景处暂停。勾选“同阶段连续播放”可以接着学习。'+('每段配有一道独立练习，展开可查看参考答案。' if cases else '第 76 集对应的选修内容附在第十阶段末尾。'),
+          '也可直接打开 MP4，或用支持相对路径的播放器打开'+label+'.m3u8。外部 SRT 供检索，可关闭重叠字幕。',
+          '随附的'+name+' 可离线阅读。文中的正课与私人课堂链接需要联网和相应的访问权限。','',
           '下列时间为相应阶段视频中的分钟和秒。每段的完整讲解见对应正课。']
     for r in rows:
         meta=r['record']
@@ -421,19 +456,19 @@ def short_files():
         playlist.extend([f'#EXTINF:{round(r["duration"])},'+r['title'],mp4.name])
         note+=['',r['title']]+[clock(q['at'])+'    '+q['key']+'　'+q['title']+'（第 '+q['episode']+' 集）'for q in r['items']]
     assets[INFONAME]=('\r\n'.join(note)+'\r\n').encode('utf-8-sig')
-    assets['概念辨析.m3u8']=('\n'.join(playlist)+'\n').encode()
+    assets[label+'.m3u8']=('\n'.join(playlist)+'\n').encode()
     return folder,assets
 
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
-    cli.add_argument('action',choices=['web','video','stage','folder','all','drills','shorts'])
+    cli.add_argument('action',choices=['web','video','stage','folder','all','drills','shorts','cases'])
     cli.add_argument('stages',type=int,nargs='*',help='选择阶段，如 1 2 3。第十阶段附第 76 集选修。')
     cli.add_argument('--check',action='store_true',help='只检查现有包')
     args=cli.parse_args()
     if args.stages and args.action!='stage':cli.error('只有 stage 可以指定阶段')
     OUT.mkdir(exist_ok=True,parents=True)
-    if args.action in ('drills','shorts'):
-        folder,assets=drill_files() if args.action=='drills' else short_files()
+    if args.action in ('drills','shorts','cases'):
+        folder,assets=drill_files() if args.action=='drills' else short_files(args.action=='cases')
         write_folder(assets,args.check,folder)
         archive(OUT/(folder.name+'.zip'),assets,args.check)
     if args.action in ('web','all'):

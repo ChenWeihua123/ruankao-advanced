@@ -139,10 +139,10 @@ __LENS_CSS__
 #screening{padding-block:24px;outline:0;--muted:var(--dim);--teal:var(--green);--ice:var(--bg)}
 #screening h1{margin-block:10px}
 #screening .lensCap b{color:#b3dcff}
-#screening .line,#screening .link,#screening .btn,#screening .boxhead,#paired .boxhead,#paired .link{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#screening .line,#screening .link,#screening .btn,#screening .boxhead,:is(#paired,#moreCases) .boxhead,:is(#paired,#moreCases) .link{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 #screening .icon,#termItems .icon{vertical-align:middle;flex-shrink:0}
-#screening .link,#paired .link{font-size:14px;font-weight:550}
-#screening .boxhead,#paired .boxhead{justify-content:space-between}
+#screening .link,:is(#paired,#moreCases) .link{font-size:14px;font-weight:550}
+#screening .boxhead,:is(#paired,#moreCases) .boxhead{justify-content:space-between}
 #screening .lensFilters{padding:18px 0}
 #screening .lensFilters input{margin:0;padding:8px 11px}
 #screening .lensView{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,27%);align-items:start;gap:20px}
@@ -154,28 +154,28 @@ __LENS_CSS__
 #screening .conceptExplanation{list-style:none}
 #screening .lensText ol{padding:0}
 #screening .lensExpand{padding:0}
-#screening .lensQueue,#screening .conceptUnit,#paired .learnConcepts{padding:0}
-#screening .conceptRow,#paired .conceptRow{color:var(--text)}
+#screening .lensQueue,#screening .conceptUnit,:is(#paired,#moreCases) .learnConcepts{padding:0}
+#screening .conceptRow,:is(#paired,#moreCases) .conceptRow{color:var(--text)}
 #screening a.primary{background:var(--blue);color:white}
 #lensPage>.topicTitle,#lensPage>.crumbs{margin-top:15px}
 #screening .crumbs{font-size:14px}
-#paired{margin-block:19px;--muted:var(--dim);--blue-hover:var(--blue)}
-#paired .micro{font-size:14px;color:var(--dim)}
+:is(#paired,#moreCases){margin-block:19px;--muted:var(--dim);--blue-hover:var(--blue)}
+:is(#paired,#moreCases) .micro{font-size:14px;color:var(--dim)}
 #termItems .conceptTerm{margin-inline-start:20px}
 #termItems .conceptTerm svg{margin-right:4px}
 #termItems section:focus{background:#f2f8ff}
 .conceptTerm:hover{color:var(--blue)}
 @media(max-width:1000px){#screening .lensView{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:720px){#screening .lensView{gap:16px}#screening .lensMove{margin-top:0}#screening .boxhead,#paired .boxhead{padding:14px}#screening .lensText{padding:15px}}
+@media(max-width:720px){#screening .lensView{gap:16px}#screening .lensMove{margin-top:0}#screening .boxhead,:is(#paired,#moreCases) .boxhead{padding:14px}#screening .lensText{padding:15px}}
 @media(max-width:400px){#termItems .conceptTerm{display:block;margin-inline-start:0}}
 </style>
 </head>
 <body>
 <header>
  <div class="wrap row apart"><a class="logo row" href="#watch"><img src="封面/mark.webp" alt="">小约的项目课<small>信息系统项目管理师 · 离线影片</small></a>
- <nav class="row"><a class="docs" href="workbook.pdf">学习手册</a><a class="btn" href="#concepts">辨析短片</a><button id="toggle">选集</button><button class="primary" id="find">搜索</button></nav></div>
+ <nav class="row"><a class="docs" href="workbook.pdf">学习手册</a><a class="btn" href="#concepts">概念辨析</a><a class="btn" href="#cases">再问一步</a><button id="toggle">选集</button><button class="primary" id="find">搜索</button></nav></div>
 </header>
-<section class="wrap" id="screening" aria-label="本包概念辨析" tabindex="-1" hidden>
+<section class="wrap" id="screening" aria-label="本包配套短片" tabindex="-1" hidden>
  <button id="returnFilm">← 回到上次观看位置</button>
  <div id="lensPage"></div>
 </section>
@@ -196,6 +196,7 @@ __LENS_CSS__
  <p id="ask"></p><div id="choices"></div><div id="why" hidden role="status"></div></section>
  <section class="card" id="changeQuestion"></section>
  <div id="paired"></div>
+ <div id="moreCases"></div>
  <details class="card" id="termBox"><summary>术语辨析</summary><div id="termItems"></div></details>
  <details class="card"><summary>逐句字幕</summary><div id="subtitleList"></div></details>
  </article>
@@ -222,6 +223,7 @@ __LENS_CSS__
 __PAINT__
 __VARIANT__
 __ART__
+__CASE_ART__
 __ICONS__
 __LENS__
 'use strict';
@@ -232,7 +234,7 @@ const $=s=>document.querySelector(s), el=(tag,cl='',txt='')=>{
  if(cl)node.className=cl;
  node.textContent=txt;return node
 };
-const {films,stages,concepts}=JSON.parse($('#data').textContent);
+const {films,stages,concepts,cases:questions}=JSON.parse($('#data').textContent);
 const player=$('video'),menu=$('#courses'),nav=$('#select'),subtitleList=$('#subtitleList'),dialog=$('#dialog');
 const ids=new Map(films.map((f,i)=>[f.id,i]));
 const stagesById=new Map(stages.map(s=>[s.id,s]));
@@ -262,11 +264,12 @@ const allStages=[],allFilms=[];
 for(const s of stages)allStages[s.id-1]=s;
 for(const f of films)allFilms[+f.id-1]=f;
 const screening=$('#screening'),library=$('main');
-const lens=RouteLens.init({rows:concepts,terms:words,main:$('#lensPage'),icon,btn,esc,join,href,clock,pad,stages:allStages,films:allFilms,searchText:norm});
-const byConcept=new Map(concepts.map(r=>[r.key,r]));
+const clipOpts={main:$('#lensPage'),icon,btn,esc,join,href,clock,pad,stages:allStages,films:allFilms,searchText:norm};
+const lens=RouteLens.init({...clipOpts,rows:concepts,terms:words});
+const cases=RouteLens.init({...clipOpts,rows:questions,cases:true});
 function closeLens(){
  if(screening.hidden)return;
- lens.destroy();screening.hidden=true;library.hidden=false;
+ lens.destroy();cases.destroy();screening.hidden=true;library.hidden=false;
  $('#lensPage').replaceChildren();
  if(current)document.title=current.id+' · '+current.title+' | 小约的项目课'
 }
@@ -278,17 +281,18 @@ function back(){
 function openLens(hash){
  if(!hash?.startsWith('#'))return false;
  const [kind,id,term]=hash.slice(1).split('/');
- if(kind==='concepts'||kind==='concept'){
-   const r=byConcept.get(id);
-   if(kind==='concept'&&(!r||term!=null&&(!/^[1-9]\d*$/.test(term)||!r.refs.includes(+term))))return false;
+ if(['concepts','concept','cases','case'].includes(kind)){
+   const more=kind==='case'||kind==='cases',short=more?cases:lens;
+   const film=kind==='concept'||kind==='case';
+   if(film&&!short.valid(id,term))return false;
    if(dialog.open)dialog.close();
    if(current){player.pause();remember(true)}
-   variant?.pause();lens.destroy();
+   variant?.pause();lens.destroy();cases.destroy();
    library.hidden=true;screening.hidden=false;
    $('#returnFilm').textContent=current?'← 回到上次观看位置':'← 回到正课';
    if(location.hash!==hash)try{history.replaceState(null,'',hash)}catch{}
-   if(kind==='concept')document.title=lens.watch(id,term)+' | 小约的项目课';
-   else{lens.index(+id);document.title='概念辨析 | 小约的项目课'}
+   if(film)document.title=short.watch(id,term)+' | 小约的项目课';
+   else{short.index(+id);document.title=(more?'再问一步':'概念辨析')+' | 小约的项目课'}
    const jump=$('#lensPage a[href="#glossary"]');
    if(jump)jump.textContent='搜索本包';
    screening.scrollIntoView({block:'start'});screening.focus({preventScroll:true});return true
@@ -376,6 +380,7 @@ function glossary(f){
  const box=$('#termItems');box.replaceChildren();
  $('#termBox').open=false;
  $('#paired').innerHTML=lens.lesson(f);
+ $('#moreCases').innerHTML=cases.lesson(f);
  $('#termBox summary').textContent='术语辨析 · '+f.terms.length+' 条';
  for(const q of f.terms){
    const card=el('section'),a=el('a','','回看相关镜头　'+seconds(q.t)+'　→');
@@ -520,7 +525,7 @@ document.addEventListener('click',e=>{
 player.addEventListener('timeupdate',()=>{marker();remember()});
 player.addEventListener('pause',()=>remember(true));
 player.addEventListener('play',()=>{variant?.pause();$('#playNote').textContent=memory?'':'进度仅本次有效'});
-window.addEventListener('pagehide',()=>{lens.pause();variant?.pause();remember(true)});
+window.addEventListener('pagehide',()=>{lens.pause();cases.pause();variant?.pause();remember(true)});
 player.addEventListener('ended',()=>{
  if(!current)return;
  state.hits[current.id]=true;state.positions[current.id]=0;state.last=current.id;persist();stageNav(current.stage);
@@ -551,7 +556,7 @@ function search(){
   terms.sort((a,b)=>a[2]-b[2]);
   for(const [f,g,score]of terms)if(score<2)add(f,g.t,'术语 · '+g.name,g.title+'。'+g.body);
   const clips=[];
-  lens.search(q,clips);
+  lens.search(q,clips);cases.search(q,clips);
   for(const [rank,id,title,line,url,t]of clips)if(rank<=0)add(films[ids.get(id)],t,title,line,url);
   for(const f of films)if(f.id===q||norm(f.title+f.question).includes(q))add(f,0,'片名',f.title);
   for(const f of films)for(const part of f.parts)if(norm([part.c,part.name,part.caption,part.sub].join(' ')).includes(q))add(f,part.t,part.book?part.c:'片段',part.name+' · '+part.sub);
@@ -561,7 +566,7 @@ function search(){
  }
  $('#status').textContent=!q?'输入集号、小节号、术语或片内字幕。':!total?'本包没有查到。试试更短的关键词。':'找到 '+total+' 处'+(total>100?'，显示前 100 处。请缩短范围。':'。点击一条即可回看。')
 }
-$('#find').onclick=()=>{lens.pause();variant?.pause();dialog.showModal();query.focus();query.select();search()};
+$('#find').onclick=()=>{lens.pause();cases.pause();variant?.pause();dialog.showModal();query.focus();query.select();search()};
 $('#close').onclick=()=>dialog.close();query.oninput=search;
 document.addEventListener('keydown',e=>{
  if(e.key==='/'&&!dialog.open&&!e.target.closest?.('input,textarea,select,[contenteditable]')){e.preventDefault();$('#find').click()}

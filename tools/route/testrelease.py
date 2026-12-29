@@ -1,0 +1,108 @@
+"""项目课的交付路径与校验工具测试。不使用已有 MP4 或正式清单。"""
+from contextlib import redirect_stdout, redirect_stderr
+from hashlib import sha256
+from io import StringIO
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from package import INDEX, WEB
+from release import tsv, record, MOVIE_KEYS
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'validation'))
+import local_media as media
+
+class Shipment(unittest.TestCase):
+    def setUp(self):
+        self.scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(self.scratch.cleanup)
+        self.root = Path(self.scratch.name)
+        self.docs = self.root / 'docs'
+        self.docs.mkdir()
+        self.paths = self.root / 'web/route'
+        self.paths.mkdir(parents=True)
+        (self.paths / 'index-data.js').write_bytes((WEB / 'index-data.js').read_bytes())
+        self.source = self.root / 'verified'
+        self.target = self.root / 'exports'
+        self.source.mkdir()
+        self.target.mkdir()
+        root = patch.object(media, 'ROOT', self.root)
+        root.start()
+        self.addCleanup(root.stop)
+        self.video = sorted(media.export_paths(INDEX))
+        self.packs = sorted(media.export_paths(INDEX, True))
+        for names, manifest in [(self.video, 'route-video.tsv'), (self.packs, 'route-packages.tsv')]:
+            items = []
+            for key in names:
+                file = self.source / key
+                file.parent.mkdir(parents=True, exist_ok=True)
+                data = key.encode('utf-8')
+                file.write_bytes(data)
+                items.append(dict(path=key, bytes=len(data), sha256=sha256(data).hexdigest()))
+            (self.docs / manifest).write_text(tsv(['sha256', 'bytes', 'path'], items), encoding='utf-8')
+
+    def command(self, *args):
+        out = StringIO()
+        with patch.object(sys, 'argv', ['local_media.py', *map(str, args)]), redirect_stdout(out), redirect_stderr(out):
+            return media.main(), out.getvalue()
+
+    def test_copy(self):
+        for flag, paths in [('--route-video', self.video), ('--route-packages', self.packs)]:
+            self.assertEqual(self.command(flag)[0], 1)
+            result, output = self.command(flag, '--source', self.source)
+            self.assertEqual(result, 0)
+            self.assertIn('可恢复', output)
+            self.assertFalse((self.target / paths[0]).exists())
+            self.assertEqual(self.command(flag, '--source', self.source, '--copy')[0], 0)
+            self.assertEqual(self.command(flag)[0], 0)
+            fixed = self.target / paths[0]
+            self.assertEqual(fixed.read_bytes(), (self.source / paths[0]).read_bytes())
+            wrong = b'X' * fixed.stat().st_size
+            fixed.write_bytes(wrong)
+            self.assertEqual(self.command(flag, '--quick')[0], 0)
+            result, output = self.command(flag, '--source', self.source, '--copy')
+            self.assertEqual(result, 1)
+            self.assertIn('校验失败', output)
+            self.assertEqual(fixed.read_bytes(), wrong)
+
+    def test_rejected(self):
+        self.assertEqual(len(self.video), 106)
+        self.assertEqual(len(self.packs), 15)
+        for filename, option in [('route-video.tsv', dict(route_video=True)), ('route-packages.tsv', dict(route_packages=True))]:
+            path = self.docs / filename
+            initial = path.read_text(encoding='utf-8')
+            lines = initial.splitlines()
+            for value in [lines[:-1], lines + [lines[1]], lines[:1]+[lines[1][:65]+'3\t../wrong.mp4']+lines[2:]]:
+                path.write_text('\n'.join(value)+'\n', encoding='utf-8')
+                with self.assertRaises(ValueError):
+                    media.inventory(**option)
+            path.write_text(initial, encoding='utf-8')
+        (self.target / '分阶段视频').symlink_to(self.root, target_is_directory=True)
+        self.assertIn('符号链接', self.command('--route-packages', '--source', self.source, '--copy')[1])
+        with self.assertRaises(ValueError):
+            media.checked_path(self.target, '../escape.mp4')
+
+    def test_verified(self):
+        path = self.target / self.video[0]
+        path.parent.mkdir(parents=True)
+        path.write_bytes(b'verification fixture')
+        subtitle = path.with_suffix('.srt')
+        subtitle.write_text('1\n00:00:00,000 --> 00:00:00,750\n步骤一\n',encoding='utf-8')
+        meta = dict(bytes=path.stat().st_size, sha256=sha256(path.read_bytes()).hexdigest(),
+                    frames=24, seconds=1, chapters=1, subtitles=1, compared=5,
+                    maxSame=0, meanError=1.2, largest=3, stats={'min':110,'max':240})
+        def produce(info):
+            with patch('release.OUT',self.target):
+                return record(path,'验证',subtitle,info,24,1,1)
+        row = produce(meta)
+        self.assertEqual(set(row),set(MOVIE_KEYS))
+        self.assertEqual(row['path'],self.video[0])
+        for delta in [{'compared':0},{'seconds':2},{'frames':23},{'largest':8},{'subtitles':0}]:
+            with self.assertRaises(AssertionError):
+                produce({**meta,**delta})
+        subtitle.write_text('',encoding='utf-8')
+        with self.assertRaises(AssertionError):
+            produce(meta)
+
+if __name__=='__main__':unittest.main()

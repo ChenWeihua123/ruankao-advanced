@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' file:; media-src 'self' file:">
-<title>概念辨析 · 小约的项目课</title>
+<title>__LABEL__ · 小约的项目课</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f4f8fc;color:#202e49;font:16px/1.62 "Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif}
@@ -89,20 +89,23 @@ aside h2{font-size:18px}
   .card{padding:13px}
   #hits a{gap:6px}
 }
+#challenge p{overflow-wrap:anywhere;line-height:1.8}
+#challenge summary{color:#1562ad;font-weight:600;cursor:pointer;padding:9px 0}
+#challenge{margin-top:18px}
 </style>
 </head>
 <body>
 <main>
-<header><img src="小约.webp" alt=""><span>小约的项目课　/　信息系统项目管理师</span><span>189 段短片 · 无声字幕版</span></header>
-<h1>概念辨析</h1>
-<p class="intro">先想一想题目，再跟着小约看一个例子。点术语或时间可以跳到对应画面。</p>
-<noscript>请直接打开同一目录下的视频，或使用播放器打开“概念辨析.m3u8”。</noscript>
+<header><img src="小约.webp" alt=""><span>小约的项目课　/　信息系统项目管理师</span><span>__ITEMS__ 段短片 · 无声字幕版</span></header>
+<h1>__LABEL__</h1>
+<p class="intro">__INTRO__</p>
+<noscript>请直接打开同一目录下的视频，或使用播放器打开“__LABEL__.m3u8”。</noscript>
 <div class="grid">
 <section aria-label="短片与步骤">
 <div class="head" id="top"><h2 id="title" aria-live="polite"></h2><span class="small" id="stamp"></span><button class="goto">选片</button></div>
 <p class="small" id="meta"></p>
 <div class="movie">
-<video controls playsinline preload="metadata" aria-label="无声概念辨析短片，画面内有字幕，下方有逐步讲解"></video>
+<video controls playsinline preload="metadata" aria-label="无声__LABEL__短片，画面内有字幕，下方有逐步讲解"></video>
 <p id="trouble" role="alert" hidden>未能播放。请先解压整个文件夹。也可在本地播放器中打开这个阶段的 MP4，按时间定位。</p>
 </div>
 <nav aria-label="切换短片">
@@ -114,14 +117,15 @@ aside h2{font-size:18px}
 <ol id="steps"></ol>
 <button id="wide"></button>
 </div>
+<div class="card" id="challenge" hidden><h2>自己试一试</h2><p id="question"></p><details><summary>核对参考答案</summary><p id="answer"></p></details></div>
 </section>
 <aside class="card" aria-label="短片目录" id="search">
 <h2><label for="stage">查一查短片</label></h2>
 <select id="stage"><option value="0">全部阶段</option></select>
-<div id="filter"><input type="search" maxlength="100" id="query" placeholder="术语、教材编号或算式" aria-label="查找短片"><button id="clear">清空</button></div>
+<div id="filter"><input type="search" maxlength="100" id="query" placeholder="问题、教材编号或算式" aria-label="查找短片"><button id="clear">清空</button></div>
 <p class="small" id="scope" role="status"></p>
 <div class="list" id="hits"></div>
-<p class="hint">时间按本阶段 MP4 计算。正课第 75 集结束主线，第 76 集的选修内容可单独打开。</p>
+<p class="hint">时间按本阶段 MP4 计算。__RANGE__</p>
 </aside>
 </div>
 <footer>可用全屏或暂停细看。不同段落的例子相互独立。画内已含字幕，若播放器同时打开同名 SRT，可以关闭外部字幕。</footer>
@@ -132,8 +136,9 @@ aside h2{font-size:18px}
 const $=q=>document.querySelector(q),v=$('video'),stage=$('#stage'),query=$('#query'),hits=$('#hits');
 const sources=JSON.parse($('#catalogue').textContent);
 const episodes=sources.flatMap(group=>group.items.map(q=>({...q,group})));
+const practice=!!episodes[0].ask,slug=practice?'case':'concept';
 const normalize=x=>String(x??'').normalize('NFKC').toLowerCase().replace(/[—−–﹣]/g,'-').replace(/÷/g,'/').replace(/×/g,'*').replace(/\s+/g,'');
-const fields=episodes.map(q=>[q.key,q.title,q.why,'第'+q.episode+'集',q.lesson,...q.steps.flatMap(s=>[s.name,s.cause,s.text,s.code,s.alias])].map(normalize));
+const fields=episodes.map(q=>[q.key,q.title,q.why,q.ask,q.answer,q.page?'第'+q.page+'页':'','第'+q.episode+'集',q.lesson,...q.steps.flatMap(s=>[s.name,s.cause,s.text,s.code,s.alias])].map(normalize));
 const byKey=new Map(episodes.map(e=>[e.key,e]));
 const pad=n=>String(n).padStart(2,'0'),clock=s=>pad(Math.floor(s/60))+':'+pad(Math.floor(s%60));
 function item(name,text){
@@ -142,14 +147,14 @@ function item(name,text){
  return el
 }
 function episodeName(q){return q.episode==='76'?'选修':'第 '+q.episode+' 集'}
-const uri=(q,t)=>'#concept/'+q.key+(t?'/'+t:'');
+const uri=(q,t)=>'#'+slug+'/'+q.key+(t?'/'+t:'');
 let selected=null,active=null,point=null,resume=false,currentStep=-2,activePoint=null;
 for(const s of sources){
  const opt=item('option',s.title);
  opt.value=s.id;stage.append(opt)
 }
 const last=item('option','选修　职业道德与专业英语');
-last.value='11';stage.append(last);
+if(!practice){last.value='11';stage.append(last)}
 function markList(reveal){
  for(const a of hits.children){
    if(a.dataset.id===active?.key){
@@ -219,7 +224,13 @@ function describe(q,show){
  const p=+q.key-1,next=episodes[p+1];
  $('#title').textContent=q.key+'　'+q.title;
  $('#stamp').textContent=clock(q.at)+' – '+clock(q.end);
- $('#meta').textContent=q.group.title+'　·　'+episodeName(q)+'　'+q.lesson;
+ $('#meta').textContent=q.group.title+'　·　'+episodeName(q)+'　'+q.lesson+(practice?'　·　'+q.code+'　第 '+q.page+' 页':'');
+ if(practice){
+   const box=$('#challenge');
+   if(box.dataset.key!==q.key)box.querySelector('details').open=false;
+   box.hidden=false;box.dataset.key=q.key;
+   $('#question').textContent=q.ask;$('#answer').textContent=q.answer
+ }
  $('#prev').disabled=p<=0;
  $('#next').disabled=!next;
  $('#next').textContent=next&&q.episode!=='76'&&next.episode==='76'?'看选修':'下一段';
@@ -259,8 +270,8 @@ function go(q,s=null,play=false,reveal=false){
 }
 function fromHash(){
  const hash=location.hash;
- const group=/^#concepts\/([1-9]|10|11)$/.exec(hash);
- const hit=/^#concept\/(\d{3})(?:\/([1-9]\d*))?$/.exec(hash);
+ const group=(practice?/^#cases\/([1-9]|10)$/:/^#concepts\/([1-9]|10|11)$/).exec(hash);
+ const hit=(practice?/^#case\/(\d{3})(?:\/([1-9]\d*))?$/:/^#concept\/(\d{3})(?:\/([1-9]\d*))?$/).exec(hash);
  const q=group?episodes.find(e=>group[1]==='11'?e.episode==='76':+group[1]===+e.group.id):byKey.get(hit?.[1]);
  const e=q||episodes[0],t=e.steps.find(s=>s.term===Number(hit?.[2]));
  query.value='';

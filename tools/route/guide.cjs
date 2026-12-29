@@ -159,7 +159,7 @@ function guide(course){
   const chapter=(id,name)=>id>24?'补充 '+(id-24)+'　'+name:'第 '+id+' 章　'+name;
   const writeDoc=(name,parts)=>write(path.join(bookRoot,name),parts.join('\n'));
   const page=u=>u.from!==undefined?u.from+(u.to===u.from?'':'–'+u.to):'大纲补充';
-  const indexDir='## 换个入口复习\n\n[按教材目录](教材内容对照表.md) · [按正文页码](按页找课.md) · [按 2023 版考试大纲](按大纲找课.md) · [49 个过程与 39 项绩效目标](过程与绩效.md) · [逐图逐表回看](图表索引.md) · [术语辨析](术语辨析.md) · [概念辨析短片](概念辨析短片.md) · [换个条件](换个条件.md) · [三馆实作](三馆实作手册.md) · [下载学习手册 PDF](../../web/route/workbook.pdf)';
+  const indexDir='## 换个入口复习\n\n[按教材目录](教材内容对照表.md) · [按正文页码](按页找课.md) · [按 2023 版考试大纲](按大纲找课.md) · [49 个过程与 39 项绩效目标](过程与绩效.md) · [逐图逐表回看](图表索引.md) · [术语辨析](术语辨析.md) · [概念辨析短片](概念辨析短片.md) · [再问一步](再问一步.md) · [换个条件](换个条件.md) · [三馆实作](三馆实作手册.md) · [下载学习手册 PDF](../../web/route/workbook.pdf)';
   const cards=require('./transfer.cjs').compile(true);
   const {terms,notes:readings}=require('./terms.cjs').generate(true);
   const ordered=Object.values(cards).sort((a,b)=>+a.film.id- +b.film.id);
@@ -225,6 +225,28 @@ function guide(course){
     }
   }
   writeDoc('概念辨析短片.md',brief);
+  const farther=require('./cases.cjs').compile(true),minutes=hms(sum(farther,r=>r.film.duration));
+  assert.equal(farther.length,191);
+  const workbook=['# 再问一步','',
+    '[按顺序学项目课](README.md) · '+link('cases','在课堂里筛选追问'),'',
+    '全书 24 章、144 节各有对应的情境推演，某些节在不同的课里再练一次。共 '+farther.length+' 段无声字幕动画，合计 '+minutes+'。数字、条件和角色以各例为准。教材习题会标出页码，案例说明和追问由课程另编。','',
+    '先试着解答标题的问题，再看小约分步验证。点击标题可以从头看，点步骤可以直接跳转。下方时间从每段短片的开头算起。看完请先回答“自己试一试”，再展开参考答案。'];
+  for(const s of d.stages.slice(0,10)){
+    workbook.push('','## '+pad(s.id)+'　'+s.name,'',link('cases/'+s.id,'按本阶段筛选'));
+    for(const r of farther.filter(v=>v.film.stage===s.id)){
+      const f=r.film,n=f.nodes[0],anchor='case/'+r.key;
+      workbook.push('','### '+r.key+'　'+link(anchor,n.title),'',
+        '教程第 '+r.page+' 页　·　'+r.code+' '+md(r.topic)+'　·　'+play(f.id,r.origin)+'　·　短片 '+clock(f.duration),'');
+      for(const [i,p]of n.steps.entries()){
+        const end=n.steps[i+1]?.at??n.recap;
+        const words=f.subs.filter(q=>q[0]>=p.at&&q[0]<end).map(q=>q[2]).join('');
+        assert(words&&d.units[r.code].film===f.id&&r.origin===d.units[r.code].at);
+        workbook.push('- '+clock(p.at)+'　**'+link(anchor+'/'+(i+1),p.title)+'**　'+md(p.cause)+'。'+md(words))
+      }
+      workbook.push('','**全景回看**　'+md(n.takeaway),'','**自己试一试**　'+md(r.ask),'','<details><summary>核对参考答案</summary>','',md(r.answer),'','</details>')
+    }
+  }
+  writeDoc('再问一步.md',workbook);
   const main=['# 小约的项目课','',
     link('film/01/0','从第 01 集开始')+' · '+link('route','查看整条路线')+' · '+link('review','复习清单')+' · '+link('practice','做阶段实作')+' · [本地课堂](../../web/route/index.html) · [原逐章讲义视频](../趣味讲义-从入门到精通/README.md)','',
     '三家公共图书馆共用一套预约服务，读者还是要排队。你有 12 周时间，让晚高峰平均等候从 20 分钟降到不超过 5 分钟。蓝色预约单“小约”每到一站，你来做一个决定。最后，拿出证据回答馆长，项目到底成功了吗？','',
@@ -236,6 +258,7 @@ function guide(course){
     '讲解使用普通话合成语音。第 22 集开头的查验人数试算、第 66 集的岗位职责判断留出约半分钟，按画面和字幕独立作答，倒计时结束后接着看讲解。遇到读音有疑问的术语，可点字幕或随课讲义核对。','',
     '互动课堂另有 76 段变式题字幕动画，合计约 30 分钟。两道逐集问题与随堂题合计 581 道选择题，题后解析可回看相关镜头。用搜索框可查教材编号、正文段落、字幕和缩写。','',
     '遇到容易混淆的概念，打开本集下方的“概念辨析”或点'+link('glossary','术语表')+'里的“看短片”。'+link('concepts',micro.length+' 段无声字幕短片')+'涵盖 '+terms.length+' 个术语，共 '+hms(microSecs)+'，可按需选看，不计入正课时长。','',
+    '想独立解题时，点'+link('cases','再问一步')+'。全书 144 节对应 '+farther.length+' 段推演，共 '+minutes+'。每段都有一个追问和参考答案，便于检查自己换个条件后还能不能讲明白。','',
     '## 10 个阶段和一集选修','',
     '| 阶段 | 集号 | 净时长 | 这一步要解决的问题 | 完成一份实作 |','| --- | --- | --- | --- | --- |'];
   for(const s of d.stages){

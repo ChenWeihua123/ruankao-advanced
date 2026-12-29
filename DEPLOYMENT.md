@@ -20,6 +20,8 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory web
 
 用[辨析短片 144](https://zhixu-pm-route.lattercroft2.chatgpt.site/#concept/144)核对预算 60 万元时 PV、EV、AC 分别为 30 万、24 万、27 万。点击[术语直达](https://zhixu-pm-route.lattercroft2.chatgpt.site/#concept/144/220)应停在 PV 这一幕。可用空格播放或暂停，左右键跳转五秒。回正课后从原观看位置继续。
 
+可从[再问一步](https://zhixu-pm-route.lattercroft2.chatgpt.site/#cases)搜索“第 639 页”，应有三段推演。点[第 188 段第三步](https://zhixu-pm-route.lattercroft2.chatgpt.site/#case/188/3)应定位到试算折现率，点“查看完整图解”在曲线画完后暂停。同步更新时也要保留 `cases.js`、`case-art.js`、`lens.js` 与 `lens.css`。
+
 新克隆含时间线、字幕、动画、笔记与自测数据，可无声学习。语音需要按[恢复说明](Instrucation.md#小约的项目课)补齐，完整离线课堂包解压后已包含 76 条音轨。分发给学员时使用独立项目课包，勿将个人笔记或生成中间件打进课堂。
 
 ## 独立课堂

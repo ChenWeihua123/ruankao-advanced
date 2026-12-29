@@ -4,6 +4,7 @@ from collections import Counter
 import argparse
 import csv
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -14,15 +15,38 @@ ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "docs/local-media.tsv"
 BOOK = "信息系统项目管理师/信息系统项目管理师第四版.pdf"
 VOICE_MANIFEST = ROOT / "docs/classroom-voice.tsv"
-
-
 ROUTE_MANIFEST = ROOT / "docs/route-voice.tsv"
 
 
-def inventory(classroom=False, route=False):
-    if route and classroom:
-        raise ValueError("请一次选择一套课堂音轨")
+def export_paths(index, bundles=False):
+    """严格从当前课表推导可核对或恢复的相对文件名。"""
+    name = "小约的项目课"
+    films = index["films"]
+    assert [f["id"] for f in films] == [f"{i:02d}" for i in range(1, 77)]
+    video = {f"{name}/视频/{f['id']}.mp4" for f in films}
+    packages = {f"{name}-{title}.zip" for title in ["全套视频", "离线课堂", "变式练习", "概念辨析", "再问一步"]}
+    for i, stage in enumerate(index["stages"][:10], 1):
+        title = f"{i:02d} {stage['name']}"
+        if stage["id"] != i or any(c in title for c in "/\\:\n\r\t"):
+            raise ValueError("项目课阶段名称无效")
+        ids = [f["id"] for f in films if min(f["stage"], 10) == i]
+        packages.add(f"分阶段视频/{title}（{ids[0]}-{ids[-1]}）.zip")
+        for label in ["变式练习", "概念辨析", "再问一步"]:
+            video.add(f"{name}-{label}/{title}.mp4")
+    if len(video) != 106 or len(packages) != 15:
+        raise ValueError("项目课文件数与课表不同")
+    return packages if bundles else video
+
+
+def inventory(classroom=False, route=False, route_video=False, route_packages=False):
+    if sum(map(bool, [classroom, route, route_video, route_packages])) > 1:
+        raise ValueError("请一次选择一份资源清单")
     manifest = ROUTE_MANIFEST if route else VOICE_MANIFEST if classroom else MANIFEST
+    exports = route_video or route_packages
+    if exports:
+        config = (ROOT / "web/route/index-data.js").read_text(encoding="utf-8")
+        allowed = export_paths(json.loads(config.split("=", 1)[1].strip().rstrip(";")), route_packages)
+        manifest = ROOT / ("docs/route-packages.tsv" if route_packages else "docs/route-video.tsv")
     result = {}
     with manifest.open(encoding="utf-8", newline="") as stream:
         for record in csv.DictReader(stream, delimiter="\t"):
@@ -32,7 +56,8 @@ def inventory(classroom=False, route=False):
                     or raw != path.as_posix() or raw in result or any(x.startswith(".") for x in path.parts)
                     or (classroom and not re.fullmatch(r"voice/ch[0-9]{2}\.m4a",raw))
                     or (route and not re.fullmatch(r"voice/[0-9]{2}\.m4a",raw))
-                    or (not classroom and not route and (raw.startswith("web/route/") or path.parts[0] not in {"web", "信息系统项目管理师"}
+                    or (exports and raw not in allowed)
+                    or (not exports and not classroom and not route and (raw.startswith("web/route/") or path.parts[0] not in {"web", "信息系统项目管理师"}
                             or (path.suffix not in {".m4a", ".mp4"} and raw != BOOK)))):
                 raise ValueError(f"清单路径无效或重复 {raw!r}")
             size, digest = int(record["bytes"]), record["sha256"]
@@ -41,6 +66,8 @@ def inventory(classroom=False, route=False):
             result[raw] = (size, digest)
     if route and set(result) != {f"voice/{i:02d}.m4a" for i in range(1, 77)}:
         raise ValueError("《小约的项目课》音轨清单与 76 集目录不符")
+    if exports and set(result) != allowed:
+        raise ValueError("项目课交付清单未包含全部预期文件")
     if not result:
         raise ValueError("缺少本地资源清单")
     return result
@@ -85,6 +112,8 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     group = cli.add_mutually_exclusive_group()
     group.add_argument("--route", action="store_true", help="核验小约的项目课 76 集音轨，默认目录为 web/route")
+    group.add_argument("--route-video", action="store_true", help="检查项目课 106 个 MP4，默认目录为 exports")
+    group.add_argument("--route-packages", action="store_true", help="检查项目课 15 个离线压缩包，默认目录为 exports")
     group.add_argument("--classroom", action="store_true", help="只处理独立课堂音轨。默认目标是仓库的 classroom 目录")
     cli.add_argument("--root", type=Path, default=None, help="检查或恢复到此项目根目录")
     cli.add_argument("--source", type=Path, help="完整原目录。默认只预检，配合 --copy 才复制")
@@ -94,15 +123,20 @@ def main():
     args = cli.parse_args()
     if args.copy and (not args.source or args.quick):
         cli.error("--copy 要求指定 --source，不能与 --quick 一起使用")
-    if (args.route or args.classroom) and args.include_book:
+    exports = args.route_video or args.route_packages
+    if (args.route or args.classroom or exports) and args.include_book:
         cli.error("独立课堂选项不能与 --include-book 一起使用")
     default = ROOT / "web/route" if args.route else ROOT / "classroom" if args.classroom else ROOT
+    if exports:
+        default = ROOT / "exports"
+        if args.copy and args.root is None:
+            default.mkdir(exist_ok=True)
     root = (args.root or default).resolve(strict=True)
     source = args.source.resolve(strict=True) if args.source else None
     counts = Counter()
     errors = []
     pending = 0
-    for raw, (size, digest) in inventory(args.classroom, args.route).items():
+    for raw, (size, digest) in inventory(args.classroom, args.route, args.route_video, args.route_packages).items():
         if raw == BOOK and not args.include_book:
             continue
         try:

@@ -59,8 +59,21 @@ function lenses(html){
  $('#find').click();$('#query').value='ＰＶ';$('#query').dispatchEvent(event('input'));
  $('#results a[href="#concept/144/220"]').click();assert.equal($('.lensStops [aria-pressed=true]').textContent,'PV');
  $('.crumbs a').click();assert($('#screening').hidden);
- assert.equal(v.currentTime,g.t);test.close();
- for(const [hash,title]of [['#concept/144/220','PV'],['#concept/001',null],['#concept/999',null],['#concept/144/777',null]]){
+ assert.equal(v.currentTime,g.t);
+ $('header a[href="#cases"]').click();
+ assert.equal(all('#lensPage .caseRow').length,191);
+ assert.equal(all('#conceptStage option').length,11);
+ $('#conceptQuery').value='第639页';$('#conceptQuery').dispatchEvent(event('input'));
+ assert.equal(all('#lensPage .caseRow').length,3);
+ $('#lensPage .caseRow').click();assert($('.caseQuestion'));assert.equal($('.caseOrigin a').hash,'#unit/21.3');
+ $('.caseFigure').click();assert($('.conceptExplanation.current'));
+ $('.caseQuestion summary').click();assert($('.caseQuestion details').open);
+ $('.caseOrigin a').click();assert($('#screening').hidden);
+ assert.equal(v.currentTime,films[73].parts.find(s=>s.c==='21.3').t);
+ $('#find').click();$('#query').value='提高折现率试算';$('#query').dispatchEvent(event('input'));
+ $('#results a[href="#case/188/3"]').click();assert.equal($('.lensStops [aria-pressed=true]').textContent,'提高折现率试算');
+ test.close();
+ for(const [hash,title]of [['#concept/144/220','PV'],['#concept/001',null],['#concept/999',null],['#concept/144/777',null],['#case/188/3','提高折现率试算'],['#case/001/777',null],['#case/999',null]]){
    const local=openPage(html,hash,null,true),{v,$}=local;
    if(hash.endsWith('999')||hash.endsWith('777')){
      assert($('#screening').hidden);assert.equal(v.getAttribute('src'),'视频/01.mp4')
@@ -78,6 +91,7 @@ function run(){
  assert.equal($('#name').textContent,'第 01 集　从二十分钟到五分钟');
  assert.equal($('#prev').disabled,true);
  let pieces=0,cc=0,terms=0,movies=0;
+ const cases=JSON.parse($('#data').textContent).cases;
  for(const [i,f] of films.entries()){
   if(i)$('#next').click();
   assert.equal($('#name').textContent,'第 '+f.id+' 集　'+f.title);
@@ -102,6 +116,7 @@ function run(){
   assert.equal(all('#termItems section').length,f.terms.length);
   const termLinks=all('#termItems .conceptTerm');
   assert.equal(termLinks.length,f.terms.length);
+  assert.deepEqual(all('#moreCases .caseMini a').map(a=>a.hash),cases.filter(row=>row.film.id===f.id).map(row=>'#case/'+row.key));
   const shortLinks=all('#paired .conceptRow').map(a=>a.hash);movies+=shortLinks.length;
   for(const [j,a]of all('#termItems a:not(.conceptTerm)').entries()){
     const g=f.terms[j];assert.equal(a.hash,'#film/'+f.id+'/'+g.t);assert(a.parentElement.textContent.includes(g.body));
@@ -149,7 +164,7 @@ function run(){
  timed.close();
  lenses(html);
  if(process.argv.includes('--lens')){console.log('MP4 合集中的概念辨析入口、页内跳转与回看检查通过');return}
- const merged=[],segments=[];
+ const merged=[],segments=[],extra=[];
  for(let i=1;i<=10;i++){
   const subset=openPage(generated('stage_films('+i+')'),'#film/98/0');
   const {films,stages,$}=subset;
@@ -163,9 +178,17 @@ function run(){
   micro.at(-1).click();assert($('.lensCanvas'));
   assert.equal($('.lensMove .primary').hash,'#film/'+films.at(-1).id);
   $('.lensMove .primary').click();assert($('#screening').hidden);assert($('#name').textContent.includes(films.at(-1).title));
+  $('header a[href="#cases"]').click();
+  assert.equal(subset.all('#conceptStage option').length,2);
+  const current=subset.all('#lensPage .caseRow');
+  assert(current.length);extra.push(...current.map(a=>a.hash));
+  current.at(-1).click();assert($('.caseQuestion details'));
+  assert.equal($('.lensMove .primary').hash,'#film/'+(i===10?'74':films.at(-1).id));
+  $('.caseOrigin a').click();assert($('#screening').hidden);
   merged.push(...films.map(f=>f.id));subset.close()
  }
+ assert.deepEqual(extra,cases.map(r=>'#case/'+r.key));
  assert.deepEqual(merged,films.map(f=>f.id));assert.deepEqual(segments,Array.from({length:189},(_,i)=>"#concept/"+String(i+1).padStart(3,"0")));
- console.log('本地影片目录通过 76 集、509 个章节、9,039 条字幕、189 段辨析、537 个术语与十个阶段包的路由、选集、答题、续看和检索检查。')
+ console.log('本地影片目录通过 76 集、509 个章节、9,039 条字幕、189 段辨析、191 段追问、537 个术语与十个阶段包的路由、选集、答题、续看和检索检查。')
 }
 run();

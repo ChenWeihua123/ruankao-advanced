@@ -15,9 +15,10 @@
 | 播放 | [动画绘制](../../web/route/movie.js)、[播放器](../../web/route/player.js)、[页面](../../web/route/course.js) | [每集时间线](../../web/route/films/)与本地编码的视频 |
 | 讲义与检索 | [索引生成](compile.cjs)、[术语源稿](terms.txt)、[术语索引](terms.cjs) | [讲义](../../web/route/notes/)、章节、页码、大纲、字幕和讲义正文检索 |
 | 概念辨析 | [问题与分镜](concepts.txt)、[组装脚本](concepts.cjs)、[算式绘图](../../web/route/lens-art.js)、[短片页](../../web/route/lens.js) | [189 段、557 步](../../信息系统项目管理师/小约的项目课/概念辨析短片.md)，537 个术语各有对应的动画步骤 |
+| 再问一步 | [情境、图解与追问](cases.txt)、[短片时间线](cases.cjs)、[计算图解](../../web/route/case-art.js) | [191 段、652 步](../../信息系统项目管理师/小约的项目课/再问一步.md)，对应教材每一节 |
 | 练习 | [本集一问](questions.txt)、[变式题](changes.txt)、[变式时间线](transfer.cjs)、[阶段任务](../../web/route/practice.js) | 581 道选择题、10 份实作和[可导出记录](../../web/route/notebook.js) |
 | 导学与纸质资料 | [导学](guide.cjs)、[手册插图](workbook.cjs)、[手册组版](workbook.py) | [教材对照](../../信息系统项目管理师/小约的项目课/教材内容对照表.md)、[阅读指南](../../信息系统项目管理师/小约的项目课/README.md)、[手册](../../web/route/workbook.pdf) |
-| 交付 | [编码](render.cjs)、[验片](verify.cjs)、[分阶段练习](drills.cjs)、[辨析短片](shorts.cjs)、[压缩与验证](package.py) | 76 集正课与选修、10 部独立练习、10 部辨析合集、字幕、选集页和校验码 |
+| 交付 | [编码](render.cjs)、[验片](verify.cjs)、[分阶段练习](drills.cjs)、[辨析短片](shorts.cjs)、[追问推演](cases-video.cjs)、[压缩与验证](package.py) | 76 集正课与选修、10 部独立练习、10 部辨析合集、10 部追问合集、字幕、选集页和校验码 |
 
 第 4 版的 24 章含 144 节、398 个三级子节。有子节的节按子节计，没有子节的节按整节计，共 402 个正文学习项。另计 24 组章末习题、3 项大纲补充、导入和毕业推演 4 段，共 433 段。每集再有一个结尾全景，MP4 内共 509 个章节标记。索引中的页码均为正文印刷页码。课程是讲解、举例与演练，材料不含教材扫描页。
 
@@ -93,7 +94,26 @@ python3 -B tools/route/package.py shorts
 python3 -B tools/route/package.py shorts --check
 ```
 
-[编码与验片](silent.cjs)供变式题和概念短片共用。均为无声字幕版，每秒 24 帧。单阶段可传入编号，如 `shorts.cjs export 2`。强制复核使用 `recheck`。检查片长、章节、画面连续性、全景、中文与算式，时间和字幕由同一帧号生成。正课、变式与概念短片分别计时，课堂和视频包中的对应内容相同。
+[编码与验片](silent.cjs)供变式题、概念短片及追问共用。均为无声字幕版，每秒 24 帧。单阶段可传入编号，如 `shorts.cjs export 2`。强制复核使用 `recheck`。检查片长、章节、画面连续性、全景、中文与算式，时间和字幕由同一帧号生成。正课、变式、概念短片与追问分别计时，课堂和视频包中的对应内容相同。
+
+## 再问一步
+
+[191 段推演](../../信息系统项目管理师/小约的项目课/再问一步.md)覆盖第四版 144 节。各节按实际讲授位置映射到第 01–74 集，同一节分散在不同集时有各自的提问。共 158 组集号与节号配对，含 24 组章末练习。短片合计 1 小时 51 分 47 秒，学员可在 252 处专门图解完成后暂停核算。每段配一道可自行核对的追问。
+
+[分镜](cases.txt)每段以教材编号、印刷页、全景关系、问题和结论开头。中间列出动作、标题、因果、小标签、字幕和可选绘图参数，末尾附追问与解释。修改时先运行 `node tools/route/cases.cjs`，再核查绘图位置、字体、例题和导学。保留旧的片段编号，以便已分享的地址继续可用。比如 `#case/188/3` 表示第 188 段的第三步。
+
+```bash
+node tools/route/cases.cjs --check
+node tools/route/proof-cases.cjs examples
+node tools/route/proof-cases.cjs diagrams assign cash mst regret
+node tools/route/testcases.cjs
+node --expose-gc tools/route/cases-video.cjs export
+node --expose-gc tools/route/cases-video.cjs check
+python3 -B tools/route/package.py cases
+python3 -B tools/route/package.py cases --check
+```
+
+[独立复算](testcases.cjs)覆盖现金流、赶工、挣值、运输、指派、资源分配和决策等例题。第四版第 639 页现金流题同时标注参考选项 A 与根据表中数值求得的约 25.79%。独立短片的练习与说明随离线目录提供，纯 MP4 不记录答题结果。
 
 ## 打包与分发
 
@@ -113,8 +133,19 @@ python3 -B tools/route/package.py all --check
 | `all` | 离线课堂、影片目录、影片合集与十个分阶段视频包 |
 | `drills` | 另行生成 `exports/小约的项目课-变式练习.zip` 及同名文件夹 |
 | `shorts` | 另行生成 `exports/小约的项目课-概念辨析.zip` 及同名文件夹 |
+| `cases` | 另行生成 `exports/小约的项目课-再问一步.zip` 及同名文件夹 |
 
-视频打包前要有对应集数的成品验片报告。压缩包先写入临时文件，全部文件通过 CRC 和 SHA-256 核对后再替换原包。使用 `--check` 复核既有压缩包。完整解压后打开各自的 `index.html`。完整目录与阶段目录都包含相应正课的变式题、概念辨析播放器和文字讲解。在仅使用媒体播放器的设备上可直接打开 MP4 或播放列表。二维码、原逐章讲义等外部入口需要联网和相应访问权限。
+视频打包前要有对应集数的成品验片报告。压缩包先写入临时文件，全部文件通过 CRC 和 SHA-256 核对后再替换原包。使用 `--check` 复核既有压缩包。完整解压后打开各自的 `index.html`。完整目录与阶段目录都包含相应正课的变式题、概念辨析、追问短片和文字讲解。在仅使用媒体播放器的设备上可直接打开 MP4 或播放列表。二维码、原逐章讲义等外部入口需要联网和相应访问权限。
+
+交付前用[验收脚本](release.py)检查各视频的成片报告、画面、字幕、章节与打包内容。`--ready` 只列出已按本版校验的文件。完整制作后使用 `--write` 汇总 106 个 MP4 和 15 个压缩包，并在 `exports/` 中生成交付校验码。需要复查时改用 `--check`，逐一读取包内文件比对。
+
+```bash
+python3 -B tools/route/release.py --ready
+python3 -B tools/route/release.py --write
+python3 -B tools/route/release.py --check
+python3 -B tools/validation/local_media.py --route-video
+python3 -B tools/validation/local_media.py --route-packages
+```
 
 ## 修改教材索引、讲义和练习
 
@@ -124,6 +155,7 @@ node tools/route/compile.cjs
 node tools/route/terms.cjs
 node tools/route/transfer.cjs
 node tools/route/concepts.cjs
+node tools/route/cases.cjs
 node tools/route/assets.cjs
 node tools/route/guide.cjs
 npm --prefix tools run test:route
