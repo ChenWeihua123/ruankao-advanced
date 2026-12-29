@@ -5,7 +5,7 @@ const clock=t=>[Math.floor(Math.max(t,0)/60),Math.floor(Math.max(t,0)%60)].map(n
 const $=(s,outer)=>outer.querySelector(s);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function build({film,box,prefs,icon,onTick,onFinish,onPref,onMarker,initial=0,auto=false}){
-  const id=film.id;
+  const id=film.id,welcome=id==='00';
   const btn=(k,g,t,size=20)=>'<button type="button" data-v="'+k+'" class="control" title="'+t+'" aria-label="'+t+'">'+icon(g,size)+'</button>';
   const d=film.duration;
   const speeds=[.65,.75,1,1.25,1.5,1.75,2];
@@ -13,20 +13,20 @@ function build({film,box,prefs,icon,onTick,onFinish,onPref,onMarker,initial=0,au
   box.innerHTML='<div class="screen" tabindex="0" aria-label="动画播放器，空格播放或暂停，左右方向键快退快进五秒">'+
     '<div class="canvasbox"><canvas width="1280" height="720" role="img" aria-label="小约的项目课 · '+safe(film.title)+'"></canvas>'+
     '<button type="button" class="tap" aria-label="播放"><span class="big-play">'+icon('play',36)+'</span></button>'+
-    '<div class="endPanel" hidden><b>本集看完了</b><div><button class="btn" data-v="again">'+icon('rotate-ccw',17)+'重播</button><button class="btn primary" data-v="test">'+icon('circle-help',17)+'做本集练习</button></div></div>'+
+    '<div class="endPanel" hidden><b>'+(welcome?'准备好接手项目了吗？':'本集看完了')+'</b><div><button class="btn" data-v="again">'+icon('rotate-ccw',17)+'重播</button><button class="btn primary" data-v="test">'+icon(welcome?'play':'circle-help',17)+(welcome?'进入第 01 集':'做本集练习')+'</button></div></div>'+
     '<div class="speedBubble" hidden></div></div>'+
     '<div class="currentCaption" aria-live="off" hidden></div>'+
     '<div class="controls"><div class="scrubber"><div class="marks">'+track+'</div><input type="range" name="position" min="0" max="'+d+'" step="0.01" value="0" aria-label="播放进度"></div>'+
     '<div class="bar">'+btn('toggle','play','播放',23)+btn('back','rotate-ccw','后退 5 秒')+btn('ahead','rotate-cw','前进 5 秒')+
     '<time class="elapsed">00:00</time><time class="total"> / '+clock(d)+'</time><div class="push"></div>'+
     '<label class="rate"><span>1×</span><select title="播放速度" aria-label="播放速度">'+speeds.map(x=>'<option value="'+x+'">'+x+'×</option>').join('')+'</select></label>'+
-    btn('mark','bookmark','添加时间标记')+btn('cc','captions','切换字幕',22)+btn('sound','volume-2','静音',21)+btn('full','maximize','全屏播放')+'</div></div>'+
+    (onMarker?btn('mark','bookmark','添加时间标记'):'')+btn('cc','captions','切换字幕',22)+btn('sound','volume-2','静音',21)+btn('full','maximize','全屏播放')+'</div></div>'+
     '<audio preload="metadata"></audio></div>'+
-    '<div class="fallback" role="status" hidden><span>本机未加载到讲解音轨，当前按原时序播放字幕动画。</span><button type="button" data-v="retry">重新加载讲解</button><a href="https://zhixu-pm-route.lattercroft2.chatgpt.site/#film/'+id+'">在线课堂</a></div>';
+    '<div class="fallback" role="status" hidden><span>本机未加载到讲解音轨，当前按原时序播放字幕动画。</span><button type="button" data-v="retry">重新加载讲解</button><a href="https://zhixu-pm-route.lattercroft2.chatgpt.site/#'+(welcome?'welcome':'film/'+id)+'">在线课堂</a></div>';
   function safe(s){return String(s).replace(/[<>&"]/g,'')}
   const find=s=>$(s,box),v=k=>find('[data-v="'+k+'"]');
   const video=find('.screen'),canvas=find('canvas'),tap=find('.tap'),audio=find('audio'),seek=find('input'),rate=find('select');
-  const ctx=canvas.getContext('2d',{alpha:false}),paint=TicketMovie.painter(ctx,Path2D);
+  const ctx=canvas.getContext('2d',{alpha:false}),paint=TicketMovie.painter(ctx,Path2D,false,welcome?window.RouteWelcomeArt:null);
   const signal=new AbortController();
   const bind=(el,ev,fn)=>el.addEventListener(ev,fn,{signal:signal.signal});
   let playing=false,wants=auto,lost=false,dragging=false,dragPlay=false,raf=0,ignore=false,ended=false;
@@ -153,7 +153,7 @@ function build({film,box,prefs,icon,onTick,onFinish,onPref,onMarker,initial=0,au
     if(k==='back'||k==='ahead'){const f=k==='ahead'?5:-5;seekTo(pos+f);flash((f>0?'+':'')+f+' 秒')}
     if(k==='sound'&&!lost){audio.muted=!audio.muted;onPref('muted',audio.muted);refresh()}
     if(k==='cc'){captions=!captions;onPref('captions',captions);flash(captions?'字幕已打开':'字幕已关闭');refresh();draw(true)}
-    if(k==='mark')onMarker(pos,cue(pos));
+    if(k==='mark'&&onMarker)onMarker(pos,cue(pos));
     if(k==='full')full();
     if(k==='again')seekTo(0,true);
     if(k==='test'){
@@ -190,7 +190,7 @@ function build({film,box,prefs,icon,onTick,onFinish,onPref,onMarker,initial=0,au
   bind(document,'keydown',e=>{
     if(e.defaultPrevented||document.querySelector('dialog[open]')||e.altKey||e.metaKey||e.ctrlKey||e.target.closest?.('input,select,textarea,button,a,[contenteditable]'))return;
     const name=({' ':'toggle',k:'toggle',ArrowLeft:'back',ArrowRight:'ahead',m:'sound',f:'full',c:'cc',b:'mark'})[e.key];
-    if(name){e.preventDefault();command(name)}
+    if(name&&(name!=='mark'||onMarker)){e.preventDefault();command(name)}
     if(e.key==='Escape'&&video.classList.contains('expanded'))full()
   });
   const observer=window.ResizeObserver?new ResizeObserver(()=>{if(!stale)draw(true)}):null;

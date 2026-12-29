@@ -7,8 +7,8 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {createHash}=require('node:crypto');
 const assert=require('node:assert/strict');
-const {setup}=require('./render.cjs');
-const {bookRoot,local,out,srt,media,packageRoot,selected,file}=require('./film.cjs');
+const {setupFilm,movieList}=require('./render.cjs');
+const {bookRoot,local,out,srt,media,packageRoot,file}=require('./film.cjs');
 const args=process.argv.slice(2);
 const cache=path.join(local,'verified');
 const video=path.join(packageRoot,'视频');
@@ -42,7 +42,9 @@ function prepare(id){
   }
   const src=file(id,'mp4',video),wav=file(id,'m4a',media);
   const sha256=hash(fs.readFileSync(src));
-  const signature=hash(JSON.stringify([6,sha256,hash(fs.readFileSync(wav)),hash(js),hash(cc),hash(fs.readFileSync(path.join(out,'movie.js')))]));
+  const inputs=[6,sha256,hash(fs.readFileSync(wav)),hash(js),hash(cc),hash(fs.readFileSync(path.join(out,'movie.js')))];
+  if(id==='00')inputs.push(hash(fs.readFileSync(path.join(out,'welcome-art.js'))));
+  const signature=hash(JSON.stringify(inputs));
   return {film,src,wav,sha256,signature}
 }
 async function verify(id){
@@ -64,7 +66,7 @@ async function verify(id){
   }
   const stream=audio(src);
   assert.equal(stream,audio(wav),'独立音轨与成品不同 '+id);
-  const ref=setup(v.width);
+  const ref=setupFilm(id,v.width);
   const inspection=await inspectFrames({id,src,width:v.width,fps,count,ref,cues:shotList(film,fps),paint:i=>ref.pen.draw(film,i/fps)});
   const result={id,sha256,signature,stream,bytes:fs.statSync(src).size,frames:count,duration:film.duration,
     chapters:chapters.length,subtitles:film.subs.length,...inspection};
@@ -127,7 +129,7 @@ async function inspectFrames({id,src,width,fps,count,ref,cues,paint}){
 module.exports={verify,prepare,shotList,inspectFrames};
 if(require.main===module)(async()=>{
   const opts=args.filter(v=>!v.startsWith('--'));
-  const list=selected(opts).filter(f=>!args.includes('--ready')||fs.existsSync(file(f.id,'mp4',video)));
+  const list=movieList(opts).filter(f=>!args.includes('--ready')||fs.existsSync(file(f.id,'mp4',video)));
   let total=0,samples=0,cc=0;
   for(const {id}of list){
     const a=await verify(id);total+=a.frames;samples+=a.compared;cc+=a.subtitles;

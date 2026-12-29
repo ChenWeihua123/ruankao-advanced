@@ -42,6 +42,53 @@ const run=src=>win.eval(read(src)+'\n//# sourceURL='+src);
 doc.head.append=function(s){const src=new URL(s.src);assert.equal(src.origin,win.location.origin);assert(/^\/route\/((films|notes)\/\d\d|search|read-index)\.js$/.test(src.pathname));run(src.pathname.slice(7));s.onload()};
 const set=(q,val,kind='input')=>{const el=$(q);assert(el);el.value=String(val);trigger(el,kind)};
 const ctrl=name=>'[data-v="'+name+'"]';
+async function opening(){
+ const index=win.RouteIndex,record=JSON.stringify(data());
+ await jump('#route');assert($('.banner a[href="#welcome"]'));
+ await jump('#welcome');assert($('#movie canvas'));
+ const f=win.RouteLessons['00'];
+ assert.equal(f.id,'00');assert.equal(f.duration,159.025);assert.equal(f.summary.steps.length,4);
+ assert.equal($('audio').getAttribute('src'),'voice/00.m4a');
+ assert.equal($('.fallback a').hash,'#welcome');
+ assert(!$(ctrl('mark')));assert.equal(all('.welcomeRow .clip').length,12);
+ assert.equal(all('.welcomeRow a').length,10);
+ const parts=f.nodes.flatMap(n=>n.steps.filter(x=>x.stage));
+ for(const step of parts){
+   const box=all('.welcomeRow')[step.stage-1];
+   const group=index.films.filter(g=>g.stage===step.stage);
+   const a=box.querySelector('a'),b=box.querySelector('button');
+   assert.equal(a.hash,'#film/'+group[0].id);assert.equal(b.dataset.seek,String(step.at));
+   assert.equal(a.textContent.trim(),group[0].id+'–'+group.at(-1).id);
+   click(b);await wait();assert.equal($('audio').currentTime,step.at);
+   assert(b.classList.contains('selected'));
+   assert.equal($('#now').textContent,step.title);
+ }
+ assert.equal(all('#transcript .cue').length,38);
+ for(const [i,b]of all('#transcript .cue').entries()){
+   click(b);assert.equal(Number(b.dataset.seek),f.subs[i][0]);
+   assert(b.classList.contains('selected'));
+ }
+ click(ctrl('toggle'));key('b');
+ assert.equal(JSON.stringify(data()),record);
+ for(const step of parts){
+   await jump('#welcome/'+step.stage);
+   assert.equal($('audio').currentTime,step.at);
+   assert.equal($('.welcomeRow .selected').dataset.seek,String(step.at))
+ }
+ await jump('#welcome/1e3');assert.equal($('audio').currentTime,0);
+ assert($('.welcomeAnswer summary')&&$('.welcomeAnswer a').hash==='#film/23');
+ trigger($('audio'),'error');assert(!$('.fallback').hidden);
+ click(ctrl('retry'));assert($('.fallback').hidden);
+ click('.tap');await wait();
+ trigger($('audio'),'ended');
+ assert(!$('.endPanel').hidden);assert($(ctrl('test')).textContent.includes('进入第 01 集'));
+ assert.equal(JSON.stringify(data()),record);
+ click(ctrl('test'));assert.equal(win.location.hash,'#film/01');
+ await jump('#film/01');assert($(ctrl('mark'))&&$('.variant'));assert(!$('.welcomeRow'));
+ await jump('#route');
+ assert.equal(JSON.stringify(data()),record);
+ console.log('导学 6 段、20 步、10 个阶段入口，38 条可跳转字幕。先导片和正课位置独立。')
+}
 async function reviewChecklist(){
  const index=win.RouteIndex;
  let rows=0,questions=0,practice=0;
@@ -552,12 +599,13 @@ async function visitAll(){
 }
 (async()=>{
  for(const tag of all('script[src]'))run(tag.getAttribute('src'));
+ if(process.argv.includes('--welcome')){await opening();assert.equal(errors.length,0);return}
  if(process.argv.includes('--sequence')){await sequenceTest();assert.equal(errors.length,0);return}
  if(process.argv.includes('--cases')){await caseTest();return}
  if(process.argv.includes('--concepts')){await conceptTest();return}
  if(!process.argv.includes('--practice'))await reviewChecklist();
  if(process.argv.includes('--review')){assert.equal(errors.length,0);return}
- if(!process.argv.includes('--practice'))await playTest();
+ if(!process.argv.includes('--practice')){await opening();await playTest();}
  await workbook();
  if(!process.argv.includes('--practice')){await conceptTest();await caseTest();await sequenceTest();await visitAll()}
  assert.equal(errors.length,0);

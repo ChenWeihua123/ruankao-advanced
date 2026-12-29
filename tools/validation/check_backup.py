@@ -97,6 +97,7 @@ def main():
               'tools/route/concepts.cjs','tools/route/concepts.txt','tools/route/silent.cjs','tools/route/shorts.cjs',
               'tools/route/proof-concepts.cjs','tools/route/shorts.html','tools/route/testshorts.cjs',
               'tools/route/cases.cjs','tools/route/cases.txt','tools/route/cases-video.cjs','tools/route/proof-cases.cjs',
+              'tools/route/welcome.py','tools/route/welcome.txt','tools/route/audit_audio.py','web/route/welcome-art.js',
               'tools/route/testcases.cjs','tools/route/release.py','tools/route/testrelease.py',
               'web/route/case-art.js','web/route/cases.js','信息系统项目管理师/小约的项目课/再问一步.md',
               'web/route/lens-art.js','web/route/lens.js','web/route/lens.css',
@@ -146,13 +147,14 @@ def main():
                 raise ValueError('独立课堂配音清单无效')
             local.update({'classroom/'+v:entry for v,entry in voice.items()})
             route=manifest(blob(proc,paths['docs/route-voice.tsv']))
-            expected={f'voice/{i:02d}.m4a' for i in range(1,77)}
+            expected={f'voice/{i:02d}.m4a' for i in range(77)}
             if set(route)!=expected or any(s<1 or not re.fullmatch('[0-9a-f]{64}',d) for s,d in route.values()):
-                raise ValueError('项目课音轨清单与 76 集目录不符')
+                raise ValueError('项目课音轨清单与先导片及 76 集目录不符')
             local.update({'web/route/'+v:entry for v,entry in route.items()})
             for item in expected:
                 num=PurePosixPath(item).stem
                 for pattern in ['web/route/films/{}.js','web/route/notes/{}.js','web/route/art/{}.webp','信息系统项目管理师/小约的项目课/字幕/{}.srt']:
+                    if num=='00' and ('/notes/' in pattern or '/art/' in pattern):continue
                     if pattern.format(num) not in paths:
                         raise ValueError('项目课缺少文件 '+pattern.format(num))
             exports=csv.DictReader(io.StringIO(blob(proc,paths['docs/local-exports.tsv']).decode()),delimiter='\t')

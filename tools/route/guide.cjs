@@ -139,7 +139,7 @@ function data(){
 }
 function mediaCheck({index,shots}){
   const rows=['sha256\tbytes\tpath'];let size=0;
-  for(const {id,duration}of shots){
+  for(const {id,duration}of [released("00"),...shots]){
     const p=file(id,'m4a',media),a=file(id,'audit.json');
     const bytes=fs.readFileSync(p);
     assert(bytes.subarray(4,8).toString()==='ftyp');
@@ -149,7 +149,7 @@ function mediaCheck({index,shots}){
     }else assert(fs.existsSync(path.join(root,'docs','route-voice.tsv')),'正式音轨还没有检查报告 '+id);
     size+=bytes.length;rows.push([digest(bytes),bytes.length,'voice/'+id+'.m4a'].join('\t'));
   }
-  assert.equal(rows.length,index.films.length+1);
+  assert.equal(rows.length,index.films.length+2);
   write(path.join(root,'docs','route-voice.tsv'),rows.join('\n'));return size
 }
 function guide(course){
@@ -248,9 +248,10 @@ function guide(course){
   }
   writeDoc('再问一步.md',workbook);
   const main=['# 小约的项目课','',
-    link('film/01/0','从第 01 集开始')+' · '+link('route','查看整条路线')+' · '+link('review','复习清单')+' · '+link('practice','做阶段实作')+' · [本地课堂](../../web/route/index.html) · [原逐章讲义视频](../趣味讲义-从入门到精通/README.md)','',
+    link('welcome','先看 2 分 39 秒导学')+' · '+link('film/01/0','从第 01 集开始')+' · '+link('route','查看整条路线')+' · '+link('review','复习清单')+' · '+link('practice','做阶段实作')+' · [本地课堂](../../web/route/index.html) · [原逐章讲义视频](../趣味讲义-从入门到精通/README.md)','',
     '三家公共图书馆共用一套预约服务，读者还是要排队。你有 12 周时间，让晚高峰平均等候从 20 分钟降到不超过 5 分钟。蓝色预约单“小约”每到一站，你来做一个决定。最后，拿出证据回答馆长，项目到底成功了吗？','',
     '## 怎样一集一集学','',
+    '第一次来，先看'+link('welcome','先做一次决定')+'，试算并行工期和平均等候时间。点十个阶段中的任意一个，可以回看先导片中对应的场景，或进入该阶段第一集。[先导片字幕](字幕/00.srt)另列，不计入正课时长。','',
     '1. 先看 01–05 集。用自己的话说明要改变谁的处境、谁能决定项目方向、何时判断做得好不好。',
     '2. 顺序学完 06–74 集。答完“本集一问”，再做下方的“换个条件”，用三步字幕动画核对新判断。回看不懂的镜头，展开“随课讲义”核对术语、图表、例子与练习。每个阶段再写一份实作。',
     '3. 到第 75 集，合上笔记，独立算偏差、判断变更、说明验收与移交的依据。第 76 集补充职业道德与专业英语，可单独选学。','',

@@ -1,10 +1,12 @@
 # 小约的项目课
 
-[从第 01 集开始](https://zhixu-pm-route.lattercroft2.chatgpt.site/#film/01/0) · [查看整条路线](https://zhixu-pm-route.lattercroft2.chatgpt.site/#route) · [复习清单](https://zhixu-pm-route.lattercroft2.chatgpt.site/#review) · [做阶段实作](https://zhixu-pm-route.lattercroft2.chatgpt.site/#practice) · [本地课堂](../../web/route/index.html) · [原逐章讲义视频](../趣味讲义-从入门到精通/README.md)
+[先看 2 分 39 秒导学](https://zhixu-pm-route.lattercroft2.chatgpt.site/#welcome) · [从第 01 集开始](https://zhixu-pm-route.lattercroft2.chatgpt.site/#film/01/0) · [查看整条路线](https://zhixu-pm-route.lattercroft2.chatgpt.site/#route) · [复习清单](https://zhixu-pm-route.lattercroft2.chatgpt.site/#review) · [做阶段实作](https://zhixu-pm-route.lattercroft2.chatgpt.site/#practice) · [本地课堂](../../web/route/index.html) · [原逐章讲义视频](../趣味讲义-从入门到精通/README.md)
 
 三家公共图书馆共用一套预约服务，读者还是要排队。你有 12 周时间，让晚高峰平均等候从 20 分钟降到不超过 5 分钟。蓝色预约单“小约”每到一站，你来做一个决定。最后，拿出证据回答馆长，项目到底成功了吗？
 
 ## 怎样一集一集学
+
+第一次来，先看[先做一次决定](https://zhixu-pm-route.lattercroft2.chatgpt.site/#welcome)，试算并行工期和平均等候时间。点十个阶段中的任意一个，可以回看先导片中对应的场景，或进入该阶段第一集。[先导片字幕](字幕/00.srt)另列，不计入正课时长。
 
 1. 先看 01–05 集。用自己的话说明要改变谁的处境、谁能决定项目方向、何时判断做得好不好。
 2. 顺序学完 06–74 集。答完“本集一问”，再做下方的“换个条件”，用三步字幕动画核对新判断。回看不懂的镜头，展开“随课讲义”核对术语、图表、例子与练习。每个阶段再写一份实作。

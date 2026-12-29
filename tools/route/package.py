@@ -53,7 +53,7 @@ def hash_stream(f):
 def voice():
     with (ROOT/'docs/route-voice.tsv').open(encoding='utf-8') as f:
         d={r['path']:(int(r['bytes']),r['sha256']) for r in csv.DictReader(f,delimiter='\t')}
-    assert set(d)=={'voice/'+f['id']+'.m4a' for f in FILMS}
+    assert set(d)=={'voice/'+f['id']+'.m4a' for f in FILMS}|{'voice/00.m4a'}
     return d
 
 def checked_video(f,audio):
@@ -66,6 +66,7 @@ def checked_video(f,audio):
     assert digest(video)==note['sha256']
     parts=[6,note['sha256'],audio['voice/'+k+'.m4a'][1],digest(WEB/'films'/(k+'.js')),
            digest(GUIDES/'字幕'/(k+'.srt')),digest(WEB/'movie.js')]
+    if k=='00':parts.append(digest(WEB/'welcome-art.js'))
     key=digest(json.dumps(parts,separators=(',',':')).encode())
     assert key==note['signature'],f'第 {k} 集在校验后更改，须重新检查'
     return video
@@ -121,7 +122,7 @@ def film_data(k):
     return json.loads(full[full.index('={')+1:].strip().rstrip(';'))
 
 def validate_web(data):
-    assert {'course.css','index.html','index-data.js','search.js','movie.js','practice.js','player.js','notebook.js','variant.js','variant.css','transfer.js','lens.js','concepts.js','lens-art.js','cases.js','case-art.js','lens.css','workbook.pdf','terms.js','read-index.js','brand.svg'}<=set(data)
+    assert {'welcome-art.js','films/00.js','course.css','index.html','index-data.js','search.js','movie.js','practice.js','player.js','notebook.js','variant.js','variant.css','transfer.js','lens.js','concepts.js','lens-art.js','cases.js','case-art.js','lens.css','workbook.pdf','terms.js','read-index.js','brand.svg'}<=set(data)
     assert set(re.findall(r'(?:href|src)="([^"#:]+)"',(WEB/'index.html').read_text(encoding='utf-8')))<=set(data)
     for k,(size,h)in voice().items():
         assert data[k].stat().st_size==size and digest(data[k])==h,k
@@ -156,7 +157,7 @@ def learner_notes(variant):
             s=s.replace('本地课堂','离线影片目录')
             s=re.sub(r'\]\('+re.escape(BASE)+r'#film/(\d{2})/([\d.]+)\)',r'](index.html#film/\1/\2)',s)
             s=s.replace(']('+BASE+'#unit/','](index.html#unit/').replace(']('+BASE+'#change/','](index.html#change/')
-            s=s.replace(']('+BASE+'#route)','](index.html)')
+            s=s.replace(']('+BASE+'#route)','](index.html)').replace(']('+BASE+'#welcome)','](视频/00.mp4)')
             s=s.replace(']('+BASE+'#case','](index.html#case')
             s=s.replace(']('+BASE+'#concept','](index.html#concept').replace(']('+BASE+'#term/','](index.html#term/')
         if name=='README.md':
@@ -164,7 +165,7 @@ def learner_notes(variant):
             s=s.replace('# 小约的项目课\n','# 小约的项目课\n\n'+intro+'\n',1)
         for url in URL.findall(s):
             path=url.split('#')[0]
-            assert not path.startswith(('.', '/')) and (path.startswith('https://')or path in lessons or path in {'workbook.pdf','index.html',''}or path.startswith('字幕/')),(name,url)
+            assert not path.startswith(('.', '/')) and (path.startswith('https://')or path in lessons or path in {'workbook.pdf','index.html','视频/00.mp4',''}or path.startswith('字幕/')),(name,url)
         links[name]=s.encode()
     assert len(links)==11
     return links
@@ -177,6 +178,7 @@ def info(online,films):
     text='小约的项目课   /   信息系统项目管理师   /   第 4 版学习路线\n\n'
     text+=f'本包包含第 {a} 至 {b} 集，共 {len(films)} 集。请将整个压缩包解压到本地文件夹，保持相对位置。\n'
     if online:
+        text+='本包另含 2 分 39 秒先导片。第一次来，可点首页的“先看导学”，从片里的难题跳到对应正课。\n'
         text+="""
 用现代浏览器打开 index.html。音轨、动画、随课讲义和练习都在包内，无须登录。
 从第 01 集开始。每一阶段结束后进入“三馆实作”，先答题再对照参考解法。第 75 集结束主线，第 76 集为选修。
@@ -185,6 +187,7 @@ def info(online,films):
 如果浏览器限制本地文件或 AAC 播放，完整解压后改用支持本地媒体的浏览器，或在 MP4 资料包中直接播放影片。
 """
     else:
+        if a=='01':text+='另含 视频/00.mp4 先导片，可直接打开，或从播放列表的第一项开始。\n'
         text+="""
 打开 index.html 选集、看视频和检索片内字幕。点小节名或字幕可跳到对应位置。
 每集都配有无声概念辨析短片。在本集下方或术语说明里点开，也可在“概念辨析”按关键词选看。
@@ -209,6 +212,7 @@ def web_files():
     validate_web(files)
     files.update(learner_notes('web'))
     files.update(srt_files(FILMS))
+    files['字幕/00.srt']=GUIDES/'字幕/00.srt'
     files[INFONAME]=info(True,FILMS)
     return files
 
@@ -246,10 +250,15 @@ def page(films):
         assert '</script' not in code.lower() and '</style' not in code.lower()
         assert template.count(token)==1
         template=template.replace(token,code)
+    if films[0]['id']=='01':
+        needle='<span id="duration" class="muted"></span>'
+        assert template.count(needle)==1
+        template=template.replace(needle,'<a class="btn" href="视频/00.mp4">先看导学 · 02:39</a>'+needle)
     return template.replace('__LIBRARY__',raw).encode()
 
 def projection(films):
     script=['#EXTM3U']
+    if films[0]['id']=='01':script.extend(['#EXTINF:159,先导 · 先做一次决定','视频/00.mp4'])
     for f in films:
         k=f['id']
         script.extend([f'#EXTINF:{round(f["duration"])},第 {k} 集 · '+f['title'],f'视频/{k}.mp4'])
@@ -257,6 +266,9 @@ def projection(films):
              '学习路线.m3u8':('\n'.join(script)+'\n').encode(),'workbook.pdf':WEB/'workbook.pdf'}
     content.update(srt_files(films))
     sources=voice()
+    if films[0]['id']=='01':
+        content['视频/00.mp4']=checked_video(film_data('00'),sources)
+        content['字幕/00.srt']=GUIDES/'字幕/00.srt'
     for f in films:
         k=f['id']
         content['视频/'+k+'.mp4']=checked_video(f,sources)

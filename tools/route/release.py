@@ -18,7 +18,7 @@ PACKAGES=DOCS/'route-packages.tsv'
 GROUPS={'变式练习':'drills','概念辨析':'shorts','再问一步':'cases-video'}
 MOVIE_KEYS=['sha256','bytes','path','title','frames','seconds','chapters','subtitles',
             'compared','mean_error','max_error','max_unchanged','subtitle_sha256']
-ZIP_KEYS=['sha256','bytes','path','entries','episodes','concepts','drills','cases']
+ZIP_KEYS=['sha256','bytes','path','entries','welcome','episodes','concepts','drills','cases']
 CUE=re.compile(r'(?m)^(\d+)\n\d\d:[0-5]\d:[0-5]\d,\d{3} --> \d\d:[0-5]\d:[0-5]\d,\d{3}\n')
 
 def tsv(fields,records):
@@ -50,7 +50,10 @@ def primary(f,audio):
     movie=film_data(k)
     assert movie['id']==k and movie['duration']==f['duration']
     assert re.fullmatch('SHA256=[a-f0-9]{64}',item['stream'])
-    assert f['title']==movie['title'] and f['codes']==[n['code']for n in movie['nodes']]
+    assert f['title']==movie['title']
+    if k=='00':
+        assert movie['stage']==0 and [s['stage']for n in movie['nodes']for s in n['steps']if s.get('stage')]==list(range(1,11))
+    else:assert f['codes']==[n['code']for n in movie['nodes']]
     return record(path,f['title'],GUIDES/'字幕'/(k+'.srt'),item,math.ceil(f['duration']*24),
                   len(movie['nodes'])+1,len(movie['subs']))
 
@@ -68,7 +71,7 @@ def extra(label,q):
 
 def videos(partial=False):
     rows=[];audio=voice();pending=[]
-    for f in FILMS:
+    for f in [film_data('00'),*FILMS]:
         k=f['id']
         if partial and not ((CACHE/(k+'.json')).is_file() and (PRODUCT/'视频'/(k+'.mp4')).is_file()):
             pending.append(k);continue
@@ -88,15 +91,16 @@ def videos(partial=False):
         print('本次按当前版本核对到',len(rows),'个视频。其余',len(pending),'个仍在制作或复核。')
         print('通过的文件',', '.join(q['path'].split('/')[-1].removesuffix('.mp4') for q in rows))
         return rows
-    assert len(set(r['path']for r in rows))==len(set(r['sha256']for r in rows))==len(rows)==106
-    for group,frames,caps,chapters in [(rows[:76],840134,9039,509),(rows[76:86],84549,456,76),(rows[86:96],158014,1013,189),(rows[96:],160961,1048,191)]:
+    assert len(set(r['path']for r in rows))==len(set(r['sha256']for r in rows))==len(rows)==107
+    for group,frames,caps,chapters in [(rows[:1],3817,38,7),(rows[1:77],840134,9039,509),(rows[77:87],84549,456,76),(rows[87:97],158014,1013,189),(rows[97:],160961,1048,191)]:
         assert sum(r['frames']for r in group)==frames
         assert sum(r['chapters']for r in group)==chapters
         assert sum(r['subtitles']for r in group)==caps
     return rows
 
 def packages(movies):
-    primary_map={r['path'][-6:-4]:r for r in movies[:76]}
+    assert movies[0]['path']==NAME+'/视频/00.mp4'
+    primary_map={r['path'][-6:-4]:r for r in movies[1:77]}
     mic=json.loads((ROOT/'web/route/concepts.js').read_text(encoding='utf-8').split('=',1)[1].strip().rstrip(';'))
     plans=[('离线课堂',OUT/(NAME+'-离线课堂.zip'),list(primary_map)),
            ('正课',OUT/(NAME+'-全套视频.zip'),list(primary_map))]
@@ -107,6 +111,7 @@ def packages(movies):
     plans.extend((label,OUT/(NAME+'-'+label+'.zip'),[])for label in GROUPS)
     rows=[];audio=voice()
     for kind,zfile,ids in plans:
+        welcome='01'in ids
         with ZipFile(zfile) as bundle:
             names=set(bundle.namelist())
             assert {'index.html',HASHES,'打开前请读.txt'}<=names
@@ -121,17 +126,23 @@ def packages(movies):
                 with bundle.open(name)as stream:
                     assert hash_stream(stream)==h,(zfile,name)
             mp4={}
+            if welcome:assert listing['字幕/00.srt']==movies[0]['subtitle_sha256']
             if kind=='正课':
                 mp4={'视频/'+k+'.mp4':primary_map[k]for k in ids}
+                if welcome:
+                    mp4['视频/00.mp4']=movies[0]
+                    assert '视频/00.mp4' in bundle.read('学习路线.m3u8').decode().splitlines()
+                    assert 'href="视频/00.mp4"' in bundle.read('index.html').decode()
                 assert all(listing['字幕/'+k+'.srt']==r['subtitle_sha256'] for k,r in primary_map.items() if k in ids)
                 assert '学习路线.m3u8'in names and 'workbook.pdf'in names
             elif kind=='离线课堂':
                 for p,(_,h)in audio.items():assert listing[p]==h
+                for p in ('welcome-art.js','films/00.js'):assert listing[p]==digest(ROOT/'web/route'/p)
                 assert {'concepts.js','cases.js','case-art.js','再问一步.md','workbook.pdf'} <= names
                 assert listing['cases.js']==digest(ROOT/'web/route/cases.js')
                 assert all(listing['字幕/'+k+'.srt']==r['subtitle_sha256']for k,r in primary_map.items())
             else:
-                mp4={Path(r['path']).name:r for r in movies[76:] if r['path'].startswith(NAME+'-'+kind+'/')}
+                mp4={Path(r['path']).name:r for r in movies[77:] if r['path'].startswith(NAME+'-'+kind+'/')}
                 assert all(listing[p[:-4]+'.srt']==r['subtitle_sha256']for p,r in mp4.items())
                 assert kind+'.m3u8'in names
             assert set(mp4)=={f for f in names if f.endswith('.mp4')}
@@ -144,7 +155,7 @@ def packages(movies):
                 assert data['cases']==[q for q in CASES if q['film']['id']in ids]
             count=len(names)-1
         rows.append(dict(sha256=digest(zfile),bytes=zfile.stat().st_size,path=zfile.relative_to(OUT).as_posix(),
-                         entries=count,episodes=len(ids),concepts=189 if kind=='概念辨析'else sum(q['film']['id']in ids for q in mic),
+                         entries=count,welcome=int(welcome),episodes=len(ids),concepts=189 if kind=='概念辨析'else sum(q['film']['id']in ids for q in mic),
                          cases=191 if kind=='再问一步'else sum(q['film']['id']in ids for q in CASES),
                          drills=76 if kind=='变式练习'else len(ids)))
         print('已读完',zfile.name,flush=True)

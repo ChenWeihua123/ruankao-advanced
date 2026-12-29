@@ -36,7 +36,7 @@ def main():
             if not standalone and name.startswith('web/route/'):
                 continue
             if args.route and name not in old:
-                parser.error('项目课按 01–76 集管理，发现未登记的音轨 '+name)
+                parser.error('项目课按先导片 00 和 01–76 集管理，发现未登记的音轨 '+name)
             if args.classroom and not re.fullmatch(r'voice/ch[0-9]{2}\.m4a',name):
                 parser.error('请先核对课堂音轨的路径和名称 '+name)
             if p.suffix not in ('.m4a','.mp4') or any(part.startswith('.') for part in Path(name).parts):

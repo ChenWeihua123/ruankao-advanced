@@ -16,16 +16,24 @@ function setup(width=1280,extraObjects=null) {
   const pen=Movie.painter(ctx,Path2D,true,extraObjects);
   return {canvas,ctx,pen}
 }
+function movieList(ids){
+  // 00 为独立先导片。它可以随成片导出，但不占用主线集号。
+  if(!ids.length)return [{id:'00'},...selected([])];
+  return ids.map(k=>k==='00'?{id:'00'}:selected([k])[0])
+}
+function setupFilm(id,width=1280){
+  return setup(width,id==='00'?require('../../web/route/welcome-art.js'):null)
+}
 function sample(id,secs){
   const film=stamp(id);
-  const {pen,canvas}=setup();
+  const {pen,canvas}=setupFilm(id);
   for(const sec of secs){
     pen.draw(film,+sec);fs.writeFileSync(path.join(proofs,id+'-'+sec+'.png'),canvas.toBuffer('image/png'));
   }
 }
 function sheet(id,items,w=480,cols=3){
   const film=stamp(id);
-  const {pen,canvas}=setup(w*2);
+  const {pen,canvas}=setupFilm(id,w*2);
   const h=w/16*9,thumb=createCanvas(w*cols,h*Math.ceil(items.length/cols)),ctx=thumb.getContext('2d');
   for(let i=0;i<items.length;i++){
     let t=items[i];
@@ -38,7 +46,7 @@ function sheet(id,items,w=480,cols=3){
 function frameSet(id){
   const film=stamp(id),t=[];
   for(const n of film.nodes) {
-    n.steps.forEach(({at},i)=>t.push(at+((n.steps[i+1]?.at??n.recap)-at)*.64));t.push(n.recap+3.9)
+    n.steps.forEach(({at},i)=>t.push(at+((n.steps[i+1]?.at??n.recap)-at)*.64));t.push(n.outro-.67)
   }
   t.push(film.duration-1);
   sheet(id,t,416,4)
@@ -69,7 +77,8 @@ async function render(id,options={}) {
       const record=[digest(fs.readFileSync(track)),fs.statSync(track).size,'voice/'+id+'.m4a'].join('\t');
       assert(fs.readFileSync(table,'utf8').split(/\r?\n/).includes(record),'请按 docs/route-voice.tsv 恢复本版音轨 '+id);
     }
-    fingerprint=digest(JSON.stringify({film,meta:meta(film),sources,version:1,audio:digest(fs.readFileSync(track)),width,fps,crf,preset}));
+    const art=id==='00'?digest(fs.readFileSync(path.join(out,'welcome-art.js'))):undefined;
+    fingerprint=digest(JSON.stringify({film,meta:meta(film),sources,art,version:1,audio:digest(fs.readFileSync(track)),width,fps,crf,preset}));
     if(exists(record)&&exists(target)){
       const {sha256,signature}=JSON.parse(fs.readFileSync(record));
       if(signature===fingerprint&&sha256===digest(fs.readFileSync(target))){
@@ -84,7 +93,7 @@ async function render(id,options={}) {
   args.push('-c:v','libx264','-threads',String(threads),'-preset',preset,'-crf',String(crf),'-profile:v','high','-g',String(fps*3),'-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-vf','scale=in_range=full:out_range=tv:out_color_matrix=bt709','-movflags','+faststart',temp);
   console.log(new Date().toISOString(),id,film.title,frames+' 帧');
   const ff=spawn('ffmpeg',args,{stdio:['pipe','ignore','inherit']}),exit=once(ff,'exit');
-  const {pen,canvas}=setup(width),start=Date.now();
+  const {pen,canvas}=setupFilm(id,width),start=Date.now();
   for(let i=0;i<frames;i++){
     pen.draw(film,i/fps);
     if(!ff.stdin.write(canvas.data()))await once(ff.stdin,'drain');
@@ -106,13 +115,13 @@ async function render(id,options={}) {
   fs.renameSync(temp,target);
   console.log(id,'完成',frames+' 帧',Math.round(1000*frames/(Date.now()-start))+' fps',fs.statSync(target).size+' 字节')
 }
-module.exports={setup,proofs,sample,sheet,render,frameSet};
+module.exports={setup,setupFilm,movieList,proofs,sample,sheet,render,frameSet};
 if(require.main===module){
   const [task,...params]=process.argv.slice(2);
   if(task==='frames')sample(params[0],params.slice(1));
-  else if(task==='sheet')for(const f of selected(params))frameSet(f.id);
+  else if(task==='sheet')for(const f of movieList(params))frameSet(f.id);
   else if(task==='props')sheet('01',[...require('./story.cjs').actions],288,7);
   else if(task==='test')render('01',{clip:parseFloat(params[0]||15),shot:file('proof','mp4',proofs)}).catch(e=>{console.error(e);process.exitCode=1});
-  else if(task==='export')(async()=>{for(const f of selected(params)){await render(f.id)}})().catch(e=>{console.error(e);process.exitCode=1});
+  else if(task==='export')(async()=>{for(const f of movieList(params)){await render(f.id)}})().catch(e=>{console.error(e);process.exitCode=1});
   else throw Error('选项需要用 frames、sheet、props、test 或 export')
 }

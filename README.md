@@ -10,11 +10,11 @@
 
 ## 小约的项目课 · 按项目决策学全书
 
-[进入独立课堂](https://zhixu-pm-route.lattercroft2.chatgpt.site/) · [从第 01 集开始](https://zhixu-pm-route.lattercroft2.chatgpt.site/#film/01/0) · [做第一份实作](https://zhixu-pm-route.lattercroft2.chatgpt.site/#practice/1) · [本地入口](web/route/index.html)
+[进入独立课堂](https://zhixu-pm-route.lattercroft2.chatgpt.site/) · [2 分 39 秒导学](https://zhixu-pm-route.lattercroft2.chatgpt.site/#welcome) · [从第 01 集开始](https://zhixu-pm-route.lattercroft2.chatgpt.site/#film/01/0) · [做第一份实作](https://zhixu-pm-route.lattercroft2.chatgpt.site/#practice/1) · [本地入口](web/route/index.html)
 
 三家图书馆共用预约服务，为什么读者还得排 20 分钟？跟着蓝色预约单“小约”，用 12 周把晚高峰平均等候时间降到 5 分钟以内。先约定成功的标准，再做立项、范围、排期、预算与技术决策，最后用试运行数据决定能否验收。
 
-第一次学，按 10 个阶段顺序看 01–75 集。第 75 集独立复盘，第 76 集选学职业道德和专业英语。全套 9 小时 43 分 24 秒。每集先答一道情境题，再看条件改变后答案是否相同。提交后跟着三步字幕动画核对判断。每阶段写一份项目记录。学习进度、错题和笔记可在浏览器里备份。
+第一次学，点“先看导学”，先试算并行工期和两家馆的平均等候时间。再按 10 个阶段顺序看 01–75 集。第 75 集独立复盘，第 76 集选学职业道德和专业英语。全套 9 小时 43 分 24 秒。每集先答一道情境题，再看条件改变后答案是否相同。提交后跟着三步字幕动画核对判断。每阶段写一份项目记录。学习进度、错题和笔记可在浏览器里备份。
 
 想多看一遍推导，点“看配套短片”。先看本集容易混淆的概念，再跟着小约解题。勾选“连播本集短片”会在本集最后一段停下，点“做本集两道题”就能检验理解。
 

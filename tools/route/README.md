@@ -10,6 +10,7 @@
 
 | 修改范围 | 原始输入与处理 | 生成物 |
 | --- | --- | --- |
+| 先导片 | [练习与分镜](welcome.txt)、[音轨组装](welcome.py)、[道具](../../web/route/welcome-art.js) | [00 号时间线](../../web/route/films/00.js)独立于 76 集主线和选修，从十个导学场景进入正课 |
 | 全书与路线 | [教材课程数据](../rendering/pmpro/deep/plain/)、[编号展开](plan.cjs)、[学习路线](itinerary.txt)、[全景道具](recaps.txt) | 10 个学习阶段及 1 集选修 |
 | 分镜与讲解 | [分镜](lessons/)、[各章实作场景](workshop.txt)、[讲解细节](depth.cjs)、[标注](focus.txt)、[步骤节奏](beats.txt) | 时间线中的镜头、动作、图表、计算与讲解 |
 | 播放 | [动画绘制](../../web/route/movie.js)、[播放器](../../web/route/player.js)、[页面](../../web/route/course.js) | [每集时间线](../../web/route/films/)与本地编码的视频 |
@@ -18,7 +19,7 @@
 | 再问一步 | [情境、图解与追问](cases.txt)、[短片时间线](cases.cjs)、[计算图解](../../web/route/case-art.js) | [191 段、652 步](../../信息系统项目管理师/小约的项目课/再问一步.md)，对应教材每一节 |
 | 练习 | [本集一问](questions.txt)、[变式题](changes.txt)、[变式时间线](transfer.cjs)、[阶段任务](../../web/route/practice.js) | 581 道选择题、10 份实作和[可导出记录](../../web/route/notebook.js) |
 | 导学与纸质资料 | [导学](guide.cjs)、[手册插图](workbook.cjs)、[手册组版](workbook.py) | [教材对照](../../信息系统项目管理师/小约的项目课/教材内容对照表.md)、[阅读指南](../../信息系统项目管理师/小约的项目课/README.md)、[手册](../../web/route/workbook.pdf) |
-| 交付 | [编码](render.cjs)、[验片](verify.cjs)、[分阶段练习](drills.cjs)、[辨析短片](shorts.cjs)、[追问推演](cases-video.cjs)、[压缩与验证](package.py) | 76 集正课与选修、10 部独立练习、10 部辨析合集、10 部追问合集、字幕、选集页和校验码 |
+| 交付 | [编码](render.cjs)、[验片](verify.cjs)、[分阶段练习](drills.cjs)、[辨析短片](shorts.cjs)、[追问推演](cases-video.cjs)、[压缩与验证](package.py) | 先导片、76 集正课与选修、10 部独立练习、10 部辨析合集、10 部追问合集、字幕、选集页和校验码 |
 
 第 4 版的 24 章含 144 节、398 个三级子节。有子节的节按子节计，没有子节的节按整节计，共 402 个正文学习项。另计 24 组章末习题、3 项大纲补充、导入和毕业推演 4 段，共 433 段。每集再有一个结尾全景，MP4 内共 509 个章节标记。索引中的页码均为正文印刷页码。课程是讲解、举例与演练，材料不含教材扫描页。
 
@@ -45,11 +46,12 @@ python3 -B tools/validation/local_media.py --route
 ROUTE_RELEASE=1 node tools/route/guide.cjs --check
 ```
 
-[语音摘要](../../docs/route-voice.tsv)逐条列出 76 个 M4A 的 SHA-256 和字节数。复制命令只补齐缺项，已存在但摘要不同的文件需要先核对。发布版所有影片可以从这组音频和仓库内时间线重新渲染。
+[语音摘要](../../docs/route-voice.tsv)逐条列出先导片和 76 集的 77 个 M4A 的 SHA-256 和字节数。复制命令只补齐缺项，已存在但摘要不同的文件需要先核对。发布版所有影片可以从这组音频和仓库内时间线重新渲染。
 
 课堂和离线影片目录用[同一个短片播放器](../../web/route/lens.js)，在每集内按概念辨析、再问一步、回到两道题的顺序学习。只在播放到结尾或手动确认时记录短片看完，点步骤、查术语或拖动滑块不会写入。勾选连播仅限本集。网页版学习记录的 `clips` 字段以完整短片路径作为键，导入旧记录时默认为空。离线影片的进度按包保存。
 
 ```bash
+node tools/route/testweb.cjs --welcome
 node tools/route/testweb.cjs --sequence
 node tools/route/testoffline.cjs --sequence
 ```
@@ -59,6 +61,7 @@ node tools/route/testoffline.cjs --sequence
 ```bash
 export ROUTE_RELEASE=1
 node tools/route/render.cjs frames 01 0 4.5 32.6
+node tools/route/render.cjs sheet 00
 node tools/route/render.cjs sheet 01
 node tools/route/qa-frames.cjs
 node --expose-gc tools/route/render.cjs export 01
@@ -73,6 +76,8 @@ node --expose-gc tools/route/verify.cjs
 ```
 
 输出目录为 `exports/小约的项目课/视频/`。默认 1920×1080、24 帧每秒、H.264 High、BT.709、AAC 单声道。每集带章节标记与画面内中文字幕，独立的 [SRT](../../信息系统项目管理师/小约的项目课/字幕/) 可检索。默认复用指纹与摘要都匹配的成片。编码未结束时可以使用 `verify.cjs --ready` 仅检查已有影片。指定 `--fresh` 可忽略本地验片报告。
+
+先导片编号为 `00`。首次进入 `#welcome`，点阶段名即可回看对应的演示。`#welcome/4` 直接定位第 4 阶段。点集号转入正课。导学片长 2 分 39 秒，未计入 76 集的时长、进度或题库。完整影片包和阶段一都含 `视频/00.mp4` 与 `字幕/00.srt`。使用 `render.cjs export 00`、`verify.cjs 00` 可单独制作与验收。
 
 验片检查每帧能否解码、异常亮度及连续静止画面，核对音频解码结果与原 M4A、字幕时序、章节起止、帧率和时长。每条字幕中点、动作和转场等关键帧还会与相同时间的课程绘图做像素比较。报告写入 `tools/local/route/verified/`。不同平台和 FFmpeg 版本可能产生字节不同的成片，请先看本次验片结果。
 
@@ -133,7 +138,7 @@ python3 -B tools/route/package.py all --check
 
 | 子命令 | 生成位置与用途 |
 | --- | --- |
-| `web` | `exports/小约的项目课-离线课堂.zip`，含 76 条语音和浏览器端动画、讲义、变式题、实作与手册 |
+| `web` | `exports/小约的项目课-离线课堂.zip`，含 77 条语音和浏览器端动画、讲义、变式题、实作与手册 |
 | `stage 1 2` | `exports/分阶段视频/`，只生成第一、二阶段。省略编号生成十包 |
 | `folder` | `exports/小约的项目课/`，补齐本地选集、章节、字幕、全书对照与播放列表 |
 | `video` | 在目录以外生成 `exports/小约的项目课-全套视频.zip`。超过 4 GiB 的包需要支持 ZIP64 的解压工具和文件系统 |
@@ -144,7 +149,7 @@ python3 -B tools/route/package.py all --check
 
 视频打包前要有对应集数的成品验片报告。压缩包先写入临时文件，全部文件通过 CRC 和 SHA-256 核对后再替换原包。使用 `--check` 复核既有压缩包。完整解压后打开各自的 `index.html`。完整目录与阶段目录都包含相应正课的变式题、概念辨析、追问短片和文字讲解。在仅使用媒体播放器的设备上可直接打开 MP4 或播放列表。二维码、原逐章讲义等外部入口需要联网和相应访问权限。
 
-交付前用[验收脚本](release.py)检查各视频的成片报告、画面、字幕、章节与打包内容。`--ready` 只列出已按本版校验的文件。完整制作后使用 `--write` 汇总 106 个 MP4 和 15 个压缩包，并在 `exports/` 中生成交付校验码。需要复查时改用 `--check`，逐一读取包内文件比对。
+交付前用[验收脚本](release.py)检查各视频的成片报告、画面、字幕、章节与打包内容。`--ready` 只列出已按本版校验的文件。完整制作后使用 `--write` 汇总 107 个 MP4 和 15 个压缩包，并在 `exports/` 中生成交付校验码。需要复查时改用 `--check`，逐一读取包内文件比对。
 
 ```bash
 python3 -B tools/route/release.py --ready
@@ -180,7 +185,9 @@ python3 -B tools/route/checkbook.py "/路径/信息系统项目管理师第四�
 
 ## 讲解制作资料
 
-目前的发布音轨有 431 段新录制的合成讲解和 1,058 处原逐章课堂选段。第 22 集的 13.4.1 与第 66 集的 23.1.2 分别留出约半分钟进行查验人数试算、岗位职责判断。两个片段按字幕与屏幕倒计时作答，随后继续语音讲解。术语优先核对文字。
+先导片使用六段新合成的旁白。从 `tools/local/route/welcome/` 读取原始录音和分句对齐记录。第 2、4 段各用同一讲师的正课片语复核读音，第 6 段结尾使用重读的台词。`python3 -B tools/route/welcome.py` 仅在具备这些制作资料的环境装配。常规 MP4 导出无须重做这一步。
+
+76 集的发布音轨有 431 段新录制的合成讲解和 1,058 处原逐章课堂选段。第 22 集的 13.4.1 与第 66 集的 23.1.2 分别留出约半分钟进行查验人数试算、岗位职责判断。两个片段按字幕与屏幕倒计时作答，随后继续语音讲解。术语优先核对文字。
 
 已有成片或 M4A 时，无需重建这些中间件。维护讲稿和声音时，保留 `tools/local/route/` 下的录音及校对数据。原讲义音轨位置默认是 `classroom/voice/`。本机对齐工具还用到 NumPy、pypinyin、sherpa-onnx 与配套的中文识别模型。参考 [listen.py](listen.py)、[bank.py](bank.py)、[dialogue.py](dialogue.py)、[refine.py](refine.py)、[master.py](master.py)。[录音选择](takes.json)和[剪辑记录](decisions.json)只描述取材位置、边界及核对数据。它们无法单独恢复缺失的录音。
 

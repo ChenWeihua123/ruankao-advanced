@@ -14,7 +14,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory web
 
 ## 小约的项目课
 
-可直接打开 [web/route/index.html](web/route/index.html)，或使用上方服务进入[第一集](http://127.0.0.1:8000/route/#film/01/0)。初次观看使用默认顺序。按小节定位可试 [10.7.2](http://127.0.0.1:8000/route/#unit/10.7.2)，完成后进入[阶段实作](http://127.0.0.1:8000/route/#practice)。[第 4 版对照表](信息系统项目管理师/小约的项目课/教材内容对照表.md)附各学习项的集号与分秒。
+可直接打开 [web/route/index.html](web/route/index.html)，或使用上方服务进入[第一集](http://127.0.0.1:8000/route/#film/01/0)。初次观看可先打开[先导片](http://127.0.0.1:8000/route/#welcome)，点阶段名定位演示，点集号进入正课。按小节定位可试 [10.7.2](http://127.0.0.1:8000/route/#unit/10.7.2)，完成后进入[阶段实作](http://127.0.0.1:8000/route/#practice)。[第 4 版对照表](信息系统项目管理师/小约的项目课/教材内容对照表.md)附各学习项的集号与分秒。
 
 搜索“RBS”可以区分资源分解结构和风险分解结构。打开[术语索引](https://zhixu-pm-route.lattercroft2.chatgpt.site/#glossary)可按章筛选。[第 23 集的变式](https://zhixu-pm-route.lattercroft2.chatgpt.site/#change/23)会在提交后演示共同活动缩短一天的影响。同步更新课程时，保留 `terms.js`、`read-index.js`、`transfer.js` 和 `variant.*`。
 
@@ -24,7 +24,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory web
 
 测试本集连播时，打开[第 01 集](https://zhixu-pm-route.lattercroft2.chatgpt.site/#film/01)的“看配套短片”，勾选“连播本集短片”。两段概念辨析后接两段推演，最后一段停住。点“做本集两道题”，应回到第 01 集的题目。到复习清单检查短片的独立进度。点步骤、拖动时间轴和看答案不应写入看完标记。
 
-新克隆含时间线、字幕、动画、笔记与自测数据，可无声学习。语音需要按[恢复说明](Instrucation.md#小约的项目课)补齐，完整离线课堂包解压后已包含 76 条音轨。分发给学员时使用独立项目课包，勿将个人笔记或生成中间件打进课堂。
+新克隆含时间线、字幕、动画、笔记与自测数据，可无声学习。语音需要按[恢复说明](Instrucation.md#小约的项目课)补齐，完整离线课堂包解压后已包含先导片与 76 集的全部音轨。分发给学员时使用独立项目课包，勿将个人笔记或生成中间件打进课堂。
 
 ## 独立课堂
 

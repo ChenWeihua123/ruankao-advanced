@@ -636,3 +636,15 @@ mark{background:#ffe799;color:#503716;border-radius:3px}
  .reviewNext .btn{width:100%}
 }
 @media(max-width:365px){.reviewGo .icon{display:none}.reviewButtons{grid-template-columns:1fr}.reviewButtons .reviewGo{flex-direction:row;align-items:center}.reviewButtons .reviewGo>span:last-child{width:auto}}
+
+/* 先导片里，左边按演示时间回看，右边的集号进入正课。 */
+.welcomeHint{padding:13px 15px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+.welcomeRow{display:flex;align-items:center;gap:4px}
+.welcomeRow .clip{flex:1;min-width:0;padding:10px 8px;gap:7px}
+.welcomeRow a{display:flex;align-items:center;justify-content:center;flex:none;min-height:43px;min-width:62px;border-radius:11px;color:var(--blue);font-size:13px;font-weight:600}
+.welcomeRow a:hover{background:var(--soft)}
+.welcomeRow .dot .icon{display:block}
+.welcomeAnswer{margin-top:13px}
+.welcomeAnswer summary{cursor:pointer;color:var(--blue);font-weight:650}
+.welcomeAnswer p,.welcomeAnswer .line{margin-top:13px}
+@media(max-width:370px){.welcomeRow .clip time{display:none}.welcomeRow .clip{gap:5px}.welcomeRow a{min-width:55px}}

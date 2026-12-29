@@ -107,7 +107,7 @@ function home(selected){
   const hero='<section class="banner"><img class="illustration" src="art/banner.webp" alt="蓝色预约单小约在三座图书馆之间送书">'+
     '<div class="bannerCopy"><p class="eyebrow">'+icon('graduation-cap',20)+'信息系统项目管理师 · 第 4 版</p><h1>小约的项目课</h1>'+
     '<p class="story">书已约好，取书还要等 20 分钟。<br>跟着一张预约单，用 12 周把三馆平均等候时间缩短到 5 分钟。</p>'+
-    '<div class="line">'+btn(address(f),copy,'play','primary lg')+href('#book','按教材查找')+'</div></div></section>';
+    '<div class="line">'+btn(address(f),copy,'play','primary lg')+'<a class="link" href="#welcome">'+icon('circle-play',18)+'先看导学 · 02:39</a></div></div></section>';
   const rail='<aside class="rail card"><div class="railTitle"><h2>学习路线</h2>'+href('#practice','阶段实作')+'</div><nav aria-label="学习阶段">'+join(S,s=>{
     const g=inStage(s.id),done=count(g)===g.length;
     return '<a class="station'+(s.id===11?' extra':'')+(done?' done':'')+(s.id===n?' active" aria-current="step':'')+'" href="#stage/'+s.id+'"><span class="num">'+(done?icon('check',16):s.id===11?'+':pad(s.id))+'</span><b>'+esc(s.name)+'</b><small>'+g.length+' 集</small></a>'
@@ -652,11 +652,58 @@ async function restore(file){
   }catch(e){toast('请选用本课程导出的 JSON 备份')}
   function countWith(x){return F.filter(f=>x.progress[f.id]?.done).length}
 }
+function welcome(film,part){
+  const stages=film.nodes.flatMap(n=>n.steps.filter(s=>s.stage));
+  const shots=[...stages,{title:'怎样使用这门课',at:film.nodes.at(-1).steps[0].at},
+    {title:'交接前的四个问题',at:film.summary.at}];
+  const first=part&&/^([1-9]|10)$/.test(part)?stages[+part-1].at:0;
+  const start=btn('#film/01','进入第 01 集','play','primary');
+  const list=join(shots,(s,i)=>{
+    const stage=S[i],group=i<10?inStage(stage.id):null;
+    return '<div class="welcomeRow"><button class="clip" data-seek="'+s.at+'"><span class="dot">'+
+      (group?pad(stage.id):icon(i===10?'book-open':'flag',15))+'</span><span><b>'+esc(group?stage.name:s.title)+
+      '</b><span class="micro">'+(group?esc(s.title):i===10?'看片、答题和阶段实作':'回看全景')+
+      '</span></span><time>'+clock(s.at)+'</time></button>'+
+      (group?'<a href="'+address(group[0])+'" aria-label="'+esc(stage.name)+'，从第 '+group[0].id+' 集学起">'+
+        group[0].id+'–'+group.at(-1).id+icon('chevron-right',15)+'</a>':'')+'</div>'
+  });
+  main.innerHTML='<nav class="line crumbs" aria-label="位置"><a href="#route">学习路线</a>'+icon('chevron-right',15)+'<span>先导片</span></nav>'+
+    '<div class="filmTitle"><h1><span class="num">导学</span>'+esc(film.title)+'</h1><p class="muted">'+esc(film.question)+'</p></div>'+
+    '<div class="studio"><div class="view"><div id="movie"></div><div class="pair controlFoot"><div class="line">'+
+    '<span class="signal"></span><span id="now"></span></div><div class="line">'+href('#about','学习指南')+start+'</div></div></div>'+
+    '<aside class="card contents"><div class="boxhead"><h2>'+icon('route',20)+'十个学习阶段</h2><span class="micro">'+clock(film.duration)+'</span></div>'+
+    '<div class="clipList" id="clipList">'+list+'</div><p class="welcomeHint">点阶段名回看导学片段，点集号进入正课。</p></aside></div>'+
+    '<div class="under"><section class="card transcript"><div class="boxhead"><h2>逐句回看</h2><label><input type="checkbox" name="follow" checked>自动跟随</label></div>'+
+    '<div id="transcript">'+join(film.subs,v=>goBtn(v))+'</div></section>'+
+    '<aside class="after"><div class="card pad"><h3>试着独立复算</h3><p>如果清洗数据改成 5 天，其余条件不变，联调最早哪天结束？</p>'+
+    '<details class="welcomeAnswer"><summary>核对推导</summary><p>第 5 天结束时，两边才都完成。再用 2 天联调，最早在第 7 天结束。多出的 2 天清洗工作把总工期推迟了 1 天。</p>'+
+    '<div class="line">'+btn('#film/23','去第 23 集算关键路径','circle-play','soft sm')+'</div></details></div>'+
+    '<div class="card pad"><h3>回到最初的问题</h3><p>三家馆按时换了系统。要说项目成功，还缺哪份证据？</p><div class="line">'+
+    href('#film/01','跟小约去晚高峰看看')+'</div></div></aside></div>';
+  const parts=all('.welcomeRow .clip'),cues=all('#transcript .cue');
+  let active=-1,caption=-1;
+  function show(t,cc,playing,force){
+    const i=Math.max(0,shots.findLastIndex(s=>t>=s.at));
+    if(i!==active){
+      parts[active]?.classList.remove('selected');parts[i].classList.add('selected');
+      if(i||active>=0)follow(parts[i],$('#clipList'),true);
+      active=i;$('#now').textContent=shots[i].title
+    }
+    if(cc!==caption){
+      cues[caption]?.classList.remove('selected');cues[cc]?.classList.add('selected');
+      if(cc>=0&&$('input[name=follow]').checked)follow(cues[cc],$('#transcript'),force);
+      caption=cc
+    }
+  }
+  player=RoutePlayer.build({film,box:$('#movie'),prefs:user.prefs,icon,onTick:show,onPref:setPref,onFinish:()=>{},initial:first});
+  $('#movie').addEventListener('episode-test',()=>{location.hash='#film/01'});
+  $('input[name=follow]').addEventListener('change',e=>{if(e.target.checked)follow(cues[caption],$('#transcript'),true)})
+}
 function about(){
   main.innerHTML=heading('怎样学这门课','一张预约单从读者手机出发，穿过三家图书馆，直到取书和复盘。')+
   '<div class="card pad copy guide"><h2>先看结果，再追到每个决定</h2>'+
   para('三馆给了团队 12 周，要把平均等候时间从 20 分钟降到 5 分钟以内。第 01 集先看项目成败，接着倒推谁来负责、系统怎样建、钱和时间怎样用。最后回到同一条队伍，核查承诺是否兑现。')+
-  '<div class="line">'+btn('#film/01','从第 01 集开始','play','primary')+btn('#stage/10','看毕业推演所在阶段','flag')+'</div>'+
+  '<div class="line">'+btn('#film/01','从第 01 集开始','play','primary')+btn('#welcome','看先导片 · 02:39','circle-play','soft')+btn('#stage/10','看毕业推演所在阶段','flag')+'</div>'+
   '<h2>看一集，做一个决定</h2><ol class="numbered"><li>先读片头的问题，试着给出自己的判断。</li><li>跟着小约移动，观察每一步的动作。镜头拉远时，尝试用自己的话把箭头连起来。</li><li>答完“本集一问”，接着做下方的“换个条件”。第二题会改变一个关键条件。提交后用三步字幕动画复盘，点“看全景”可以直接看结论。两道题都会记入学习记录。</li><li>有疑问就回看片段，展开随课讲义，继续做对应的情境题和随堂题。</li><li>学到第 75 集，独立复盘项目。第 76 集补充职业道德与专业英语。</li></ol>'+
   '<h2>一个阶段，一份实作</h2>'+para('看完每阶段后，用另一组数据写下你的决定。先独立计算，再对照参考文稿自评。选错或算错时，点解析下方的时间即可回看对应镜头。十份记录可以合并导出，方便复盘。')+
   '<div class="line">'+btn('#practice','打开三馆实作手册','clipboard-check','soft')+'<a class="btn" href="workbook.pdf" download="小约的项目课-学习手册.pdf">'+icon('file-down')+'下载学习手册 PDF</a>'+'</div>'+
@@ -715,6 +762,9 @@ async function route(){
       lessonView(f,window.RouteLessons[f.id],window.RouteNotes[f.id],t,go,r==='page'?+v:0,r==='check'?'u/'+v:'',r==='change',reading);
       if(r==='test'||r==='recall')togglePanel('test',true);
       title='第 '+f.id+' 集 · '+f.title;
+    }else if(r==='welcome'){
+      await fetchScript('films/00');if(token!==serial)return;
+      welcome(window.RouteLessons['00'],v);title='导学 · 先做一次决定'
     }else if(r==='cases'){
       cases.index(+v);title='再问一步'
     }else if(r==='case'){
