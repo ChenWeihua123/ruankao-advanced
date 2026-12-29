@@ -77,7 +77,7 @@ function sequence({concepts,cases,book,save,open,esc,icon,clock}){
   }
   return {read,seen,report,record,entry,mount}
 }
-// 三类补充动画共用播放、字幕、按步骤定位和全屏逻辑。各自维护学习记录。
+// 各类补充动画共用播放、字幕、按步骤定位和全屏逻辑。各自维护学习记录。
 function player({main,icon,esc,join,clock}){
   const $=(s,b=main)=>b.querySelector(s),all=(s,b=main)=>Array.from(b.querySelectorAll(s));
   const fmt=s=>clock(Math.max(0,Math.floor(s+.001)));
@@ -125,7 +125,7 @@ function player({main,icon,esc,join,clock}){
         const h=recap?'全景回看':s?s.title+' · '+s.cause:f.title;
         const next=n.steps[i+1]?.at??n.recap;
         const cue=f.subs.findLast(q=>q[0]<next&&q[0]<=time+5/24+.0001);
-        const line=recap?n.takeaway:s&&cue?cue[2]:f.question;
+        const line=recap?n.takeaway:cue?cue[2]:f.question;
         if(capHead.textContent!==h)capHead.textContent=h;
         if(capLine.textContent!==line)capLine.textContent=line
       }

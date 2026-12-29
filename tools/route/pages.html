@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>按页推演 · 小约的项目课</title>
+<style>__THEME__
+__PLAYER_CSS__
+__PAGES_CSS__
+body{padding:16px 0 50px}
+.studyOfflineBar{display:flex;align-items:center;flex-wrap:wrap;gap:14px;justify-content:space-between;padding-block:0 12px}
+.studyOfflineBar>a:first-child{font-weight:650;color:var(--blue)}
+#noSave{color:#884207;padding-block:8px}
+</style>
+</head>
+<body>
+<header class="wrap studyOfflineBar"><a href="index.html">小约的项目课 · 离线影片目录</a>
+<nav class="line"><a class="btn sm" href="#pages">全部推演</a><a class="btn sm" href="workbook.pdf">学习手册</a></nav></header>
+<div class="wrap" id="noSave" role="status" hidden>当前浏览器限制了本地存储。推演仍然可用，关闭前请自行记下进度。</div>
+<main class="wrap" id="main" tabindex="-1"></main>
+<noscript>推演需要启用 JavaScript。也可以打开“视频”文件夹中的 MP4 观看正课。</noscript>
+<script>__ICONS__</script>
+<script>__MOVIE__</script>
+<script>__PLAYER__</script>
+<script>__STORY__</script>
+<script>__SHARED_ART__</script>
+<script>__ART__</script>
+<script>__PAGES__</script>
+<script>
+(function(){
+'use strict';
+const main=document.querySelector('#main'),key='zhixu.pm.offline.pages.1';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const pad=n=>String(n).padStart(2,'0');
+const clock=s=>[Math.floor(s/60),Math.floor(s%60)].map(pad).join(':');
+const icon=(k,z=18)=>'<svg width="'+z+'" height="'+z+'" viewBox="0 0 24 24" class="icon" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+(window.CourseIcons[k]||'')+'</svg>';
+const join=(arr,fn)=>arr.map(fn).join('');
+const href=(a,t)=>'<a class="link" href="'+esc(a)+'">'+esc(t)+'</a>';
+const btn=(a,t,k='',cls='')=>'<a class="btn '+cls+'" href="'+esc(a)+'">'+(k?icon(k):'')+esc(t)+'</a>';
+const {films,stages,toc}=__LIST__;
+const data={pages:{}};
+let target='';
+const warn=()=>{document.querySelector('#noSave').hidden=false};
+try{data.pages=RoutePageStudy.read(JSON.parse(localStorage.getItem(key)||'{}'))}catch{warn()}
+function save(){try{localStorage.setItem(key,JSON.stringify(data.pages))}catch{warn()}}
+const pages=RoutePageStudy.init({main,icon,esc,join,clock,btn,href,pad,films,stages,toc,book:()=>data,save,
+  standalone:true,open:url=>{target=url;location.hash=url}});
+function route(){
+  pages.destroy();window.scrollTo(0,0);
+  const [name,id,part]=location.hash.slice(1).split('/');
+  const auto=target===location.hash;target='';
+  document.title=(name==='study'||name==='explain'?pages.watch(id,part,auto):pages.directory(id,part))+' · 小约的项目课';
+  const detail=main.querySelector('.studyScript');
+  if(name==='explain'&&detail)detail.open=true;
+  main.focus({preventScroll:true})
+}
+window.addEventListener('pagehide',pages.pause);
+window.addEventListener('hashchange',route);
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="#pages"],a[href^="#study"]');
+  if(a&&a.hash===location.hash&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();route()}
+});
+route()
+})();
+</script>
+</body>
+</html>

@@ -247,11 +247,14 @@ function guide(course){
     }
   }
   writeDoc('再问一步.md',workbook);
+  const studies=require('./pages.cjs').compile(true);
+  const byStudy=new Map(studies.map(r=>[r.page+'/'+r.code,r]));
   const main=['# 小约的项目课','',
     link('welcome','先看 2 分 39 秒导学')+' · '+link('film/01/0','从第 01 集开始')+' · '+link('route','查看整条路线')+' · '+link('review','复习清单')+' · '+link('practice','做阶段实作')+' · [本地课堂](../../web/route/index.html) · [原逐章讲义视频](../趣味讲义-从入门到精通/README.md)','',
     '三家公共图书馆共用一套预约服务，读者还是要排队。你有 12 周时间，让晚高峰平均等候从 20 分钟降到不超过 5 分钟。蓝色预约单“小约”每到一站，你来做一个决定。最后，拿出证据回答馆长，项目到底成功了吗？','',
     '## 怎样一集一集学','',
     '第一次来，先看'+link('welcome','先做一次决定')+'，试算并行工期和平均等候时间。点十个阶段中的任意一个，可以回看先导片中对应的场景，或进入该阶段第一集。[先导片字幕](字幕/00.srt)另列，不计入正课时长。','',
+    '碰到书上的具体问题，可查'+link('pages','按页推演')+'。第 4 版正文 1–730 页，共 '+studies.length+' 段三步动画，合计 '+hms(sum(studies,r=>r.film.duration))+'。这些无声短片与随课讲义中的页内问题一一对应，可按页、章、小节或集号选看。不计入主线进度。','',
     '建议在第 59 集之后做'+link('relay','一笔超时预约')+'。11 段无声动画带你走过 49 个过程。按情境先答题，再点选输入、工具与技术或输出回到正课。练习采用独立的小项目，不沿用主线的工期和预算。','',
     '1. 先看 01–05 集。用自己的话说明要改变谁的处境、谁能决定项目方向、何时判断做得好不好。',
     '2. 顺序学完 06–74 集。答完“本集一问”，再做下方的“换个条件”，用三步字幕动画核对新判断。回看不懂的镜头，展开“随课讲义”核对术语、图表、例子与练习。每个阶段再写一份实作。',
@@ -301,11 +304,15 @@ function guide(course){
     }
   }
   writeDoc(chapterFile,chart);
-  const pp=['# 按教材页码找课','','[学习路线](README.md) · [教材小节](教材内容对照表.md) · '+link('book','在课堂中输入页码'),'',
-    '使用第 4 版正文印刷页码 1–730。共 788 条页内问题。点击主题会打开相应小节的随课讲义并定位到本页问题，视频从该学习项开头开始。'];
+  const pp=['# 按教材页码找课','','[学习路线](README.md) · [教材小节](教材内容对照表.md) · '+link('book','在课堂中输入页码')+' · '+link('pages','在课堂中看按页推演'),'',
+    '使用第 4 版正文印刷页码 1–730。共 788 条页内问题，每道题都有独立三步推演。点随课问题查看讲义，点动画时长看推演，点正课位置返回该学习项开头。'];
   for(let p=1;p<=730;p++){
-    if(p%50===1)pp.push('','## 第 '+p+'–'+Math.min(p+49,730)+' 页','','| 页 | 随课问题 | 小节 | 视频位置 |','| ---: | --- | --- | --- |');
-    for(const [k,name]of d.byPage[p])pp.push('| '+p+' | '+link('page/'+p+'/'+k,name)+' | '+k+' | '+unit(notes[k])+' |')
+    if(p%50===1)pp.push('','## 第 '+p+'–'+Math.min(p+49,730)+' 页','','| 页 | 随课问题 | 小节 | 三步动画 | 正课位置 |','| ---: | --- | --- | --- | --- |');
+    for(const [k,name]of d.byPage[p]){
+      const id=p+'/'+k,r=byStudy.get(id);
+      assert(r&&r.film.title===name&&r.film.id===notes[k].film&&r.origin===notes[k].at,id);
+      pp.push('| '+p+' | '+link('page/'+id,name)+' | '+k+' | '+link('study/'+id,clock(Math.ceil(r.film.duration)))+' | '+unit(notes[k])+' |')
+    }
   }
   writeDoc(pagesFile,pp);
   const exam=['# 按 2023 版考试大纲找课','','[学习路线](README.md) · [教材内容](教材内容对照表.md) · [查看大纲原文](../考试大纲.md)','',

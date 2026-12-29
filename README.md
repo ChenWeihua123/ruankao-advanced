@@ -22,6 +22,8 @@
 
 想把一个问题算透，打开[再问一步](https://zhixu-pm-route.lattercroft2.chatgpt.site/#cases)。按课序编排的 191 段无声字幕动画覆盖全书 144 节。可以先试试[为什么同一项目有三种完工估算](https://zhixu-pm-route.lattercroft2.chatgpt.site/#case/130)，看完再回答下面的追问。
 
+读教材时有疑问，打开[按页推演](https://zhixu-pm-route.lattercroft2.chatgpt.site/#pages)，输入第 4 版正文页码 1–730。比如看[第 322 页的工期估算](https://zhixu-pm-route.lattercroft2.chatgpt.site/#study/322/10.7.2)，先算均值和方差，再比较两个不同的概率区间。第 59 集后，可以做[一笔超时预约](https://zhixu-pm-route.lattercroft2.chatgpt.site/#relay)，亲自决定 49 个过程怎样衔接。
+
 [逐集目录](信息系统项目管理师/小约的项目课/README.md) · [教材对照](信息系统项目管理师/小约的项目课/教材内容对照表.md) · [页码](信息系统项目管理师/小约的项目课/按页找课.md) · [图表](信息系统项目管理师/小约的项目课/图表索引.md) · [术语辨析](信息系统项目管理师/小约的项目课/术语辨析.md) · [概念短片](信息系统项目管理师/小约的项目课/概念辨析短片.md) · [再问一步](信息系统项目管理师/小约的项目课/再问一步.md) · [换个条件](信息系统项目管理师/小约的项目课/换个条件.md) · [三馆实作](信息系统项目管理师/小约的项目课/三馆实作手册.md) · [打印手册](web/route/workbook.pdf) · [配音与成片](Instrucation.md#小约的项目课)
 
 ## 高项动画课 · 趣味讲义 · 从入门到精通

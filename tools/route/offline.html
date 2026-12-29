@@ -198,6 +198,7 @@ __LENS_CSS__
  <section class="card" id="changeQuestion"></section>
  <div id="paired"></div>
  <div id="moreCases"></div>
+ <a class="btn" id="studyEpisode" hidden>按页推演 · 看本集涉及的教材页</a>
  <details class="card" id="termBox"><summary>术语辨析</summary><div id="termItems"></div></details>
  <details class="card"><summary>逐句字幕</summary><div id="subtitleList"></div></details>
  </article>
@@ -389,7 +390,11 @@ function exercise(f){
 function refreshClips(f){
  $('#clipEntry').innerHTML=sequence.entry(f.id);
  $('#paired').innerHTML=lens.lesson(f);
- $('#moreCases').innerHTML=cases.lesson(f)
+ $('#moreCases').innerHTML=cases.lesson(f);
+ const more=$('#studyEpisode');
+ more.hidden=films.length!==76||Number(f.id)>74;
+ if(more.hidden)more.removeAttribute('href');
+ else more.href='按页推演.html#pages/'+f.id
 }
 function glossary(f){
  const box=$('#termItems');box.replaceChildren();

@@ -9,7 +9,7 @@
 
 ## 小约的项目课 · 按项目决策学全书
 
-[进入独立课堂](https://zhixu-pm-route.lattercroft2.chatgpt.site/) · [从第 01 集开始](https://zhixu-pm-route.lattercroft2.chatgpt.site/#film/01/0) · [做第一份实作](https://zhixu-pm-route.lattercroft2.chatgpt.site/#practice/1) · [本地入口](../web/route/index.html)
+[进入独立课堂](https://zhixu-pm-route.lattercroft2.chatgpt.site/) · [2 分 39 秒导学](https://zhixu-pm-route.lattercroft2.chatgpt.site/#welcome) · [从第 01 集开始](https://zhixu-pm-route.lattercroft2.chatgpt.site/#film/01/0) · [做第一份实作](https://zhixu-pm-route.lattercroft2.chatgpt.site/#practice/1) · [本地入口](../web/route/index.html)
 
 三家图书馆共用预约服务，为什么读者还得排 20 分钟？跟着蓝色预约单“小约”，用 12 周把晚高峰平均等候时间降到 5 分钟以内。先约定成功的标准，再做立项、范围、排期、预算与技术决策，最后用试运行数据决定能否验收。
 
@@ -18,6 +18,8 @@
 复习时可以从第 4 版教材 24 章反查，全书 402 个正文学习项和 24 组章末练习均标出所在集与时间。[概念辨析](https://zhixu-pm-route.lattercroft2.chatgpt.site/#concepts)有 189 段无声字幕短片，点 537 个术语中的任意一个就能看到对应步骤。试试[计划价值、挣值和实际成本](https://zhixu-pm-route.lattercroft2.chatgpt.site/#concept/144)。原逐章讲义继续保留，两个课堂分别记录进度。
 
 想把一个问题算透，打开[再问一步](https://zhixu-pm-route.lattercroft2.chatgpt.site/#cases)。按课序编排的 191 段无声字幕动画覆盖全书 144 节。可以先试试[为什么同一项目有三种完工估算](https://zhixu-pm-route.lattercroft2.chatgpt.site/#case/130)，看完再回答下面的追问。
+
+读教材时有疑问，打开[按页推演](https://zhixu-pm-route.lattercroft2.chatgpt.site/#pages)，输入第 4 版正文页码 1–730。比如看[第 322 页的工期估算](https://zhixu-pm-route.lattercroft2.chatgpt.site/#study/322/10.7.2)，先算均值和方差，再比较两个不同的概率区间。第 59 集后，可以做[一笔超时预约](https://zhixu-pm-route.lattercroft2.chatgpt.site/#relay)，亲自决定 49 个过程怎样衔接。
 
 [逐集目录](小约的项目课/README.md) · [教材对照](小约的项目课/教材内容对照表.md) · [页码](小约的项目课/按页找课.md) · [图表](小约的项目课/图表索引.md) · [术语辨析](小约的项目课/术语辨析.md) · [概念短片](小约的项目课/概念辨析短片.md) · [再问一步](小约的项目课/再问一步.md) · [换个条件](小约的项目课/换个条件.md) · [三馆实作](小约的项目课/三馆实作手册.md) · [打印手册](../web/route/workbook.pdf) · [配音与成片](../Instrucation.md#小约的项目课)
 

@@ -17,9 +17,10 @@
 | 讲义与检索 | [索引生成](compile.cjs)、[术语源稿](terms.txt)、[术语索引](terms.cjs) | [讲义](../../web/route/notes/)、章节、页码、大纲、字幕和讲义正文检索 |
 | 概念辨析 | [问题与分镜](concepts.txt)、[组装脚本](concepts.cjs)、[算式绘图](../../web/route/lens-art.js)、[短片页](../../web/route/lens.js) | [189 段、557 步](../../信息系统项目管理师/小约的项目课/概念辨析短片.md)，537 个术语各有对应的动画步骤 |
 | 再问一步 | [情境、图解与追问](cases.txt)、[短片时间线](cases.cjs)、[计算图解](../../web/route/case-art.js) | [191 段、652 步](../../信息系统项目管理师/小约的项目课/再问一步.md)，对应教材每一节 |
+| 按页推演 | [分镜](pages.txt)、[作图数据](page-art.txt)、[组装脚本](pages.cjs)、[取景与计算](../../web/route/page-art.js) | [正文 730 页](../../信息系统项目管理师/小约的项目课/按页找课.md)共 788 段、2,364 步 |
 | 练习 | [本集一问](questions.txt)、[变式题](changes.txt)、[变式时间线](transfer.cjs)、[阶段任务](../../web/route/practice.js) | 581 道选择题、10 份实作和[可导出记录](../../web/route/notebook.js) |
 | 导学与纸质资料 | [导学](guide.cjs)、[手册插图](workbook.cjs)、[手册组版](workbook.py) | [教材对照](../../信息系统项目管理师/小约的项目课/教材内容对照表.md)、[阅读指南](../../信息系统项目管理师/小约的项目课/README.md)、[手册](../../web/route/workbook.pdf) |
-| 交付 | [编码](render.cjs)、[验片](verify.cjs)、[分阶段练习](drills.cjs)、[辨析短片](shorts.cjs)、[追问推演](cases-video.cjs)、[压缩与验证](package.py) | 先导片、76 集正课与选修、10 部独立练习、10 部辨析合集、10 部追问合集、字幕、选集页和校验码 |
+| 交付 | [编码](render.cjs)、[验片](verify.cjs)、[分阶段练习](drills.cjs)、[辨析短片](shorts.cjs)、[追问推演](cases-video.cjs)、[压缩与验证](package.py) | 先导片、76 集正课与选修、1 部贯通练习、10 部独立练习、10 部辨析合集、10 部追问合集、字幕、选集页和校验码 |
 
 第 4 版的 24 章含 144 节、398 个三级子节。有子节的节按子节计，没有子节的节按整节计，共 402 个正文学习项。另计 24 组章末习题、3 项大纲补充、导入和毕业推演 4 段，共 433 段。每集再有一个结尾全景，MP4 内共 509 个章节标记。索引中的页码均为正文印刷页码。课程是讲解、举例与演练，材料不含教材扫描页。
 
@@ -127,6 +128,23 @@ python3 -B tools/route/package.py cases --check
 
 [独立复算](testcases.cjs)覆盖现金流、赶工、挣值、运输、指派、资源分配和决策等例题。第四版第 639 页现金流题同时标注参考选项 A 与根据表中数值求得的约 25.79%。独立短片的练习与说明随离线目录提供，纯 MP4 不记录答题结果。
 
+## 按页推演
+
+第 4 版正文的 788 道页内问题中，每道都有对应的提问、三个连续动作与一个全景。按课序合计 785,194 帧、9 小时 5 分 16 秒。网页与离线课堂均实时绘制，完整视频包单独提供 `按页推演.html`。动画可选择在同一集内连播。页码和小节号合并为稳定的定位键，用于进度、讲义、讲解及检索跳转。单段查看、跟着原顺序继续和复习某一章都可从目录进入。
+
+[播放器](../../web/route/pages.js)与概念、追问短片共用角色、运镜和字幕。[图解脚本](../../web/route/page-art.js)将表格、曲线、矩阵调整和计算过程放在对应的讲解时段。319 段内有 433 处专门图解。重建时先生成讲义，保留随课问题的排序，再重建分镜、索引和离线包。
+
+```bash
+node tools/route/pages.cjs --check
+node tools/route/testpages.cjs
+node tools/route/proof-pages.cjs --check
+node tools/route/proof-pages.cjs 234 770 771 772 787
+node tools/route/testweb.cjs --pages --full
+node tools/route/testoffline.cjs --pages
+```
+
+[算例测试](testpages.cjs)从画面取数，独立核对 4×4 指派矩阵、正态分布、内部收益率和后悔值等例题。[抽帧检查](proof-pages.cjs)覆盖入场、三步转场、字幕起止、展开与全景，另外可按段号画出对照图。带 `--full` 的网页测试逐一打开 788 段动画，默认回归按组抽测。
+
 ## 49 个过程贯通练习
 
 [一笔超时预约](handoff.txt)用独立的项目数据串联 49 个管理过程。11 个情境共 50 步，整体变更获批后再次执行 8.5。网页和完整影片目录都支持逐题作答、复核和回看正课，单独保存练习记录。成片 14 分钟，内置倒计时和解析，随全套影片提供。分阶段包保持本阶段内的链接。
@@ -184,6 +202,7 @@ node tools/route/transfer.cjs
 node tools/route/concepts.cjs
 node tools/route/cases.cjs
 node tools/route/handoff.cjs
+node tools/route/pages.cjs
 node tools/route/assets.cjs
 node tools/route/guide.cjs
 npm --prefix tools run test:route
@@ -204,6 +223,8 @@ python3 -B tools/route/checkbook.py "/路径/信息系统项目管理师第四�
 先导片使用六段新合成的旁白。从 `tools/local/route/welcome/` 读取原始录音和分句对齐记录。第 2、4 段各用同一讲师的正课片语复核读音，第 6 段结尾使用重读的台词。`python3 -B tools/route/welcome.py` 仅在具备这些制作资料的环境装配。常规 MP4 导出无须重做这一步。
 
 76 集的发布音轨有 431 段新录制的合成讲解和 1,058 处原逐章课堂选段。第 22 集的 13.4.1 与第 66 集的 23.1.2 分别留出约半分钟进行查验人数试算、岗位职责判断。两个片段按字幕与屏幕倒计时作答，随后继续语音讲解。术语优先核对文字。
+
+[声音核对](audit_audio.py)只需已发布的音轨与课程数据。`python3 -B tools/route/audit_audio.py --fresh` 逐集执行 FFmpeg EBU R128 测量，检查响度、真峰值、尾帧与停顿。省略 `--fresh` 可复用音轨摘要匹配的测量缓存。先导片与课程共 9,077 条字幕，其中 17 条为限时练习。检查长停顿只能发现可能漏录的句子，专业词的读音仍需要听辨。
 
 已有成片或 M4A 时，无需重建这些中间件。维护讲稿和声音时，保留 `tools/local/route/` 下的录音及校对数据。原讲义音轨位置默认是 `classroom/voice/`。本机对齐工具还用到 NumPy、pypinyin、sherpa-onnx 与配套的中文识别模型。参考 [listen.py](listen.py)、[bank.py](bank.py)、[dialogue.py](dialogue.py)、[refine.py](refine.py)、[master.py](master.py)。[录音选择](takes.json)和[剪辑记录](decisions.json)只描述取材位置、边界及核对数据。它们无法单独恢复缺失的录音。
 

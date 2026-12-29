@@ -1,0 +1,56 @@
+/* 页内问题与逐页推演 */
+.studyPoint{display:inline-flex;align-items:center;gap:6px;color:var(--blue);font-size:14px;font-weight:600;padding:6px 0;line-height:1.4}
+.studyPoint:hover,.pageExample:hover{text-decoration:underline}
+.studyPoint time{font-size:13px;font-weight:500}
+.ref>.studyPoint{margin-top:4px}
+.pageLesson .clipStart span{min-width:0;flex:1}
+.pageLesson .clipStart svg{flex-shrink:0}
+.queryStudy{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:17px;align-items:center}
+.queryStudy+.queryStudy{border-top:1px solid var(--line)}
+.pageSearch .lensFilters,.pageReport,.pageExamples{flex-wrap:wrap}
+.pageSearch .lensFilters{padding:0;gap:10px}
+.pageSearch .lensFilters select{width:min(315px,100%)}
+.pageSearch input[type=search]{width:100%;max-width:none;background:#f9fbfe}
+.pageSearch .lensFilters label{display:flex;align-items:center;min-height:40px;gap:5px;padding:0 5px;cursor:pointer;font-size:15px}
+.pageSearch .lensFilters input[type=checkbox]{height:17px;width:17px;accent-color:var(--blue);margin:0;padding:0;flex:none}
+.pageSearch #pageReset{margin:0 0 0 6px}
+.pageExamples{gap:5px 12px;font-size:14px;margin-top:12px;color:var(--muted)}
+.pageExample{background:var(--soft);border-radius:10px;padding:5px 11px;color:var(--blue)}
+.pageExamples span:last-child{margin-left:auto}
+.studyRow .pageTick{color:var(--teal)}
+.pageReport{padding:18px 0 15px;justify-content:space-between;gap:12px}
+.pageReport p{font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.lensList.pageList{gap:12px}
+.pageList .studyRow{height:100%;background:var(--paper);border:1px solid var(--line);border-radius:16px}
+.pageList .studyRow:hover{background:var(--soft);border-color:#bad6f6}
+.pageList .studyRow,.pageView .lensQueue .studyRow{grid-template-columns:42px minmax(0,1fr) auto;gap:10px 11px}
+.pageList .conceptNum,.pageView .lensQueue .conceptNum{border-radius:9px;width:42px;height:34px;font-size:14px;font-variant-numeric:tabular-nums}
+.pageList .clipSeen .conceptNum{background:#dbf6e8;color:var(--teal)}
+.pageList .studyRow small{margin-top:5px}
+.pageView .lensQueue h2{display:block}
+.pageView .lensQueue .studyRow{padding-inline:14px}
+.pageMore{display:flex;justify-content:center;padding-top:20px}
+.pageMore:empty{padding:0}
+.studyPrompt{font-size:clamp(16px,1.35vw,19px);font-weight:520;color:var(--text);line-height:1.65;margin:0 0 13px;overflow-wrap:anywhere}
+.studyScript summary{color:var(--blue);font-weight:620}
+.studyScript summary:before{content:"＋";display:inline-block;margin-right:8px}
+.studyScript[open] summary:before{content:"−"}
+.pageView .pageSeen{color:var(--teal);margin-bottom:7px}
+.pageView .micro{font-size:14px}
+@media(max-width:900px){
+ .pageSearch .lensFilters select{width:min(100%,297px)}
+ .pageSearch input[type=search]{flex:1 0 100%}
+}
+@media(max-width:720px){
+ .pageSearch .lensFilters select{width:100%;flex:1 0 100%}
+ .queryStudy{display:block}
+ .queryStudy .studyPoint{padding:0 0 12px}
+ .pageExamples{gap:8px}
+ .pageExamples span:last-child{width:100%}
+ .pageSearch input[type=search],.pageSearch select{font-size:16px}
+ .pageReport{padding:12px 0}
+ .pageSearch #pageReset{margin-left:auto}
+ .studyScript{padding:13px 16px}
+ .pageList .studyRow{padding:14px}
+ .pageView .studyPrompt{margin-bottom:10px}
+}

@@ -162,9 +162,62 @@ function relayTest(){
  }
  console.log('单文件贯通练习已验证 11 次作答、49 个过程、147 个正课回看，含本地存储受限场景。')
 }
+function pageTest(){
+ const html=execFileSync('python3',['-B','-c','from package import study_page; import sys; sys.stdout.buffer.write(study_page())'],{cwd:__dirname,maxBuffer:4e6,encoding:'utf8'});
+ const {Path2D,createCanvas}=require('@napi-rs/canvas'),surface=createCanvas(480,270);
+ for(const local of [false,true]){
+  const vc=new VirtualConsole(),errors=[];
+  vc.on('jsdomError',e=>{errors.push(e);console.error(e.message)});
+  const dom=new JSDOM(html,{runScripts:'outside-only',virtualConsole:vc,url:(local?'file:///course/':'https://offline.example.org/')+'pages.html#pages'});
+  const w=dom.window,d=w.document,$=s=>d.querySelector(s),all=s=>Array.from(d.querySelectorAll(s));
+  w.HTMLElement.prototype.scrollIntoView=()=>{};w.scrollTo=()=>{};
+  w.HTMLCanvasElement.prototype.getContext=()=>surface.getContext('2d');
+  w.Path2D=Path2D;w.requestAnimationFrame=()=>0;w.cancelAnimationFrame=()=>{};
+  postcss.parse($('style').textContent);
+  for(const tag of all('script'))w.eval(tag.textContent);
+  assert.equal(all('.studyRow').length,24);
+  assert.equal($('#noSave').hidden,!local);
+  function go(url){
+    if(local)w.location.hash=url;
+    else w.history.replaceState(null,'',url);
+    w.dispatchEvent(new w.Event('hashchange'))
+  }
+  const items=Array.from(w.RoutePages);
+  assert.equal(items.length,788);
+  for(const r of items.filter(r=>[1,80,154,230,576,771,774,787,788].includes(r.key))){
+    const id=r.page+'/'+r.code;
+    go('#study/'+id);
+    assert.equal($('h1').textContent,r.film.title);
+    assert.equal($('.caseOrigin a').getAttribute('href'),'index.html#film/'+r.film.id+'/'+r.origin);
+    assert.equal(all('.conceptExplanation').length,3);
+    assert($('.lensCanvas'));
+    assert(!$('.studyScript').open);
+    const links=all('main a');
+    for(const a of links){
+      const p=a.getAttribute('href');
+      assert(/^(?:index\.html(?:#film\/\d\d\/[\d.]+)?|#pages(?:\/(?:(?:chapter\/)?\d+))?|#study\/\d+\/[\d.]+)$/.test(p),p)
+    }
+    $('.lensStops button').click();
+    assert.equal($('.conceptExplanation.current button b').textContent,r.film.nodes[0].steps[0].title);
+    $('.clipToggle').click();
+    go('#explain/'+id);assert($('.studyScript').open);
+    assert.equal($('.clipToggle').getAttribute('aria-pressed'),'true');
+    go('#pages/'+r.film.id);
+    assert.equal($('#pageKind').value,'e'+r.film.id);
+    assert($('.studyRow[href="#study/'+id+'"]').classList.contains('clipSeen'));
+  }
+  go('#pages/p/639');
+  assert.equal($('.studyRow').hash,'#study/639/21.3');
+  $('#pageUnseen').click();assert(!$('.studyRow'));
+  go('#pages/chapter/21');assert.equal($('#pageKind').value,'c21');
+  assert.deepEqual(errors,[]);w.close()
+ }
+ console.log('单文件按页推演通过。按页、章、集找题，正课锚点、三步动画、解释、观看记录与受限存储正常。')
+}
 function run(){
  const html=generated('FILMS'),{w,$,all,v,films,stages,close,key,event}=openPage(html);
  assert($('a[href="贯通练习.html"]'));
+ assert($('a[href="按页推演.html"]'));
  if(process.argv.includes('--sequence')){sequenceTest(html);close();console.log('离线连播测试通过');return}
  assert.equal(films.length,76);assert.equal(stages.length,11);
  assert.equal($('#name').textContent,'第 01 集　从二十分钟到五分钟');
@@ -177,6 +230,8 @@ function run(){
   assert.equal($('#open').getAttribute('href'),'视频/'+f.id+'.mp4');
   assert.equal($('#srt').getAttribute('href'),'字幕/'+f.id+'.srt');
   assert.equal(v.getAttribute('src'),'视频/'+f.id+'.mp4');
+  assert.equal($('#studyEpisode').hidden,+f.id>74);
+  assert.equal($('#studyEpisode').getAttribute('href'),+f.id>74?null:'按页推演.html#pages/'+f.id);
   assert.equal($('#select').value,String(f.stage));
   assert.equal(all('#courses a').length,films.filter(a=>a.stage===f.stage).length);
   assert.equal($('#courses .selected b').textContent,f.title);
@@ -248,6 +303,7 @@ function run(){
  for(let i=1;i<=10;i++){
   const subset=openPage(generated('stage_films('+i+')'),'#film/98/0');
   assert(!subset.$('a[href="贯通练习.html"]'));
+  assert(!subset.$('a[href^="按页推演.html"]'));assert(subset.$('#studyEpisode').hidden);
   const {films,stages,$}=subset;
   assert.equal(stages.length,i<10?1:2);
   assert.equal($('#name').textContent,'第 '+films[0].id+' 集　'+films[0].title);
@@ -272,5 +328,6 @@ function run(){
  assert.deepEqual(merged,films.map(f=>f.id));assert.deepEqual(segments,Array.from({length:189},(_,i)=>"#concept/"+String(i+1).padStart(3,"0")));
  console.log('本地影片目录通过 76 集、509 个章节、9,039 条字幕、189 段辨析、191 段追问、537 个术语与十个阶段包的路由、选集、答题、续看和检索检查。')
 }
-relayTest();
-if(!process.argv.includes('--relay'))run();
+if(!process.argv.includes('--pages'))relayTest();
+if(!process.argv.includes('--relay'))pageTest();
+if(!process.argv.includes('--relay')&&!process.argv.includes('--pages'))run();
