@@ -1,0 +1,64 @@
+/* 贯通练习在手机上先显示当前情境，随后是选择题、交接证据和分组检索。 */
+.relayCall{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:0 0 22px;flex-wrap:wrap}
+.relayCall>div:first-child{flex:1 1 380px}
+.relayCall h3{font-size:21px;line-height:1.55;margin:4px 0 7px}
+.relayCall p:not(.eyebrow){color:var(--muted)}
+.relayCall .micro{margin-top:8px}
+.relayCall.inLesson{margin:0;gap:14px}
+.relayCall.inLesson>div:first-child{flex-basis:100%}
+.relayIntro p+p,.relayIntro .line{margin-top:12px}
+.relayMap{margin-top:22px;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);align-items:start}
+.relayMap h2,.relayQuiz h2{font-size:19px}
+.relayGroups>p{font-size:14px;margin-top:10px;color:var(--muted)}
+.relayGroups section{border-top:1px solid var(--line);padding-top:14px;margin-top:15px}
+.relayGroups h3{display:flex;align-items:center;gap:10px;font-size:17px;margin-bottom:10px}
+.relayGroups .line{gap:7px 16px;align-items:baseline}
+.relayGroups .link{font-size:14px;text-align:left;line-height:1.62}
+.relayState:not(:empty){color:var(--teal);font-weight:600}
+.relayRow small:empty{display:none}
+.relayProgress{font-size:14px;margin:0 0 8px}
+.relayView .lensQueue{max-height:544px}
+.relayQuiz{margin-bottom:20px}
+.relayQuiz>.boxhead{padding:0 0 12px;gap:14px;flex-wrap:wrap}
+.relayQuiz>p{font-weight:600}
+.relayQuiz p{line-height:1.76}
+#relayOptions{display:grid;gap:9px;margin-top:15px}
+.relayOption{display:grid;grid-template-columns:32px 1fr;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:14px;text-align:left;line-height:1.5}
+.relayOption span{display:grid;place-items:center;height:32px;border-radius:50%;background:#eef5fa;color:var(--blue);font-weight:660}
+.relayOption:hover:not(:disabled){background:var(--soft)}
+.relayOption:disabled{opacity:1}
+.relayOption.correct{background:#ecfaf5;border-color:#83ccb6}
+.relayOption.correct span{color:white;background:var(--teal)}
+.relayOption.incorrect{background:#fff5ef;border-color:#efb695}
+.relayOption.incorrect span{color:white;background:#a74823}
+#relayReason:not(:empty){margin-top:20px;scroll-margin:100px}
+#relayReason p+p{margin-top:6px}
+.relayVerdict{font-weight:660}
+.relayHint{color:var(--muted);margin:0 0 14px}
+.relayView .lensText>.muted{font-size:14px;margin-top:7px}
+.relayRefs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-block:13px}
+.relayRefs a{padding:13px;border-radius:14px;display:flex;flex-direction:column;gap:5px;background:#f4f8fc;align-items:flex-start}
+.relayRefs a:hover,.relayRefs a:focus-visible{background:var(--soft)}
+.relayRefs b{font-size:15px;font-weight:630;flex:1}
+.relayRefs span{font-size:13px;color:var(--muted)}
+.relayRefs small{display:flex;gap:4px;align-items:center;font-size:13px;font-variant-numeric:tabular-nums;color:var(--blue)}
+@media(max-width:1000px){
+  .relayMap{grid-template-columns:100%}
+  .relayView .lensQueue{max-height:none}
+  .relayProgress{order:-1}
+  .relayView aside>.micro{margin-top:12px}
+}
+@media(max-width:640px){
+  .relayRefs{grid-template-columns:minmax(0,1fr)}
+  .relayRefs a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:11px 14px;gap:2px 8px}
+  .relayRefs b{grid-row:2}
+  .relayRefs small{grid-row:1/3;grid-column:2}
+  .relayQuiz{padding:17px}
+  .relayOption{gap:8px;font-size:15px;padding:10px}
+  .relayMap .boxhead{flex-wrap:wrap;gap:6px}
+  .relayCall{gap:14px}
+}
+@media(max-width:390px){
+  .relayRefs a{grid-template-columns:100%}
+  .relayRefs small{grid-row:3;grid-column:1}
+}

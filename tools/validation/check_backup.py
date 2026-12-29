@@ -101,6 +101,8 @@ def main():
               'tools/route/testcases.cjs','tools/route/release.py','tools/route/testrelease.py',
               'web/route/case-art.js','web/route/cases.js','信息系统项目管理师/小约的项目课/再问一步.md',
               'web/route/lens-art.js','web/route/lens.js','web/route/lens.css',
+              'web/route/handoff.js','web/route/handoff-art.js','web/route/relay.js','web/route/relay.css',
+              'tools/route/handoff.txt','tools/route/handoff.cjs','tools/route/handoff-video.cjs','tools/route/relay.html',
               'web/route/concepts.js','信息系统项目管理师/小约的项目课/概念辨析短片.md',
               'tools/route/drills.cjs','tools/route/drills-plan.cjs','tools/route/drills.html','tools/route/testdrills.cjs',
               'tools/route/decisions.json','tools/route/qa-frames.cjs','tools/route/compile.cjs','tools/route/testweb.cjs',

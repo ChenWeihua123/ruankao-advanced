@@ -10,7 +10,7 @@ from zipfile import ZipFile
 
 from package import (FILMS, OUT, PRODUCT, NAME, ROOT, STAGES, CACHE, GUIDES,
                      checked_video, digest, drill_plan, short_plan, case_plan, CASES, film_data,
-                     stage_films, voice, HASHES, hash_stream)
+                     stage_films, voice, HASHES, hash_stream, RELAY, relay_plan, relay_page)
 
 DOCS=ROOT/'docs'
 VIDEO=DOCS/'route-video.tsv'
@@ -18,7 +18,7 @@ PACKAGES=DOCS/'route-packages.tsv'
 GROUPS={'变式练习':'drills','概念辨析':'shorts','再问一步':'cases-video'}
 MOVIE_KEYS=['sha256','bytes','path','title','frames','seconds','chapters','subtitles',
             'compared','mean_error','max_error','max_unchanged','subtitle_sha256']
-ZIP_KEYS=['sha256','bytes','path','entries','welcome','episodes','concepts','drills','cases']
+ZIP_KEYS=['sha256','bytes','path','entries','welcome','episodes','concepts','drills','cases','relay']
 CUE=re.compile(r'(?m)^(\d+)\n\d\d:[0-5]\d:[0-5]\d,\d{3} --> \d\d:[0-5]\d:[0-5]\d,\d{3}\n')
 
 def tsv(fields,records):
@@ -87,12 +87,19 @@ def videos(partial=False):
                 if not log.exists() or not (OUT/(NAME+'-'+label)/q['file']).is_file() or 'chapters'not in json.loads(log.read_text()):
                     pending.append(label+q['id']);continue
             rows.append(extra(label,q))
+    relay=PRODUCT/'视频'/(RELAY+'.mp4')
+    if partial and not ((CACHE.parent/'handoff/49-processes.json').is_file()and relay.is_file()):
+        pending.append(RELAY)
+    else:
+        q=relay_plan(True);info=q['record']
+        assert digest(relay)==info['sha256']and digest(relay.with_suffix('.srt'))==info['srt']
+        rows.append(record(relay,RELAY,relay.with_suffix('.srt'),info,q['frames'],len(q['items']),96))
     if partial:
         print('本次按当前版本核对到',len(rows),'个视频。其余',len(pending),'个仍在制作或复核。')
         print('通过的文件',', '.join(q['path'].split('/')[-1].removesuffix('.mp4') for q in rows))
         return rows
-    assert len(set(r['path']for r in rows))==len(set(r['sha256']for r in rows))==len(rows)==107
-    for group,frames,caps,chapters in [(rows[:1],3817,38,7),(rows[1:77],840134,9039,509),(rows[77:87],84549,456,76),(rows[87:97],158014,1013,189),(rows[97:],160961,1048,191)]:
+    assert len(set(r['path']for r in rows))==len(set(r['sha256']for r in rows))==len(rows)==108
+    for group,frames,caps,chapters in [(rows[:1],3817,38,7),(rows[1:77],840134,9039,509),(rows[77:87],84549,456,76),(rows[87:97],158014,1013,189),(rows[97:107],160961,1048,191),(rows[107:],20167,96,11)]:
         assert sum(r['frames']for r in group)==frames
         assert sum(r['chapters']for r in group)==chapters
         assert sum(r['subtitles']for r in group)==caps
@@ -133,11 +140,17 @@ def packages(movies):
                     mp4['视频/00.mp4']=movies[0]
                     assert '视频/00.mp4' in bundle.read('学习路线.m3u8').decode().splitlines()
                     assert 'href="视频/00.mp4"' in bundle.read('index.html').decode()
+                if len(ids)==76:
+                    assert movies[-1]['path']==NAME+'/视频/'+RELAY+'.mp4'
+                    mp4['视频/'+RELAY+'.mp4']=movies[-1]
+                    assert listing['字幕/'+RELAY+'.srt']==movies[-1]['subtitle_sha256']
+                    assert listing['贯通练习.html']==digest(relay_page())
+                    assert 'href="贯通练习.html"' in bundle.read('index.html').decode()
                 assert all(listing['字幕/'+k+'.srt']==r['subtitle_sha256'] for k,r in primary_map.items() if k in ids)
                 assert '学习路线.m3u8'in names and 'workbook.pdf'in names
             elif kind=='离线课堂':
                 for p,(_,h)in audio.items():assert listing[p]==h
-                for p in ('welcome-art.js','films/00.js'):assert listing[p]==digest(ROOT/'web/route'/p)
+                for p in ('welcome-art.js','films/00.js','relay.css','relay.js','handoff.js','handoff-art.js'):assert listing[p]==digest(ROOT/'web/route'/p)
                 assert {'concepts.js','cases.js','case-art.js','再问一步.md','workbook.pdf'} <= names
                 assert listing['cases.js']==digest(ROOT/'web/route/cases.js')
                 assert all(listing['字幕/'+k+'.srt']==r['subtitle_sha256']for k,r in primary_map.items())
@@ -157,7 +170,7 @@ def packages(movies):
         rows.append(dict(sha256=digest(zfile),bytes=zfile.stat().st_size,path=zfile.relative_to(OUT).as_posix(),
                          entries=count,welcome=int(welcome),episodes=len(ids),concepts=189 if kind=='概念辨析'else sum(q['film']['id']in ids for q in mic),
                          cases=191 if kind=='再问一步'else sum(q['film']['id']in ids for q in CASES),
-                         drills=76 if kind=='变式练习'else len(ids)))
+                         drills=76 if kind=='变式练习'else len(ids),relay=11 if len(ids)==76 else 0))
         print('已读完',zfile.name,flush=True)
     assert len(rows)==15
     assert len(set(r['path']for r in rows))==len(set(r['sha256']for r in rows))==15

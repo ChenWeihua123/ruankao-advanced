@@ -316,6 +316,94 @@ function checkNext(id,url){
  assert($('.clipLine').textContent.includes((pos+1)+' / '+group.length));
  assert.equal(!!$('[name=clipChain]'),pos+1<group.length)
 }
+async function relayTest(){
+ const start=data(),base=start.version?start:{version:1,last:'01',progress:{'01':{pos:113,done:false,when:1}},prefs:{},marks:[],answers:{}};
+ const setRecord=async raw=>{
+   await jump('#mine');win.confirm=()=>true;
+   const value=JSON.stringify(raw),file={size:value.length,text:async()=>value};
+   Object.defineProperty($('#backup'),'files',{value:[file]});trigger($('#backup'),'change');await wait();await wait()
+ };
+ const raf=win.requestAnimationFrame,caf=win.cancelAnimationFrame,clock=win.performance.now;
+ let frame,t=0;win.requestAnimationFrame=fn=>{frame=fn;return 2};win.cancelAnimationFrame=()=>{frame=null};win.performance.now=()=>t;
+ try{
+  await setRecord({...base,relay:{'0':{done:true},'1':{pick:77},'2':{done:1,pick:'2'},'3':null,constructor:true}});
+  assert.deepEqual(data().relay,{});
+  const before=data();
+  await jump('#processes');assert.equal($('.relayCall a.primary').hash,'#relay/1');
+  await jump('#relay');
+  assert.equal(all('.relayMap .relayRow').length,11);
+  const processLinks=all('.relayGroups section a');
+  assert.equal(processLinks.length,49);
+  assert.deepEqual(all('.relayGroups section').map(el=>el.querySelectorAll('a').length),[2,24,10,12,1]);
+  const unique=new Set(),panels=new Set();
+  for(const a of processLinks){
+   const [route,k,c]=a.hash.split('/');
+   assert.equal(route,'#relay');assert(!unique.has(c));unique.add(c);
+   const r=win.RouteHandoff[+k-1],s=r.film.nodes[0].steps.find(s=>s.code===c);
+   assert.equal(a.textContent,s.title);
+   await jump(a.hash);
+   assert.equal($('.lensStops [aria-pressed=true]').textContent,s.title);
+   assert.equal($('.conceptExplanation.current button b').textContent,s.title);
+   const targets=all('.conceptExplanation.current .relayRefs a');
+   assert.equal(targets.length,3);
+   for(const [i,x]of targets.entries()){
+     const unit=win.RouteIndex.units[c+'.'+(i+1)];
+     assert.equal(x.querySelector('b').textContent,s.trio[i]);
+     assert.equal(x.hash,'#film/'+unit.film+'/'+unit.panels.find(p=>p[3]==='itto')[2]);
+     panels.add(x.hash)
+   }
+  }
+  assert.equal(panels.size,147);assert.deepEqual(data().relay,{});
+  for(const r of win.RouteHandoff){
+   const hash='#relay/'+r.key;
+   await jump(hash);
+   const n=r.film.nodes[0],v=$('.lensControls input');
+   assert.equal($('.lensQueue .relayRow[aria-current]').hash,hash);
+   assert.equal(all('.conceptExplanation').length,n.steps.length);
+   assert.equal($('#relayReason').textContent,'');assert(!$('#relayRetry'));
+   let width=369;
+   Object.defineProperty($('.lensCanvas'),'clientWidth',{get:()=>width});
+   for(const [j,s]of n.steps.entries()){
+     click(all('.lensStops button')[j]);
+     assert.equal($('.lensCap').hidden,false);
+     assert.equal($('.lensCap span').textContent,r.film.subs.find(([a])=>a>=s.at)[2])
+   }
+   click(all('.lensStops button').at(-1));assert.equal($('.lensCap span').textContent,n.takeaway);
+   width=860;set('.lensControls input',v.max);assert.equal($('.lensCap').hidden,true);
+   assert(!data().relay[r.key]);
+   click('.lensStart');assert(frame);t+=180000;frame();assert(!frame);assert.equal(win.location.hash,hash);
+   assert.deepEqual(data().relay[r.key],{done:true});
+   click('#relaySeen');assert(!data().relay[r.key]);click('#relaySeen');
+   const bad=(r.answer+1)%3;click('[data-relay-pick="'+bad+'"]');
+   assert.equal(data().relay[r.key].pick,bad);assert($('#relayReason').textContent.includes(r.why));
+   await jump('#relay');assert($('.relayIntro a[href="'+hash+'"]'));
+   await jump(hash);assert($('.relayOption.incorrect'));click('#relayRetry');
+   assert.equal(data().relay[r.key].pick,bad);assert(!$('.relayOption[disabled]'));
+   click('[data-relay-pick="'+r.answer+'"]');assert.equal($('.relayVerdict').textContent,'判断正确');
+   assert.deepEqual(data().relay[r.key],{pick:r.answer,done:true});
+   const next=+r.key<11?'#relay/'+(+r.key+1):'#relay';
+   assert.equal($('#relayReason .primary').hash,next)
+  }
+  assert.equal(Object.keys(data().relay).length,11);
+  await jump('#relay');assert($('.relayIntro').textContent.includes('答对 11 / 11 题'));
+  const saved=data();for(const field of ['progress','answers','last','clips','work','marks'])assert.deepEqual(saved[field],before[field]);
+  await setRecord(saved);assert.deepEqual(data().relay,saved.relay);
+  await jump('#relay/11/8.5');assert($('.conceptExplanation.current a[href="#relay/8/8.5"]'));
+  const path=win.Path2D;win.Path2D=null;
+  await jump('#relay/7');assert(!$('.lensCanvas'));assert($('#relayReason').textContent.includes('判断正确'));
+  win.Path2D=path;
+  await jump('#about');assert($('a[href="#relay"]'));
+  await jump('#review/8');assert($('.relayCall'));
+  await jump('#film/59');assert($('.relayCall'));assert($('.caseRelated a[href^="#relay/11/"]'));
+  await jump('#mine');assert($('a[href="#relay"]').textContent.includes('11 / 11'));
+  await jump('#relay/1');click('.lensStart');assert(frame);key('/');await wait();assert(!frame);
+  set('#lookup input','提醒不重置');assert(!$('.lensStart[aria-pressed="true"]'));
+  set('#lookup input','第一次有效送达时间');assert(all('.result').some(a=>a.hash==='#relay/7/13.6'));
+  click('[data-do=close]');await jump('#route');assert(!frame);
+  await setRecord(base);
+  console.log('贯通练习覆盖 49 个过程与 147 个正课定位，11 次完整播放、重答、窄屏字幕、备份恢复及正课进度隔离通过。')
+ }finally{win.requestAnimationFrame=raf;win.cancelAnimationFrame=caf;win.performance.now=clock}
+}
 async function sequenceTest(){
  const start=data(),initial=JSON.stringify(start);
  const load=async raw=>{
@@ -600,6 +688,7 @@ async function visitAll(){
 (async()=>{
  for(const tag of all('script[src]'))run(tag.getAttribute('src'));
  if(process.argv.includes('--welcome')){await opening();assert.equal(errors.length,0);return}
+ if(process.argv.includes('--relay')){await relayTest();assert.equal(errors.length,0);return}
  if(process.argv.includes('--sequence')){await sequenceTest();assert.equal(errors.length,0);return}
  if(process.argv.includes('--cases')){await caseTest();return}
  if(process.argv.includes('--concepts')){await conceptTest();return}
@@ -607,6 +696,6 @@ async function visitAll(){
  if(process.argv.includes('--review')){assert.equal(errors.length,0);return}
  if(!process.argv.includes('--practice')){await opening();await playTest();}
  await workbook();
- if(!process.argv.includes('--practice')){await conceptTest();await caseTest();await sequenceTest();await visitAll()}
+ if(!process.argv.includes('--practice')){await conceptTest();await caseTest();await sequenceTest();await relayTest();await visitAll()}
  assert.equal(errors.length,0);
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>win.close());

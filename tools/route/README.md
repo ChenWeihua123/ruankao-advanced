@@ -127,6 +127,21 @@ python3 -B tools/route/package.py cases --check
 
 [独立复算](testcases.cjs)覆盖现金流、赶工、挣值、运输、指派、资源分配和决策等例题。第四版第 639 页现金流题同时标注参考选项 A 与根据表中数值求得的约 25.79%。独立短片的练习与说明随离线目录提供，纯 MP4 不记录答题结果。
 
+## 49 个过程贯通练习
+
+[一笔超时预约](handoff.txt)用独立的项目数据串联 49 个管理过程。11 个情境共 50 步，整体变更获批后再次执行 8.5。网页和完整影片目录都支持逐题作答、复核和回看正课，单独保存练习记录。成片 14 分钟，内置倒计时和解析，随全套影片提供。分阶段包保持本阶段内的链接。
+
+编译时从正课讲义逐个核对所选输入、工具与技术、输出及回看时间。页面用 [共用播放器](../../web/route/lens.js)，正课与不同练习共用 [绘制程序](../../web/route/movie.js)。全套包中的 `贯通练习.html` 直接引用同一份实例与动画，单独打开可用。
+
+```bash
+node tools/route/handoff.cjs --check
+node tools/route/handoff-video.cjs proof
+node tools/route/testweb.cjs --relay
+node tools/route/testoffline.cjs --relay
+node --expose-gc tools/route/handoff-video.cjs export
+node --expose-gc tools/route/handoff-video.cjs check
+```
+
 ## 打包与分发
 
 ```bash
@@ -149,7 +164,7 @@ python3 -B tools/route/package.py all --check
 
 视频打包前要有对应集数的成品验片报告。压缩包先写入临时文件，全部文件通过 CRC 和 SHA-256 核对后再替换原包。使用 `--check` 复核既有压缩包。完整解压后打开各自的 `index.html`。完整目录与阶段目录都包含相应正课的变式题、概念辨析、追问短片和文字讲解。在仅使用媒体播放器的设备上可直接打开 MP4 或播放列表。二维码、原逐章讲义等外部入口需要联网和相应访问权限。
 
-交付前用[验收脚本](release.py)检查各视频的成片报告、画面、字幕、章节与打包内容。`--ready` 只列出已按本版校验的文件。完整制作后使用 `--write` 汇总 107 个 MP4 和 15 个压缩包，并在 `exports/` 中生成交付校验码。需要复查时改用 `--check`，逐一读取包内文件比对。
+交付前用[验收脚本](release.py)检查各视频的成片报告、画面、字幕、章节与打包内容。`--ready` 只列出已按本版校验的文件。完整制作后使用 `--write` 汇总 108 个 MP4 和 15 个压缩包，并在 `exports/` 中生成交付校验码。需要复查时改用 `--check`，逐一读取包内文件比对。
 
 ```bash
 python3 -B tools/route/release.py --ready
@@ -168,6 +183,7 @@ node tools/route/terms.cjs
 node tools/route/transfer.cjs
 node tools/route/concepts.cjs
 node tools/route/cases.cjs
+node tools/route/handoff.cjs
 node tools/route/assets.cjs
 node tools/route/guide.cjs
 npm --prefix tools run test:route

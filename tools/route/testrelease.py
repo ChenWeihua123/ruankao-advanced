@@ -67,7 +67,7 @@ class Shipment(unittest.TestCase):
             self.assertEqual(fixed.read_bytes(), wrong)
 
     def test_rejected(self):
-        self.assertEqual(len(self.video), 107)
+        self.assertEqual(len(self.video), 108)
         self.assertEqual(len(self.packs), 15)
         for filename, option in [('route-video.tsv', dict(route_video=True)), ('route-packages.tsv', dict(route_packages=True))]:
             path = self.docs / filename

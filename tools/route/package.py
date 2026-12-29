@@ -122,7 +122,7 @@ def film_data(k):
     return json.loads(full[full.index('={')+1:].strip().rstrip(';'))
 
 def validate_web(data):
-    assert {'welcome-art.js','films/00.js','course.css','index.html','index-data.js','search.js','movie.js','practice.js','player.js','notebook.js','variant.js','variant.css','transfer.js','lens.js','concepts.js','lens-art.js','cases.js','case-art.js','lens.css','workbook.pdf','terms.js','read-index.js','brand.svg'}<=set(data)
+    assert {'handoff.js','handoff-art.js','relay.js','relay.css','welcome-art.js','films/00.js','course.css','index.html','index-data.js','search.js','movie.js','practice.js','player.js','notebook.js','variant.js','variant.css','transfer.js','lens.js','concepts.js','lens-art.js','cases.js','case-art.js','lens.css','workbook.pdf','terms.js','read-index.js','brand.svg'}<=set(data)
     assert set(re.findall(r'(?:href|src)="([^"#:]+)"',(WEB/'index.html').read_text(encoding='utf-8')))<=set(data)
     for k,(size,h)in voice().items():
         assert data[k].stat().st_size==size and digest(data[k])==h,k
@@ -159,13 +159,14 @@ def learner_notes(variant):
             s=s.replace(']('+BASE+'#unit/','](index.html#unit/').replace(']('+BASE+'#change/','](index.html#change/')
             s=s.replace(']('+BASE+'#route)','](index.html)').replace(']('+BASE+'#welcome)','](视频/00.mp4)')
             s=s.replace(']('+BASE+'#case','](index.html#case')
+            s=s.replace(']('+BASE+'#relay','](贯通练习.html#relay')
             s=s.replace(']('+BASE+'#concept','](index.html#concept').replace(']('+BASE+'#term/','](index.html#term/')
         if name=='README.md':
             intro='本包内的本地课堂、手册、字幕和索引可离线使用。原逐章讲义视频与完整考试大纲链接需要联网。' if online else '本包可离线打开 index.html。正文中的片名和小节回看链接在本地打开，阶段实作等课堂功能需要联网。'
             s=s.replace('# 小约的项目课\n','# 小约的项目课\n\n'+intro+'\n',1)
         for url in URL.findall(s):
             path=url.split('#')[0]
-            assert not path.startswith(('.', '/')) and (path.startswith('https://')or path in lessons or path in {'workbook.pdf','index.html','视频/00.mp4',''}or path.startswith('字幕/')),(name,url)
+            assert not path.startswith(('.', '/')) and (path.startswith('https://')or path in lessons or path in {'workbook.pdf','index.html','视频/00.mp4','贯通练习.html',''}or path.startswith('字幕/')),(name,url)
         links[name]=s.encode()
     assert len(links)==11
     return links
@@ -177,6 +178,9 @@ def info(online,films):
     a,b=films[0]['id'],films[-1]['id']
     text='小约的项目课   /   信息系统项目管理师   /   第 4 版学习路线\n\n'
     text+=f'本包包含第 {a} 至 {b} 集，共 {len(films)} 集。请将整个压缩包解压到本地文件夹，保持相对位置。\n'
+    if films==FILMS:
+        text+='学完第 59 集后可做“49 个过程贯通练习”。11 段无声动画按情境停下，答完再继续。\n'
+        if not online:text+='打开 贯通练习.html 可逐段答题、回看正课。单独观看请开 视频/49个过程贯通练习.mp4，含作答时间与解析。\n'
     if online:
         text+='本包另含 2 分 39 秒先导片。第一次来，可点首页的“先看导学”，从片里的难题跳到对应正课。\n'
         text+="""
@@ -227,6 +231,46 @@ def timeline(f):
     steps.append(dict(c='',t=movie['summary']['at'],name='回看全景',caption='',sub=f['takeaway'],book=False))
     return {**{key:f[key]for key in ['id','title','stage','question','duration','exam']},'parts':steps,'subs':movie['subs'],'variant':TRANSFER[k],'terms':[g for g in TERMS if g['c']in f['codes']]}
 
+RELAY='49个过程贯通练习'
+
+def relay_plan(published=False):
+    import subprocess
+    cmd=['node',str(Path(__file__).with_name('handoff-video.cjs')),'plan']
+    if published:cmd.append('--published')
+    data=json.loads(subprocess.check_output(cmd))
+    assert data['id']=='49-processes' and data['file']==RELAY+'.mp4'
+    assert data['frames']==20167 and data['duration']==data['frames']/24
+    assert [q['key']for q in data['items']]==[str(i)for i in range(1,12)]
+    assert data['items'][0]['at']==0 and data['items'][-1]['end']==data['duration']
+    for i,q in enumerate(data['items']):
+        assert 0<=q['at']<q['prompt']<q['answer']<q['end']
+        if i:assert q['at']==data['items'][i-1]['end']
+    return data
+
+def relay_page():
+    template=Path(__file__).with_name('relay.html').read_text(encoding='utf-8')
+    for token,name in [('__THEME__','course.css'),('__PLAYER_CSS__','lens.css'),('__RELAY_CSS__','relay.css'),
+                       ('__PLAYER__','lens.js'),('__STORY__','handoff.js'),('__ART__','handoff-art.js'),
+                       ('__ICONS__','icons.js'),('__MOVIE__','movie.js'),('__RELAY__','relay.js')]:
+        text=(WEB/name).read_text(encoding='utf-8')
+        if name=='icons.js':
+            notice=(WEB/'LUCIDE-LICENSE.txt').read_text(encoding='utf-8')
+            assert '*/'not in notice
+            text='/*\n'+notice+'\n*/\n'+text
+        assert '</script'not in text.lower() and '</style'not in text.lower()
+        assert template.count(token)==1
+        template=template.replace(token,text)
+    assert 'src="'not in template and '视频/'+RELAY+'.mp4'in template
+    return template.encode()
+
+def relay_files():
+    plan=relay_plan(True)
+    mp4=PRODUCT/'视频'/plan['file']
+    sub=mp4.with_suffix('.srt')
+    assert mp4.stat().st_size==plan['record']['bytes']and digest(mp4)==plan['record']['sha256']
+    assert digest(sub)==plan['record']['srt']
+    return {'视频/'+mp4.name:mp4,'字幕/'+sub.name:sub,'贯通练习.html':relay_page()}
+
 def page(films):
     ids={f['stage'] for f in films}
     selected={f['id']for f in films}
@@ -254,6 +298,9 @@ def page(films):
         needle='<span id="duration" class="muted"></span>'
         assert template.count(needle)==1
         template=template.replace(needle,'<a class="btn" href="视频/00.mp4">先看导学 · 02:39</a>'+needle)
+    if films==FILMS:
+        assert template.count(needle)==1
+        template=template.replace(needle,'<a class="btn" href="贯通练习.html">49 个过程贯通练习</a>'+needle)
     return template.replace('__LIBRARY__',raw).encode()
 
 def projection(films):
@@ -275,6 +322,7 @@ def projection(films):
         content['封面/'+k+'.webp']=WEB/'art'/(k+'.webp')
     if films==FILMS:
         content.update(learner_notes('mp4'))
+        content.update(relay_files())
     return content
 
 def write_folder(content,check=False,folder=PRODUCT):

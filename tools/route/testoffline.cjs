@@ -121,8 +121,50 @@ function lenses(html){
    local.close()
  }
 }
+function relayTest(){
+ const html=execFileSync('python3',['-B','-c','from package import relay_page; import sys; sys.stdout.buffer.write(relay_page())'],{cwd:__dirname,maxBuffer:1e6,encoding:'utf8'});
+ const {Path2D,createCanvas}=require('@napi-rs/canvas'),surface=createCanvas(480,270);
+ for(const local of [false,true]){
+  const vc=new VirtualConsole(),errors=[];
+  vc.on('jsdomError',e=>{errors.push(e);console.error(e.message)});
+  const dom=new JSDOM(html,{runScripts:'outside-only',virtualConsole:vc,url:(local?'file:///course/':'https://offline.example.org/')+'relay.html#relay'});
+  const w=dom.window,d=w.document,$=s=>d.querySelector(s),all=s=>Array.from(d.querySelectorAll(s));
+  w.HTMLElement.prototype.scrollIntoView=()=>{};w.scrollTo=()=>{};
+  w.HTMLCanvasElement.prototype.getContext=()=>surface.getContext('2d');
+  w.Path2D=Path2D;w.requestAnimationFrame=()=>0;w.cancelAnimationFrame=()=>{};
+  postcss.parse($('style').textContent);
+  for(const tag of all('script'))w.eval(tag.textContent);
+  assert.equal(all('.relayGroups section a').length,49);
+  assert.equal(all('.relayRow').length,11);
+  assert($('main a[href="视频/49个过程贯通练习.mp4"]'));
+  assert.equal($('#noSave').hidden,!local);
+  function go(url){
+   if(local)w.location.hash=url;
+   else w.history.replaceState(null,'',url);
+   w.dispatchEvent(new w.Event('hashchange'))
+  }
+  const refs=new Set();
+  for(const r of w.RouteHandoff){
+    go('#relay/'+r.key);
+    assert.equal($('h1 .num').textContent,r.film.id);
+    assert.equal(all('.relayRefs').length,r.film.nodes[0].steps.length);
+    for(const a of all('main a')){
+      const p=a.getAttribute('href');assert(/^(?:#relay(?:\/\d{1,2}(?:\/[\d.]+)?)?|index\.html(?:#film\/\d\d(?:\/[\d.]+)?)?)$/.test(p),p)
+    }
+    for(const a of all('.relayRefs a'))refs.add(a.hash);
+    $('.lensStops button').click();assert.equal($('.conceptExplanation.current button b').textContent,r.film.nodes[0].steps[0].title);
+    $('#relaySeen').click();$('[data-relay-pick="'+r.answer+'"]').click();
+    assert($('#relayReason').textContent.includes(r.why))
+  }
+  go('#relay');assert.equal(refs.size,147);
+  assert($('.relayIntro').textContent.includes('答对 11 / 11 题'));
+  assert.deepEqual(errors,[]);w.close()
+ }
+ console.log('单文件贯通练习已验证 11 次作答、49 个过程、147 个正课回看，含本地存储受限场景。')
+}
 function run(){
  const html=generated('FILMS'),{w,$,all,v,films,stages,close,key,event}=openPage(html);
+ assert($('a[href="贯通练习.html"]'));
  if(process.argv.includes('--sequence')){sequenceTest(html);close();console.log('离线连播测试通过');return}
  assert.equal(films.length,76);assert.equal(stages.length,11);
  assert.equal($('#name').textContent,'第 01 集　从二十分钟到五分钟');
@@ -205,6 +247,7 @@ function run(){
  const merged=[],segments=[],extra=[];
  for(let i=1;i<=10;i++){
   const subset=openPage(generated('stage_films('+i+')'),'#film/98/0');
+  assert(!subset.$('a[href="贯通练习.html"]'));
   const {films,stages,$}=subset;
   assert.equal(stages.length,i<10?1:2);
   assert.equal($('#name').textContent,'第 '+films[0].id+' 集　'+films[0].title);
@@ -229,4 +272,5 @@ function run(){
  assert.deepEqual(merged,films.map(f=>f.id));assert.deepEqual(segments,Array.from({length:189},(_,i)=>"#concept/"+String(i+1).padStart(3,"0")));
  console.log('本地影片目录通过 76 集、509 个章节、9,039 条字幕、189 段辨析、191 段追问、537 个术语与十个阶段包的路由、选集、答题、续看和检索检查。')
 }
-run();
+relayTest();
+if(!process.argv.includes('--relay'))run();
