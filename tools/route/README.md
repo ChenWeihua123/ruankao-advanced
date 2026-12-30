@@ -40,6 +40,8 @@
 
 `node --expose-gc tools/route/testweb.cjs --mastery --full` 验证每一个入口和前后步骤，跨章、阶段衔接，选修、已学和跳过的处理，题目订正、推演改条件及导入旧备份。省略 `--full` 检查整份顺序表和代表性的交互。
 
+运行 `node tools/route/testweb.cjs --play` 可单测入口、选集、倍速、继续观看及搜索结果定位，含细看和结业推演的直达链接。
+
 ## 顺序学习
 
 首页保留直接续看，另可从 [按顺序学](../../web/route/index.html#learn) 查看当前进度。每集分为观看、本集一问、换个条件，每个阶段再做一份实作。未观看、两题中的第一项未完成、实作未完成依次给出建议。选修、随堂题、短片单独记录。仅在提交新答案后更新正确性，导入时按当前题库重新验证。
@@ -103,6 +105,13 @@ node --expose-gc tools/route/verify.cjs
 先导片编号为 `00`。首次进入 `#welcome`，点阶段名即可回看对应的演示。`#welcome/4` 直接定位第 4 阶段。点集号转入正课。导学片长 2 分 39 秒，未计入 76 集的时长、进度或题库。完整影片包和阶段一都含 `视频/00.mp4` 与 `字幕/00.srt`。使用 `render.cjs export 00`、`verify.cjs 00` 可单独制作与验收。
 
 验片检查每帧能否解码、异常亮度及连续静止画面，核对音频解码结果与原 M4A、字幕时序、章节起止、帧率和时长。每条字幕中点、动作和转场等关键帧还会与相同时间的课程绘图做像素比较。报告写入 `tools/local/route/verified/`。不同平台和 FFmpeg 版本可能产生字节不同的成片，请先看本次验片结果。
+
+使用 [成片抽帧](proof-exports.cjs) 直接检查最终 MP4 的小屏效果。按每部影片的时间线取三帧，包括讲解、图示和收束。先核对 SHA-256 与总帧数，再核对 FFmpeg 解码的显示时间戳。每组最多七部，缩至 384 × 216 后写入 `tools/local/route/proofs/mp4-*.jpg`，图片下方标出从零开始的帧号。全量模式核对 230 部，分批制作时可用 `--ready` 只取已有验片报告的文件。
+
+```bash
+node tools/route/proof-exports.cjs main 22 66
+node --expose-gc tools/route/proof-exports.cjs all --ready
+```
 
 ## 独立变式练习
 

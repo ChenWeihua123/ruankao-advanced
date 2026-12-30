@@ -1163,13 +1163,20 @@ async function playTest(){
  await jump('#check/'+u.code);assert($('.quiz.spot'));click('.quiz.spot [data-answer="'+u.test.answer+'"]');assert(data().answers[k].correct);
  click('[data-do=done]');assert(data().progress['01'].done);click('[data-do=done]');assert(!data().progress['01'].done);
  key('/');await wait();assert($('#lookup').open);
- for(const word of ['10.7.2','关键路径','返工','三馆','赶工','项目章程','187','挣值']){
+ const routedSearch=new Set();
+ for(const word of ['10.7.2','关键路径','返工','三馆','赶工','项目章程','187','挣值','周末书车','GB/T 37740']){
    set('#lookup input',word);assert(all('.result').length,word+' 未找到');
    for(const a of all('.result')){
      if(a.hash.startsWith('#relay/')){
        const [,id,code]=a.hash.split('/');
        const n=win.RouteHandoff.find(r=>r.key===id);
        assert(n&&n.film.nodes[0].steps.some(s=>s.code===code),a.hash)
+     }else if(a.hash.startsWith('#zoom/')){
+       assert(win.RouteCloseups.some(r=>a.hash==='#zoom/'+r.page),a.hash);
+       routedSearch.add('细看')
+     }else if(a.hash.startsWith('#fieldwork/')){
+       assert(win.RouteFieldCourse.rows.some(r=>a.hash==='#fieldwork/'+r.id),a.hash);
+       routedSearch.add('结业')
      }else if(a.hash.startsWith('#lab/')){
        assert(win.RouteLab.rows.some(r=>a.hash==='#lab/'+r.id),a.hash)
      }else if(a.hash.startsWith('#explain/')){
@@ -1182,6 +1189,7 @@ async function playTest(){
      }else assert(/^#(film|page|read|term|concept|case|study)\/[a-zA-Z0-9./]+$/.test(a.hash),a.hash)
    }
  }
+ assert.deepEqual(routedSearch,new Set(['细看','结业']));
  for(const word of ['DBMS','PDM','COQ','SWEBOK','RPO','RTO','EV-AC','DAMA-DMBOK2']){
     set('#lookup input',word);assert($('.result').hash.startsWith('#term/'),word+' 的术语没有优先显示')
  }
@@ -2108,6 +2116,7 @@ async function visitAll(){
  if(process.argv.includes('--sequence')){await sequenceTest();assert.equal(errors.length,0);return}
  if(process.argv.includes('--cases')){await caseTest();return}
  if(process.argv.includes('--concepts')){await conceptTest();return}
+ if(process.argv.includes('--play')){await playTest();assert.equal(errors.length,0);return}
  if(!process.argv.includes('--practice'))await reviewChecklist();
  if(process.argv.includes('--review')){assert.equal(errors.length,0);return}
  if(!process.argv.includes('--practice')){await opening();await playTest();}
