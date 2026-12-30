@@ -14,6 +14,7 @@ from package import INDEX, WEB, timetable
 from release import tsv, record, MOVIE_KEYS, check_captions, check_playlist
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'validation'))
 import local_media as media
+import testseek
 
 class Shipment(unittest.TestCase):
     def setUp(self):
@@ -124,6 +125,36 @@ class Shipment(unittest.TestCase):
                 start.check(page,{p for p in items if not p.endswith('workbook.pdf')},mode)
         with self.assertRaises(AssertionError):
             start.build(INDEX,WEB,'library',sizes[:-1])
+
+    def test_seek(self):
+        self.assertEqual(testseek.timestamp('00:00:37.417'),898)
+        self.assertEqual(testseek.timestamp('01:08:58.958'),99335)
+        for text in ['00:00:37.416','0:00:00.000','00:60:01.000','00:00:00,042']:
+            with self.assertRaises(AssertionError):
+                testseek.timestamp(text)
+        movie=self.root/'test.mp4'
+        def box(tag,payload=b''):
+            return (8+len(payload)).to_bytes(4,'big')+tag+payload
+        head,body,end=box(b'ftyp'),box(b'moov'),box(b'mdat',b'moov')
+        movie.write_bytes(head+body+end)
+        testseek.faststart(movie)
+        for broken in [head+end,head+end+body,head+body+end[:-1],head+body+body+end]:
+            movie.write_bytes(broken)
+            with self.assertRaises(AssertionError):
+                testseek.faststart(movie)
+        # 总帧数正确也不能保证随机访问落在正确镜头，比较两条播放路径的边界帧内容。
+        cuts=[(0,101,'study'),(101,444,'study')]
+        reads=[]
+        def access(path,frames,size):
+            reads.append(frames)
+            return [(i,str(i))for i in frames]
+        with patch.object(testseek,'check_video',return_value=(1280,720)),patch.object(testseek,'sample',new=access):
+            self.assertEqual(testseek.inspect(movie,cuts,{33,60}),(6,9,1))
+            self.assertEqual(reads,[[0],[33],[60],[101],[91,100,101],[434,443]])
+            def wrong(path,frames,size):
+                return [(i,'错误的首帧'if frames==[101]else str(i))for i in frames]
+            with patch.object(testseek,'sample',new=wrong),self.assertRaises(AssertionError):
+                testseek.inspect(movie,cuts,set())
 
     def test_timetable(self):
         page=timetable().decode()

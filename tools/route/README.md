@@ -404,6 +404,16 @@ node --expose-gc tools/route/testscreening.cjs --all-drawing
 
 [放映测试](testscreening.cjs)模拟媒体时钟与文件切换，检查进度、暂停、定位、切换播放方式和字幕。加 `--final` 直接测试最终的解压目录。成片的解码与画面对照另由各导出工具完成。
 
+在解压后的根目录，用[成片跳转测试](testseek.py)对照放映页和时间表。它从真实 MP4 单独读取每段开头和正课回看点，再从本段结束前第 10 帧顺播，核对停留帧、末帧和接片位置。合辑内每个相邻片段的首帧须与直接跳到该片段得到的原始 YUV 数据完全相同。另查章节、音视频轨、帧数和文件头是否包含快启索引。
+
+```bash
+python3 -B tools/route/testseek.py --plan
+python3 -B tools/route/testseek.py --ready
+python3 -B tools/route/testseek.py
+```
+
+`--plan` 只需要已生成的全套影片时间表和放映页。`--ready` 允许略过制作中的影片。完整检查需要 FFmpeg、FFprobe 和 230 部影片。可以用 `--only film relay` 选查先导片、正课、选修和过程贯通练习。程序把每部的记录写在 `tools/local/route/seek/`，只有文件和定位数据都未变时才会复用。加 `--fresh` 重新解码。
+
 ## 打包与分发
 
 ```bash
