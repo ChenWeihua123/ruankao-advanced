@@ -62,7 +62,7 @@ const pieces=[
  '/* Generated locally from the matching source tree by scripts/assemble.cjs. */',
  kit('vocab'),parts,
  ...['illustrate','classes','schedule','props','locations','vignettes','stories','panels','sequence','pointmap','points','worked','workshop','extras','studio','terms','advanced','drills'].map(kit),
- 'const libraryStops='+JSON.stringify(library)+',reviewFlags='+JSON.stringify(flags)+';',local('library'),
+ 'const libraryStops='+JSON.stringify(library)+',reviewFlags='+JSON.stringify(flags)+';',local('library'),local('field'),
  ...['world','openings','journey','board','special','workshop','time','finance','quality','resource','communication','risk','procurement','stakeholders','domains','change','governance','decision','strategy','operations','standards','film','experiment','study','cases','after','close','show','paint'].map(local),
  '})();\nmodule.exports=MG;'
 ];

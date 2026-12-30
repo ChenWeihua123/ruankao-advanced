@@ -68,7 +68,7 @@ def run(pw):
         mode('stars')
         assert tab.locator('.clip').count()==1
         tab.locator('#captionBtn').click()
-        assert tab.locator('#lines button').count()==446
+        assert tab.locator('#lines button').count()==len(j('work/plans/Ch01.captions.json'))==455
         tab.locator('#captionBtn').click()
         mode('all')
         tab.locator('.tile[data-film="7"]').click()
@@ -87,7 +87,8 @@ def run(pw):
         search('10.7.2')
         assert '制订进度计划' in tab.locator('#results button.result').first.inner_text()
         search('第 7 章')
-        assert tab.locator('#results [data-film="7"]').count()==10
+        assert tab.locator('#results [data-film="7"]').count()==len(j('work/plans/Ch07.markers.json'))==11
+        assert tab.locator('#results [data-film="7"]').filter(has_text='考点加练').count()==1
         search('CPI')
         assert tab.locator('#results button.result').count()>0
         assert tab.evaluate('Object.keys(db.visual).length===25 && visualIndex.length>=2000')
@@ -146,7 +147,7 @@ def run(pw):
         action('rank','good')
         action('more')
         assert tab.locator('.listnav button').count()==1
-        for category,count,token in [('process',49,'章程'),('goal',39,'60%'),('desk',234,'不确定性')]:
+        for category,count,token in [('process',49,'章程'),('goal',39,'60%'),('desk',234,'不确定性'),('field',83,'载体')]:
             tab.locator('[data-filter="type"]').select_option(category)
             assert tab.locator('.listnav button').count()==count
             assert not tab.locator('.answer').count()
@@ -154,7 +155,7 @@ def run(pw):
             action('show')
             assert token in tab.locator('.answer').inner_text()
         tab.locator('[data-filter="type"]').select_option('all')
-        assert tab.locator('.listnav button').count()==1082
+        assert tab.locator('.listnav button').count()==1165
         tab.locator('[data-filter="chapter"]').select_option('7')
         assert 0<tab.locator('.listnav button').count()<100
         print('practice, reviews and indices passed',flush=True)
@@ -235,7 +236,7 @@ def run(pw):
 def exercise_stops(tab,mode,check_no_overflow,all_films):
     """Check the real media clock, marks shared with practice, seeking and next question."""
     mode('all')
-    assert tab.evaluate('Object.values(stops).flat().length')==1033
+    assert tab.evaluate('Object.values(stops).flat().length')==1116
     assert tab.evaluate("Object.values(stops).flat().every(([ts,end,id])=>ts<end-1100&&ts>tasks[id][1]+950)")
     assert tab.locator('#pauseAt').get_attribute('aria-pressed')=='false'
     tab.set_viewport_size(dict(width=390,height=844))
@@ -281,6 +282,11 @@ def exercise_stops(tab,mode,check_no_overflow,all_films):
         assert '60%' not in tab.locator('#thinkQuestion').inner_text()
         tab.locator('#thinkActions button').click()
         assert '60%' in tab.locator('#thinkResult').inner_text()
+    i,t=reach('field','2',1)
+    assert '载体' not in tab.locator('#thinkQuestion').inner_text()
+    tab.locator('#thinkActions button').click()
+    assert '载体' in tab.locator('#thinkResult').inner_text()
+    check_no_overflow()
     i,t=reach('review','1.25',7)
     tab.locator('.watcharea').screenshot(path=str(directory/'pause-desktop.jpg'),quality=90)
     tab.locator('#pauseAt').click()

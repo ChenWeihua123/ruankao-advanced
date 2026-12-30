@@ -30,7 +30,9 @@ assert len(leafs)==426 and len(titles)==24
 assert len(outline)==271 and {c for _,links in outline for c in links}=={s for s,r in leafs.items()if r[0]!='本章练习'}|{'25','26.1','26.2'}
 assert len(source['pages'])==788 and {p for p,c,q in source['pages']}==set(range(1,731))
 catalog=table(1);bookmarks=table(2);sections=table(3);major=table(11);counts=table(12)
-assert [len(table(i))for i in range(1,10)]==[25,552,486,788,405,191,51,147,72]
+assert [len(table(i))for i in range(1,10)]==[25,576,510,788,405,191,51,147,72]
+workbook=table(13)
+assert len(workbook)==83
 assert len(major)==72 and len(counts)==24
 expected={}
 for n in range(1,28):
@@ -65,6 +67,20 @@ for n,m in enumerate(chapters):
         assert a['steps'][n][i][:4]==[round(c['fromFrame']*1000/fps),c['h'],c['k'],c['c']]
         if not n: continue
         totals[c['k']]+=1
+        if e['kind']=='instrumental':
+            s=p['units'][c['unit']]
+            assert s['stage']==c['k']==c['stage']=='field' and s['track']==e['track']
+            assert c['fromFrame']==e['start'] and e['lengthMs']==16000
+            assert c['end']-c['fromFrame']==16*fps and c['fromFrame']-s['fromFrame']==16*fps*c['index']
+            assert e['inMs']==s['inMs']+16000*c['index']
+            assert all(0<=low<high<=15400 for low,high,_ in c['q']) and len(c['q'])==3
+            item=next(row for row in workbook if int(row['章号'])==n and int(row['步骤'])==c['index']+1)
+            assert elapsed(item['起点'])==round(c['fromFrame']*1000/fps)
+            assert item['结论']==c['field']['result']and item['先想一想']==c['q'][0][2]
+            prompt=next(t for t in a['tasks'] if t[0]==n and t[1]==elapsed(item['起点']))
+            assert prompt[3]=='field' and prompt[5]==item['情境与已知条件']+'\n'+item['先想一想']
+            assert prompt[8:]==[item['本问答案'],item['解题笔记']]
+            continue
         assert c['fromFrame']+c['lead']==e['start'] and e['lengthMs']>0
         if e['kind']=='book':
             u=p['units'][c['unit']]
@@ -95,6 +111,10 @@ for n,m in enumerate(chapters):
     if n:
         assert cuts[0]['k']=='intro' and cuts[-1]['k']=='outro'
         assert [c['k']for c in cuts[-4:-1]]==['review']*3
+        assert p['units'][-2]['stage']=='field' and p['units'][-2]['fromFrame']==p['practice']
+        assert p['practiceLength']==sum(c['end']-c['fromFrame']for c in cuts if c['k']=='field')
+        assert p['progressFrames']+p['practiceLength']==fr
+        assert p['practiceLength']==int(counts[n-1]['考点加练'])*16*fps
         lessons=[u for u in p['units'] if u['stage']=='main']
         assert [u['c']for u in lessons]==[k for k in leafs if k.split('.')[0]==str(n)]
         assert lessons[-1]['type']=='exercise'
@@ -123,7 +143,9 @@ for n,m in enumerate(chapters):
         speech=read('work/asr/mixed/'+id+'.json')
         mix=Path('public/mix')/(id+'.m4a')
         assert speech['sha256']==[sha('work/plans/'+id+'.json'),sha(mix)]
-        assert len(speech['rows'])==len(cuts)and all(row['heard']for row in speech['rows'])
+        assert len(speech['rows'])==len(cuts)
+        assert all(row['instrumental']and .01<row['peak']<.95 and not row['heard'] if c['k']=='field' else row['heard']
+                    for row,c in zip(speech['rows'],cuts,strict=True))
         assert qa['sha256']==profile['sha256']==sha(D/m['file'])
         assert qa['shots'] and not qa['review']
         assert profile['mode']=='full_decode' and profile['decoded']==profile['frames']==fr
@@ -138,12 +160,12 @@ for n,m in enumerate(chapters):
         for boundary in range(180*fps,fr,180*fps):assert {boundary-1,boundary}<=checkpoints
         assert qa['checked']==len(qa['frames'])==len(checkpoints)
         checked+=len(checkpoints);points+=len(shotids)
-assert len(durations)==24 and sum(durations)==1163052 and movie_frames==1181052
+assert len(durations)==24 and sum(durations)==1194924 and movie_frames==1212924
 assert len(codes)==len(set(codes))==426 and set(codes)==set(leafs)
 assert set(touched)==set(fixes)and not expected
-assert sum(k for _,k,v in observed)==402 and sum(v for _,k,v in observed)==1082
-assert sum(totals.values())==3162 and totals['atlas']==329 and totals['point']==445
+assert sum(k for _,k,v in observed)==402 and sum(v for _,k,v in observed)==1165
+assert sum(totals.values())==3245 and totals['field']==83 and totals['atlas']==329 and totals['point']==445
 print('PASS 24 films + Promo. 402 book sections, 24 exercises, 271 syllabus items and 3042 unique source segments.')
-print('PASS 552 markers, 72 focus topics, 51 case jumps, 1082 questions and',sum(map(len,a['caps'])),'captions.')
+print('PASS 576 markers, 72 focus topics, 51 case jumps, 1165 questions and',sum(map(len,a['caps'])),'captions.')
 print('Chapter timings',min(durations)/24,max(durations)/24,'seconds. Total',sum(durations)/24)
 if checked:print('PASS',movie_frames,'frames decoded,',checked,'checkpoints in',points,'shots, max audio/video length difference',max(gaps),'ms.')

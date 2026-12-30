@@ -14,6 +14,7 @@ function szOfTitle(t){return textSize(t)*19.5+72}
 function filmFrame(){
  if(part.k==='promo')return promoDraw();
  if(part.k==='intro')return intro();
+ if(part.k==='field')return fieldActivity();
  if(part.k==='review')return quickReview();
  if(part.k==='outro')return summary();
  let g=part.k;
@@ -70,7 +71,11 @@ function makeStage(plan){
     filmFrame();
     if(settings.captions!==false)subtitles();
     if(part.k!=='promo'){
-     const l=1280*(frame+1)/bookNow.frames;
+     // Teaching progress is unchanged until practice. Split the remaining path
+     // between the read-along challenge, quick review and closing panorama.
+     const edge=bookNow.practice,span0=bookNow.progressFrames||bookNow.frames;
+     const l=edge==null||frame<edge?1280*(frame+1)/span0:
+       mix(1280*edge/span0,1280,(frame+1-edge)/(bookNow.frames-edge));
      box(0,713,1280,7,0,'#1c42643d');box(0,713,l,7,0,BLUE);box(mx(0,l-13),713,13,7,3,GOLD)
     }
     if(transition&&blend<1){

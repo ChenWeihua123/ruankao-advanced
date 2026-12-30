@@ -69,6 +69,7 @@ for(const id of names.length?names:require('../work/plans/catalog.json').map(v=>
     if(from&&!from.includes(c.k))continue;
     const frames=new Set(),add=f=>frames.add(Math.round(Math.min(c.end-1,Math.max(c.fromFrame,f))));
     const speech=c.fromFrame+c.lead;
+    if(c.k==='field')for(let t=.44;t<16;t+=.25)add(c.fromFrame+p.fps*t);
     if(flags)for(const t of [.55,.82,1.5,2.25,3.5,4.12,4.88])add(c.fromFrame+p.fps*t);
     if(c.lead>15)add(c.fromFrame+c.lead*.68);
     if(['test','check','review','desk'].includes(c.k)){

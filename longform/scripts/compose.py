@@ -53,6 +53,8 @@ def load_inputs(check_voice=True):
         assert file.stat().st_size==int(x['bytes']) and hashlib.sha256(file.read_bytes()).hexdigest()==x['sha256'],file
     return db
 def build(check_voice=True):
+    import fieldwork
+    examples=fieldwork.parse()
     db=load_inputs(check_voice)
     questions=[r.split('|')for r in (root/'content/measurements.txt').read_text().splitlines()if r and not r.startswith('#')]
     cases={k:(given,ask)for k,given,ask in questions}
@@ -161,6 +163,12 @@ def build(check_voice=True):
             if u['c'] in extras:segment(27,extras[u['c']],'deep')
             if u['c'] in bonus:
                 src,x=bonus[u['c']];segment(src,next(v for v in db[src]['units'] if v['c']==x),'bonus')
+        practice=start()
+        marks.append([practice,'考点加练 · '+examples[n]['title']])
+        for cut,music in fieldwork.place(n,examples[n],cuts,units):
+            sound.append(music)
+            add_captions(caps,cut['q'],msec(cut['fromFrame']+cut['lead']))
+        stretch=start()-practice
         # Three distinct applied questions. The recording contains solution lines only.
         rec=f'r{n:02}'
         pr=voices[rec]['transcript']
@@ -187,6 +195,7 @@ def build(check_voice=True):
         marks.append([start(),'全景回顾 · '+ep['story']])
         custom('outro',f'c{n:02}-out',rounded(.4),rounded(3.2))
         plan=dict(id=name,n=n,title=book['title'],edition=ep,fps=F,width=1920,height=1080,frames=start(),units=units,cuts=cuts,lessons=len(book['units']),captionCount=len(caps),seconds=round(start()/F,3),markerCount=len(marks))
+        plan.update(practice=practice,practiceLength=stretch,progressFrames=start()-stretch)
         save(plan,idx,caps,marks,sound)
         assert 600*F<=start()<=3600*F,(name,start()/F)
         print(name,book['title'],tc(msec(start()))[:-4],len(cuts),'shots',len(caps),'subtitles')

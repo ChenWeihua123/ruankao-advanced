@@ -13,6 +13,9 @@ def timed_questions(atlas,include):
             if k in ('test','desk','check','review'):
                 start=cut['fromFrame']
                 end=start+cut['lead']
+            elif k=='field':
+                start=cut['fromFrame']
+                end=start+cut['lead']+round(cut['q'][1][0]*plan['fps']/1000)
             elif k=='goal' and cut.get('thinking'):
                 start=cut['end']-cut['thinking']
                 end=cut['end']

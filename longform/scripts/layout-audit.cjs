@@ -47,6 +47,7 @@ for(const id of ids){
   const phases=cut.k==='promo'?Array.from({length:29},(_,i)=>(i+.45)/29):
   ['point','atlas','goal','intro','outro','story','lens','story2','process'].includes(cut.k)?[.07,.28,.53,.78,.944]:[.16,.63,.92];
   for(const t of phases)add(middle+voiceLen*t);
+  if(cut.k==='field')for(let t=.44;t<16;t+=.25)add(cut.fromFrame+book.fps*t);
   if(cut.lead>=book.fps)add(cut.fromFrame+cut.lead*.76);
   if(cut.k==='outro')add(cut.end-book.fps*1.5);
   for(const f of frames){

@@ -2,7 +2,19 @@
 from produce import *
 from compose import tc
 from fractions import Fraction
+from contextlib import contextmanager
 import re
+@contextmanager
+def verification_lock(id):
+ # Two verification queues may reach the same episode. Check its digest again
+ # after acquiring the lock, so only one full decode is needed.
+ try:import fcntl
+ except ImportError:
+  yield
+  return
+ with (LOG/(id+'.verify.lock')).open('a')as file:
+  fcntl.flock(file,fcntl.LOCK_EX)
+  yield
 def sha(file):
  with Path(file).open('rb')as f:
   return hashlib.file_digest(f,'sha256').hexdigest()
@@ -79,6 +91,8 @@ def decode(plan):
  return dict(decoded=int(status['frame']),integratedLUFS=vol,peakDBTP=peak,rangeLU=ran,black=black,
   holds=motion,long_silences=quiet,mode='full_decode')
 def verify(id,stream_only=False):
+ with verification_lock(id):return verify_unlocked(id,stream_only)
+def verify_unlocked(id,stream_only=False):
  plan=j('work/plans/'+id+'.json')
  if not titlepath(plan).exists():
   print('Waiting for master',id);return

@@ -18,8 +18,8 @@ for n in range(1,25):
 assert sum('topic' in item for obj in flags.values()for item in obj.values())==51
 print('72 handbook markers and 51 case clips match the video edit.')
 tasks=a['tasks']
-assert len(tasks)==len({row[5]for row in tasks})==1082
-assert Counter(t[3]for t in tasks)==dict(review=72,check=428,test=260,desk=234,process=49,goal=39)
+assert len(tasks)==len({row[5]for row in tasks})==1165
+assert Counter(t[3]for t in tasks)==dict(review=72,check=428,test=260,desk=234,process=49,goal=39,field=83)
 assert set(t[2]for t in tasks)==set(a['ref'])
 steps={(n,t):(code,k)for n,items in enumerate(a['steps'])for t,h,k,code,_ in items}
 for n,ts,code,k,title,q,choices,ans,solution,why in tasks:
@@ -156,6 +156,103 @@ mathcases={
 for i,v in mathcases.items():point(i,v)
 assert f'{2*100+3*120+150} 元' in tasks[876][5]
 print(len(mathcases),'additional numerical answers checked.')
+# Solve the independent prompts as well as their extensions on film. The first
+# answer shown in the player need not be the last result of the animation.
+fields={}
+for n in range(1,25):
+    p=read(f'work/plans/Ch{n:02}.json')
+    start,review=p['units'][-2:]
+    assert start['stage']=='field' and review['stage']=='review'
+    assert review['fromFrame']-start['fromFrame']==p['practiceLength']
+    for c in p['cuts']:
+        if c['k']=='field':fields[n,c['index']+1]=c
+assert len(fields)==83
+prompt=dict(zip(fields,tasks[1082:],strict=True))
+computed=set()
+for key,c in fields.items():
+    n,time,code,k,title,q,choices,correct,answer,why=prompt[key]
+    assert n==key[0]and time==round(c['fromFrame']*1000/24)and k=='field'
+    assert c['c']==code and c['h']==title and q.endswith(c['q'][0][2])
+    assert answer and why and answer!=why
+def check_field(n,m,answer,*reveals):
+    computed.add((n,m))
+    item=prompt[n,m]
+    shot=fields[n,m]
+    assert norm(answer)in norm(item[8]),(n,m,answer,item[8])
+    visible=''.join(text for _,_,text in shot['q'][1:])+shot['field']['result']
+    for x in reveals:assert norm(x) in norm(visible),(n,m,x,visible)
+check_field(1,2,f'{log2(8/4):g} 比特',f'{log2(4):g} 比特',f'{log2(8):g} 比特')
+check_field(1,3,f'{log2(1):g} 比特','0 比特')
+outage=35-15;lost=15-0
+check_field(4,1,f'{outage} 分钟',f'少 {30-outage} 分钟')
+check_field(4,2,f'{lost} 分钟',f'容限 {lost-5} 分钟')
+check_field(7,1,f'{8-12} 万元',f'{8-12}万元')
+check_field(7,2,f'{6*10/60:g} 万小时',f'{6*10} 万分钟')
+check_field(9,1,f'{100-60-25} 人时','15 人时')
+arrival=max(4,6);finish=arrival+3
+check_field(10,1,f'时点 {arrival} 会合',f'时点 {finish} 完工')
+check_field(10,2,f'时点 {finish-3-4} 开始',f'自由时差 {arrival-4}')
+check_field(10,3,f'{min(6,5)-4} 天','1 天')
+assert [max(4+i,6)+3 for i in (1,2)]==[finish]*2
+check_field(10,4,f'时点 {arrival} 开始',f'{max(4+3,6)+3} 天','晚 1 天')
+mean=(2+4*5+14)/6;std=(14-2)/6
+z=(8-mean)/std
+check_field(10,5,f'{z:g} 个标准差',f'期望是 {mean:g}',f'约为 {std:g}',
+            f'{.5*(1+math.erf(z/math.sqrt(2))):.1%}')
+bac=30+50+20;pv=30+50;ev=30+50*.6;ac=70
+check_field(11,1,f'{pv} 万元',f'={pv}万元')
+check_field(11,2,f'多 {ac-ev:g} 万元',f'CV={ev-ac:g}万元',f'SV={ev-pv:g}万元')
+eac=ac+bac-ev
+check_field(11,3,f'{eac:g} 万元',f'约为 {bac/(ev/ac):.2f}')
+check_field(11,4,f'还需 {eac-ac:g} 万元',f'偏差为负 {eac-bac:g}')
+counts=sorted([48,15,5,32],reverse=True)
+share=sum(counts[:2])/sum(counts)
+check_field(12,1,f'{share:.0%}',f'前两类占 {share:.0%}')
+check_field(13,1,f'至少需要 {ceil(4/(4//3))} 人','4 人')
+check_field(14,1,f'{comb(7,2)-comb(5,2)} 条','21 − 10 ＝ 11')
+check_field(15,2,f'{(.2-.05)*10-.8:.1f} 万元',f'共 {.05*10+.8:.1f} 万元')
+check_field(16,1,f'{200*40+2000:,} 元',f'{200*40+2000:,}元')
+check_field(16,2,f'买方多付 {200*10:,} 元',f'{200*10:,} 元')
+check_field(18,1,f'{8+5} 分钟升到 {12+3} 分钟',f'{8+5} 变成 {12+3}')
+check_field(20,2,f'{90-40} 万元，两项合计 {50+35} 万元','85 万元')
+# Independently perform Vogel's penalty method, stopping once only one
+# destination remains. Do not treat the first feasible allocation as optimal.
+supply=[20,25];demand=[15,10,20];cost=[[4,9,12],[5,6,8]]
+assert sum(supply)==sum(demand)
+check_field(21,1,f'{sum(demand)} 箱',f'总库存 {sum(supply)} 箱')
+allocation=[[0,0,0],[0,0,0]]
+remain=supply.copy();need=demand.copy()
+def assign(i,j):
+    qty=min(remain[i],need[j])
+    assert qty>0
+    allocation[i][j]+=qty;remain[i]-=qty;need[j]-=qty
+    return qty
+def vogel():
+    rows=[i for i,q in enumerate(remain)if q]
+    cols=[j for j,q in enumerate(need)if q]
+    candidates=[]
+    for group in ([[(i,j)for j in cols]for i in rows]+[[(i,j)for i in rows]for j in cols]):
+        a,b,*_=sorted((cost[i][j],i,j)for i,j in group)
+        candidates.append((b[0]-a[0],a[1],a[2]))
+    largest=max(candidates)
+    assert sum(k[0]==largest[0]for k in candidates)==1
+    return largest
+penalty,i,j=vogel()
+assert (i,j)==(0,0)
+check_field(21,2,f'{penalty} 元',f'罚数 {penalty}')
+qty=assign(i,j)
+check_field(21,3,f'填 {qty} 箱',f'余 {remain[i]} 箱')
+penalty,i,j=vogel()
+assert (i,j)==(1,2)
+check_field(21,4,f'罚数 {penalty} 最大',f'三店列为 {penalty}',f'{cost[i][j]} 元格')
+assert assign(i,j)==20 and need==[0,10,0]
+for i in range(2):assign(i,1)
+assert list(map(sum,allocation))==supply and list(map(sum,zip(*allocation)))==demand
+totals=[sum(allocation[i][j]*cost[i][j]for i in range(2))for j in range(3)]
+check_field(21,5,f'{sum(totals)} 元',f'一店 {totals[0]}，二店 {totals[1]}，三店 {totals[2]}',f'共 {sum(totals)} 元')
+check_field(22,1,f'甲 {20/100:.0%}，乙 {4/80:.0%}','甲 20%，乙 5%')
+assert len(computed)==30
+print(len(fields),'fieldwork prompts, answer keys and',len(computed),'numerical walkthroughs checked.')
 # Confirm both hard deadlines and the two equivalent least-cost 38-day
 # schedules in the video, independently of the website's own solver.
 site=read('content/website.json')

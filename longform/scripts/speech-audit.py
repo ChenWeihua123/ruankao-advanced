@@ -36,23 +36,36 @@ def report(id,engine,reuse=False):
     tic=time.monotonic()
     pcm=samples(adr)
     rows=[];prior=None;cached=0
-    # Optional acceleration after pickups. Preserve an earlier transcript only when
-    # the entire edit digest and every PCM sample of this recognition window agree.
+    # A new diagram may shift the review. Reuse speech only when every decoded
+    # sample, the target text, the cut type and the timestamps agree.
     if reuse:
         original=Path('work/asr/prior',adr.name)
         previous=Path('work/asr/before',out.name)
         if previous.is_file() and original.is_file():
             old=read(previous)
-            if old['sha256']==[signs[0],digest(original)]and len(old['rows'])==len(data['cuts']):
+            if old['sha256'][1]==digest(original) and len(old['rows'])==sum(c['k']!='field' for c in data['cuts']):
                 prior=samples(original)
+    delta=0;skip=0
     for index,cut in enumerate(data['cuts']):
         offset=(cut['fromFrame']+cut['lead'])/data['fps']-cut.get('offset',0)/1000
         start=max(cut['fromFrame']/data['fps'],offset+cut['q'][0][0]/1000-.19)
         end=min(cut['end']/data['fps'],offset+cut['q'][-1][1]/1000+.23)
         lo=round(start*R);hi=round(end*R)
-        if prior is not None and np.array_equal(pcm[lo:hi],prior[lo:hi]):
-            result=old['rows'][index]
-            assert result['idx']==index and result['t']==round(start,3)and result['end']==round(end,3)
+        if cut['k']=='field':
+            peak=np.abs(pcm[lo:hi].astype(np.float32)).max()/32768
+            assert .01<peak<.95
+            rows.append(dict(idx=index,c=cut['c'],k='field',t=round(start,3),end=round(end,3),
+                instrumental=True,peak=round(float(peak),4),target=text_only(''.join(t[2] for t in cut['q'])),
+                heard='',score=None,diff=[],ts=[],tokens=[]))
+            assert (cut['end']-cut['fromFrame'])%data['fps']==0
+            delta+=(cut['end']-cut['fromFrame'])//data['fps']
+            skip+=1
+            continue
+        if prior is not None and np.array_equal(pcm[lo:hi],prior[lo-delta*R:hi-delta*R]):
+            result=old['rows'][index-skip].copy()
+            assert result['idx']==index-skip and result['k']==cut['k']and result['c']==cut['c']
+            assert abs(result['t']+delta-start)<.0006 and abs(result['end']+delta-end)<.0006
+            result.update(idx=index,t=round(start,3),end=round(end,3),ts=[round(v+delta,3) for v in result['ts']])
             assert result['target']==text_only(''.join(line[2] for line in cut['q']))
             rows.append(result);cached+=1
             continue
@@ -80,7 +93,8 @@ def report(id,engine,reuse=False):
     assert len(rows)==len(data['cuts'])
     tmp.write_text(json.dumps(dict(sha256=signs,rows=rows,cached=cached),ensure_ascii=False,separators=(',',':')))
     tmp.replace(out)
-    print(id,'compared',len(rows),'same PCM',cached,'mean',round(np.mean([r['score'] for r in rows]),4),
+    rows=[r for r in rows if not r.get('instrumental')]
+    print(id,'compared',len(rows),'same PCM',cached,'instrumental',skip,'mean',round(np.mean([r['score'] for r in rows]),4),
           'below .9',sum(r['score']<.90 for r in rows),'empty',sum(not r['heard']for r in rows),
           'in',round(time.monotonic()-tic,1),'s',flush=True)
 if __name__=='__main__':

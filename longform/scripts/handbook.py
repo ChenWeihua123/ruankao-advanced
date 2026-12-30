@@ -201,7 +201,7 @@ def contents():
         text(f['title'],cols[1],y+14.7,10.7,NAVY,True,limit=143)
         text(f['story'],cols[2],y+14.7,10.1,MID,limit=114)
         text(clock(f['duration'],True),cols[3],y+14.7,10.5,INK,True)
-        start_p=f['units'][0][4];last_p=f['units'][-2][5]
+        start_p=f['units'][0][4];last_p=f['units'][-3][5]
         text(page_text(start_p,last_p),cols[4],y+14.7,10.1,MID)
         right(f2(chapter(n)),cols[5],y+14.7,10.6,BLUE,True)
         jump(chapter(n),L,y,TW,21.7)
@@ -220,7 +220,7 @@ def chapter_page(n):
     common(family(n)+'    /    '+f2(n),f'按本章视频计时    ·    全长 {clock(f["duration"],True)}',hue)
     pill('第 '+str(n)+' 章',L,68,66,PAPER,hue,25,11)
     text(f['title'],L+79,89,23.4,NAVY,True,limit=312)
-    right('教材 '+page_text(f['units'][0][4],f['units'][-2][5])+' 页',R,87,10.65,MID)
+    right('教材 '+page_text(f['units'][0][4],f['units'][-3][5])+' 页',R,87,10.65,MID)
     rect(L,108,TW,111,tint,11)
     text(f['story'],L+16,136,12,hue,True)
     text(f['hook'],L+16,168,16.3,NAVY,True,limit=302)
@@ -235,14 +235,18 @@ def chapter_page(n):
         right(f'{p1} 页',R,top+14,10.25,SOFT)
         para(hint,L+78,top+34,TW-78,11.1,MID,False,16.4,2)
         if k<2:rule(top+60,c=FINE)
-    ex=f['units'][-2]
+    ex=f['units'][-3]
     assert ex[3]=='章末练习'
-    rect(L,485,TW,39,tint,6)
-    text(clock(f['cues'][-3][0]),L+13,510,11.2,hue,True)
-    text('章末案例',L+72,510,11.2,NAVY,True)
-    text(ex[1],L+138,510,11.3,NAVY,limit=266)
-    right(ex[0]+'   /   '+str(ex[4])+' 页',R-13,510,10,hue,True)
-    rowhead(557,'合上笔记，试答三问','先写判断，再写一条能支持它的理由',hue,15.6)
+    rect(L,478,TW,56,tint,6)
+    text(clock(f['cues'][-4][0]),L+13,499,11.2,hue,True)
+    text('章末案例',L+72,499,11.2,NAVY,True)
+    text(ex[1],L+138,499,11.3,NAVY,limit=266)
+    right(ex[0]+'   /   '+str(ex[4])+' 页',R-13,499,10,hue,True)
+    assert f['units'][-2][3]=='考点加练'
+    text(clock(f['cues'][-3][0]),L+13,521,11.2,hue,True)
+    text('考点加练',L+72,521,11.2,NAVY,True)
+    text(f['units'][-2][1],L+138,521,11.3,NAVY,limit=336)
+    rowhead(560,'合上笔记，试答三问','先写判断，再写一条能支持它的理由',hue,15.6)
     for i,r in enumerate(qs[n]):
         y=584+i*52
         text(str(i+1),L+2,y,11.8,hue,True)

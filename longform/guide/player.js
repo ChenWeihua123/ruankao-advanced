@@ -24,6 +24,20 @@ const state=Object.assign({positions:{},chosen:1,stars:[],rate:1,marks:{},questi
 function save(){
  try{localStorage.setItem('zx.longform.v1',JSON.stringify(state));return true}catch(e){return false}
 }
+// Early volumes went straight from the lecture to the three-question review.
+// Keep locations in the review and the pullback attached to the same material.
+if(!state.edition){
+ const shift=(n,t)=>{
+  const f=films[n];
+  if(!f||!f.n||!Number.isFinite(t))return t;
+  const start=f.cues.at(-3)[0],review=f.cues.at(-2)[0];
+  return t<start?t:Math.min(f.duration,t+review-start)
+ };
+ for(const n of Object.keys(state.positions))state.positions[n]=shift(n,state.positions[n]);
+ state.stars=state.stars.map(([n,t,caption])=>[n,shift(n,t),caption]);
+ state.edition=2;
+ save();
+}
 const v=$('v');
 const valid=films.map(f=>f.n).filter(n=>!db.include||db.include.includes(n));
 const hasFilm=n=>valid.includes(n);
@@ -364,7 +378,7 @@ function byOutline(){
  }).join('');
 }
 
-const kind={review:'三问快测',check:'随堂选择',test:'情境判断',desk:'情境简答',process:'过程案例',goal:'绩效域演算'};
+const kind={review:'三问快测',field:'考点加练',check:'随堂选择',test:'情境判断',desk:'情境简答',process:'过程案例',goal:'绩效域演算'};
 function clearStop(){
  clearTimeout(stopTimer);stopped=-1;$('think').hidden=true
 }
@@ -409,6 +423,10 @@ function presentQuestion(id){
    const heading=document.createElement('strong');
    heading.textContent=auto?((ok?'答对了':'再想一步')+'　'+String.fromCharCode(65+correct)+'　'+options[correct]):'参考答案';
    result.append(heading,auto?(k==='test'?answer:why):answer);
+   if(k==='field'){
+      const detail=document.createElement('p');
+      detail.textContent=why;result.append(detail)
+   }
    if(auto){
      [...area.children].forEach((b,j)=>{
        b.disabled=true;

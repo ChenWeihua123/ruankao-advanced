@@ -20,6 +20,8 @@ def points(plan,shots):
         add(k,reason+' right')
     for t in range(0,frames,180*rate):edge(t,'reel')
     edge(frames,'end')
+    edit=Path('work/reels',plan['id'],'extension.json')
+    if edit.exists():edge(j(edit)['join'],'practice GOP')
     for folder in ('','library','flags'):
         changes=Path('work/corrections',plan['id'],folder,'result.json')
         if changes.exists():
@@ -33,6 +35,9 @@ def points(plan,shots):
             start=cut['fromFrame'];end=cut['end']
             add(round(start+(end-1-start)*.73),'shot '+str(i))
             if typ=='review':add(start+rate,'question')
+            if typ=='field':
+                for f in [start-1,start,start+5,start+11,start+2*rate,start+7*rate,end-1]:
+                    add(f,'exercise '+str(i))
             if typ=='promo':add(start+5,'transition')
     return marks
 def decoder(src,rate,numbers):

@@ -120,6 +120,12 @@ def more_exercises(c):
         return ['情境简答',lead+m[0],[], -1,ans,''.join(a[-1]for a in c['q'])]
 
 def build_atlas():
+    import fieldwork
+    practice=fieldwork.parse()
+    additions=dict(fieldwork.rows('conditions.txt'))
+    answers=dict(fieldwork.rows('answers.txt'))
+    assert len(answers)==83
+    silent=[];walk=[]
     sourcefile=DA/'sources.json'
     if BOOK.exists():
         sources=read_sources()
@@ -136,7 +142,7 @@ def build_atlas():
     assert [p['n'] for p in tracks]==list(range(25))
     ref={};film=[];chapters=[];captions=[];tasks=[];anchors=[];steps=[];bookmarks=[]
     cuts_count=Counter();more=[]
-    labels=dict(main='教材',bonus='大纲补充',deep='难点推演',review='三问快测')
+    labels=dict(main='教材',bonus='大纲补充',deep='难点推演',review='三问快测',field='考点加练')
     for n,p in enumerate(tracks):
         fid=p['id']
         cues=j(DA/(fid+'.markers.json'))
@@ -176,6 +182,26 @@ def build_atlas():
             ts=ms(p,c['fromFrame']);si=c.get('unit',-1)+1
             code=c['c']
             row.append([ts,c['h'],k,code,si])
+            if k=='field':
+                e=practice[n]
+                j0=c['index'];b=e['beats'][j0]
+                assert b['c']==code and b['title']==c['h']
+                info=b['setup']
+                if info[-1] not in '。？':info+='。'
+                prompt_id=str(n)+'.'+str(j0+1)
+                given=additions.pop(prompt_id,'')
+                answer=answers.pop(prompt_id)
+                ask=info+given+'\n'+b['captions'][0]
+                explanation=''.join(b['lines'])
+                silent.append([n,ts,code,k,b['title'],ask,[],-1,answer,explanation])
+                relate=[]
+                for ex in e['exams']:
+                    year,half,genre,theme,codes,source=sources['exams'][ex-1]
+                    assert n in {int(leaf.split('.')[0])for leaf in codes}
+                    if code in codes:relate.append(str(year)+half+' '+genre+' · '+theme)
+                walk.append([pc(n),e['title'],j0+1,t(c['fromFrame']),code,b['title'],info+given,
+                    b['captions'][0],answer,b['result'],explanation,'  /  '.join(relate),name])
+                continue
             extra=more_exercises(c)
             if extra:more.append([n,ts,code,k,*extra])
             if k not in ('review','check','test'):continue
@@ -197,10 +223,12 @@ def build_atlas():
     # Never remap a learner's existing progress when adding exercises.
     tasks.extend(more)
     assert len(tasks)==1082 and {r[2]for r in tasks}==set(ref)
+    assert len(silent)==len(walk)==83 and not additions and not answers
+    tasks.extend(silent)
     assert Counter(r[3]for r in more)==dict(process=49,goal=39,desk=234)
     assert len({r[5]for r in tasks})==len(tasks)
-    assert len(anchors)==486 and len(bookmarks)==552
-    assert len(steps[0])==34 and sum(len(r)for r in steps[1:])==3162
+    assert len(anchors)==510 and len(bookmarks)==576
+    assert len(steps[0])==34 and sum(len(r)for r in steps[1:])==3245
     assert len(set(sources['toc']))==426
     assert set(sources['toc'])=={code for page,code,_ in sources['pages']}
     assert set(sources['toc'])|{'25','26.1','26.2'}==set(ref)
@@ -271,10 +299,11 @@ def build_atlas():
         count=Counter(row[3] for row in tasks if row[0]==n)
         clips=sum('topic'in row for row in m['flags'].values())
         overview.append([pc(n),m['title'],tc(m['duration']).replace(',','.'),len(core),1,len(sections),
-            len(years),len(m['highlights']),clips,sum(count.values()),*(count[k] for k in ('check','test','desk','process','goal','review')),
+            len(years),len(m['highlights']),clips,sum(count.values()),*(count[k] for k in ('check','test','desk','process','goal','field','review')),
             len(m['cues']),len(captions[n]),m['file']])
     assert sum(row[3]for row in overview)==402 and sum(row[8]for row in overview)==51
-    write_tsv('12-逐章核对','章号/章名/时长/教材知识小节/章末练习单元/有考纲映射的知识小节/关联历年记录/辨析主题/案例高频片段/自测合计/选择/判断/简答/过程案例/绩效域演算/三问快测/片内书签/字幕/文件',overview)
+    write_tsv('12-逐章核对','章号/章名/时长/教材知识小节/章末练习单元/有考纲映射的知识小节/关联历年记录/辨析主题/案例高频片段/自测合计/选择/判断/简答/过程案例/绩效域演算/考点加练/三问快测/片内书签/字幕/文件',overview)
+    write_tsv('13-考点加练','章号/加练主题/步骤/起点/对应小节/题眼/情境与已知条件/先想一想/本问答案/结论/解题笔记/同小节历年考点参考/文件',walk)
     print('Books',len(sources['toc']),'Syllabus',len(sources['outline']),'High',len(focus),'ITTO',len(itto),
           'Markers',len(bookmarks),'Practice',len(tasks),'Subtitles',sum(map(len,captions)))
     export=dict(films=film,ref=ref,steps=steps,caps=captions,tasks=tasks,

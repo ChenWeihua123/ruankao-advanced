@@ -54,7 +54,9 @@ def exercise(browser,ids,url):
     page.on('pageerror',lambda e:err.append(str(e)))
     other=1 if ids[0]!=1 else 24
     # An older volume may have saved an unavailable chapter in the same browser.
-    page.add_init_script(f'''localStorage.setItem('zx.longform.v1',JSON.stringify({{chosen:{other},stars:[[{other},0,'旧标记']]}}))''')
+    page.add_init_script(f'''if(!localStorage.getItem('zx.longform.v1'))localStorage.setItem('zx.longform.v1',
+       JSON.stringify({{chosen:{other},positions:{{0:592000,1:1611000,8:15000}},marks:{{1:true}},
+       question:{{19:"redo"}},stars:[[{other},0,'旧标记'],[0,592000,'宣传片'],[1,1611000,'三问快测']]}}))''')
     try:
         page.goto(url+'选课.html#chapter='+str(other),wait_until='domcontentloaded')
         page.wait_for_selector('.tile')
@@ -62,7 +64,15 @@ def exercise(browser,ids,url):
         assert page.evaluate('valid')==ids and page.evaluate('active')==first
         assert not page.is_visible('#spot') and page.is_hidden('#warning')
         assert page.locator('.tile').count()==len(ids)
-        assert page.evaluate('savedSpots().length')==0
+        # The 48 s field exercise in Chapter 1 moved a saved review. The player
+        # updates it once even if Chapter 1 is in another volume on this origin.
+        for i in range(2):
+            if i:
+                page.reload(wait_until='domcontentloaded')
+                page.wait_for_selector('.tile')
+            assert page.evaluate('[state.edition,state.positions[0],state.positions[1],state.positions[8],state.marks[1],state.question[19],state.stars.map(s=>s[1])]')==[2,592000,1659000,15000,True,'redo',[0,592000,1659000]]
+            assert page.evaluate('savedSpots().length')==int(1 in ids)
+            assert page.evaluate('savedSpots().every(x=>x[0]===1&&x[2]==="三问快测")')
         assert page.evaluate('visualIndex.length>0&&visualIndex.every(([n])=>hasFilm(n))')
         assert page.evaluate('Object.keys(stops).map(Number)')==ids
         assert page.evaluate("Object.values(stops).flat().every(([,end,id])=>hasFilm(tasks[id][0])&&end<films[tasks[id][0]].duration)")

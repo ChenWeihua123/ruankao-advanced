@@ -57,30 +57,30 @@ const Promo = () => <Timeline book={planPromo}><Audio name="成片混音" src={s
 
 export const RemotionRoot = () => (
   <>
-    <Composition id="Ch01" component={Ch01} width={1920} height={1080} fps={24} durationInFrames={39854}/>
-    <Composition id="Ch02" component={Ch02} width={1920} height={1080} fps={24} durationInFrames={33982}/>
-    <Composition id="Ch03" component={Ch03} width={1920} height={1080} fps={24} durationInFrames={28648}/>
-    <Composition id="Ch04" component={Ch04} width={1920} height={1080} fps={24} durationInFrames={29207}/>
-    <Composition id="Ch05" component={Ch05} width={1920} height={1080} fps={24} durationInFrames={59639}/>
-    <Composition id="Ch06" component={Ch06} width={1920} height={1080} fps={24} durationInFrames={50191}/>
-    <Composition id="Ch07" component={Ch07} width={1920} height={1080} fps={24} durationInFrames={19880}/>
-    <Composition id="Ch08" component={Ch08} width={1920} height={1080} fps={24} durationInFrames={68794}/>
-    <Composition id="Ch09" component={Ch09} width={1920} height={1080} fps={24} durationInFrames={56084}/>
-    <Composition id="Ch10" component={Ch10} width={1920} height={1080} fps={24} durationInFrames={62968}/>
-    <Composition id="Ch11" component={Ch11} width={1920} height={1080} fps={24} durationInFrames={48823}/>
-    <Composition id="Ch12" component={Ch12} width={1920} height={1080} fps={24} durationInFrames={46567}/>
-    <Composition id="Ch13" component={Ch13} width={1920} height={1080} fps={24} durationInFrames={61796}/>
-    <Composition id="Ch14" component={Ch14} width={1920} height={1080} fps={24} durationInFrames={44486}/>
-    <Composition id="Ch15" component={Ch15} width={1920} height={1080} fps={24} durationInFrames={74144}/>
-    <Composition id="Ch16" component={Ch16} width={1920} height={1080} fps={24} durationInFrames={50125}/>
-    <Composition id="Ch17" component={Ch17} width={1920} height={1080} fps={24} durationInFrames={42719}/>
-    <Composition id="Ch18" component={Ch18} width={1920} height={1080} fps={24} durationInFrames={80896}/>
-    <Composition id="Ch19" component={Ch19} width={1920} height={1080} fps={24} durationInFrames={36927}/>
-    <Composition id="Ch20" component={Ch20} width={1920} height={1080} fps={24} durationInFrames={48505}/>
-    <Composition id="Ch21" component={Ch21} width={1920} height={1080} fps={24} durationInFrames={38506}/>
-    <Composition id="Ch22" component={Ch22} width={1920} height={1080} fps={24} durationInFrames={37976}/>
-    <Composition id="Ch23" component={Ch23} width={1920} height={1080} fps={24} durationInFrames={64506}/>
-    <Composition id="Ch24" component={Ch24} width={1920} height={1080} fps={24} durationInFrames={37829}/>
+    <Composition id="Ch01" component={Ch01} width={1920} height={1080} fps={24} durationInFrames={41006}/>
+    <Composition id="Ch02" component={Ch02} width={1920} height={1080} fps={24} durationInFrames={35518}/>
+    <Composition id="Ch03" component={Ch03} width={1920} height={1080} fps={24} durationInFrames={29800}/>
+    <Composition id="Ch04" component={Ch04} width={1920} height={1080} fps={24} durationInFrames={30359}/>
+    <Composition id="Ch05" component={Ch05} width={1920} height={1080} fps={24} durationInFrames={61175}/>
+    <Composition id="Ch06" component={Ch06} width={1920} height={1080} fps={24} durationInFrames={51343}/>
+    <Composition id="Ch07" component={Ch07} width={1920} height={1080} fps={24} durationInFrames={21032}/>
+    <Composition id="Ch08" component={Ch08} width={1920} height={1080} fps={24} durationInFrames={69946}/>
+    <Composition id="Ch09" component={Ch09} width={1920} height={1080} fps={24} durationInFrames={57236}/>
+    <Composition id="Ch10" component={Ch10} width={1920} height={1080} fps={24} durationInFrames={64888}/>
+    <Composition id="Ch11" component={Ch11} width={1920} height={1080} fps={24} durationInFrames={50359}/>
+    <Composition id="Ch12" component={Ch12} width={1920} height={1080} fps={24} durationInFrames={48103}/>
+    <Composition id="Ch13" component={Ch13} width={1920} height={1080} fps={24} durationInFrames={63332}/>
+    <Composition id="Ch14" component={Ch14} width={1920} height={1080} fps={24} durationInFrames={45638}/>
+    <Composition id="Ch15" component={Ch15} width={1920} height={1080} fps={24} durationInFrames={75680}/>
+    <Composition id="Ch16" component={Ch16} width={1920} height={1080} fps={24} durationInFrames={51277}/>
+    <Composition id="Ch17" component={Ch17} width={1920} height={1080} fps={24} durationInFrames={43871}/>
+    <Composition id="Ch18" component={Ch18} width={1920} height={1080} fps={24} durationInFrames={82048}/>
+    <Composition id="Ch19" component={Ch19} width={1920} height={1080} fps={24} durationInFrames={38079}/>
+    <Composition id="Ch20" component={Ch20} width={1920} height={1080} fps={24} durationInFrames={49657}/>
+    <Composition id="Ch21" component={Ch21} width={1920} height={1080} fps={24} durationInFrames={40426}/>
+    <Composition id="Ch22" component={Ch22} width={1920} height={1080} fps={24} durationInFrames={39128}/>
+    <Composition id="Ch23" component={Ch23} width={1920} height={1080} fps={24} durationInFrames={65658}/>
+    <Composition id="Ch24" component={Ch24} width={1920} height={1080} fps={24} durationInFrames={39365}/>
     <Composition id="Promo" component={Promo} width={1920} height={1080} fps={30} durationInFrames={18000}/>
   </>
 );

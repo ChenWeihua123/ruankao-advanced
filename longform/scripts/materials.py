@@ -55,7 +55,8 @@ def record(n,atlas,deep=False):
             readback=j(Path('work/asr/mixed')/(ep+'.json'))
             assert readback['sha256']==[sha(Path('work/plans',ep+'.json')),sha(back)],ep+' audio review pending'
             assert [r['idx']for r in readback['rows']]==list(range(len(plan['cuts'])))
-            assert all(r['heard']for r in readback['rows']),ep+' empty audio'
+            assert all((r['instrumental'] and r['peak']>.01) if c['k']=='field' else r['heard']
+                      for c,r in zip(plan['cuts'],readback['rows'],strict=True)),ep+' empty audio'
     return profile
 def teaser():
     f=D/'开场15秒.mp4'
@@ -114,6 +115,7 @@ def readme(ids,atlas):
 • 按 / 搜索考点、图解标签、字幕、小节号或教材印刷页码。搜索命中教材页会定位到相应小节开头。电子页对应本项目使用的第 4 版文件，其他版本可能有偏移。
 • 「目录」中的「11-每章重点」可按时间回看三处重点。「12-逐章核对」列出小节、题型和书签数。历年记录可能涉及多章，同一记录会在相应章节分别计入。
 • 每章有三道快测。选择题与判断题可自动核对。简答、过程案例、绩效域演算等请先说理由或写出步骤，再展开答案。按「看这道题」能回到原片中的对应讲解。
+• 三问快测前有一段「考点加练」。音乐响起时先读图作答，再看动画拆解。想单独练习或复查计算依据，可在「自测」里选择「考点加练」，也可查「目录」中的「13-考点加练」。
 • 想留出计算和思考时间，可在选课页打开「遇题暂停」。视频会在倒计时结束前停住。可在下方答题，或直接点「继续听讲」。全屏时可用播放键继续。该功能默认关闭。
 • 收藏、进度和练习结果尝试保存在当前浏览器。隐私模式或关闭本地存储时可能无法持久保存。
 • MP4 为 1920 × 1080，H.264 视频，AAC 音频。正课 24 帧/秒，中文合成旁白，单声道混音。所有影片有画面字幕，SRT 另存于「字幕」中，播放时无需再次叠加。

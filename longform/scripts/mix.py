@@ -70,6 +70,28 @@ def add(x,stem,pos):
  x[pos:pos+len(stem)]+=stem[:max(0,len(x)-pos)]
 def targetfile(id):
  return mixes/(id+'.m4a')
+def activity_music(plan):
+ group=next(u for u in plan['units']if u.get('stage')=='field')
+ length=plan['practiceLength']*R//plan['fps']
+ track=pcm('work/takes/'+group['track']+'.wav',group['inMs']/1000,length/R)
+ assert len(track)==length
+ bed=fade(normal(track,-25.),.58,1.45)
+ prop=pcm('work/takes/fx.wav')
+ def effect(pos,a,b,peak):
+  sound=prop[round(a*R):round(b*R)].copy()
+  sound=fade(sound,.005,.083)
+  sound*=10**(peak/20)/np.max(np.abs(sound))
+  add(bed,sound,round(pos*R))
+ # Click to start the viewer's clock, then lightly mark the visible answer.
+ for c in plan['cuts']:
+  if c['k']!='field':continue
+  start=(c['fromFrame']-group['fromFrame']+c['lead'])/plan['fps']
+  effect(start,7.971,8.312,-23.)
+  effect(start+c['q'][1][0]/1000,7.973,8.264,-25.)
+  if c['index']==c['steps']-1:
+   effect(start+c['q'][2][0]/1000,15.30,16.29,-21.)
+ assert abs(bed[0])<1.e-5 and abs(bed[-1])<1.e-5
+ return bed
 def save_mix(id,x,channels=1,rate='112k'):
  x=mastered(x)
  assert np.isfinite(x).all() and np.max(np.abs(x))<.82
@@ -92,6 +114,10 @@ def blend_one(id):
  voices={}
  used=[]
  for i,s in enumerate(src):
+  if s['kind']=='instrumental':
+   if not plan['cuts'][i]['index']:
+    add(x,activity_music(plan)/1.27,s['start']*width)
+   continue
   name=s['track']
   if s['kind']=='book':a=recording(name)
   else:
@@ -123,7 +149,8 @@ def blend_one(id):
    wait=a['lead']/fps
    left=int(a['fromFrame']*width)
    if k=='review':
-    music=bed[round((4.3+i%3*7.45)*R):round((4.3+i%3*7.45+wait+.28)*R)].copy()
+    base=i-sum(o['k']=='field' for o in plan['cuts'][:i])
+    music=bed[round((4.3+base%3*7.45)*R):round((4.3+base%3*7.45+wait+.28)*R)].copy()
     add(x,fade(normal(music,-35.3),.22,.88),left)
    else:
     startpoint=0 if k=='check' else 1.935

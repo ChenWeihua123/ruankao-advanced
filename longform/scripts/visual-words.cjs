@@ -28,7 +28,7 @@ for(const file of plans){
  };
  for(const [i,c] of b.cuts.entries()){
    // Avoid leaking quiz answers in the main search. Practice already has its own index.
-   if(['review','test','check','desk','intro','outro'].includes(c.k))continue;
+   if(['review','test','check','desk','intro','outro','field'].includes(c.k))continue;
    const seen=new Set(),fr=c.fromFrame,len=c.end-fr;
    const base=normalize(c.h+' '+c.q.map(x=>x[2]).join(''));
    const times=new Set([.13,.33,.52,.735,.91].map(p=>Math.min(c.end-1,fr+Math.floor(len*p))));
