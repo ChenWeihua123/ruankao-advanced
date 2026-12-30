@@ -99,12 +99,14 @@ class Shipment(unittest.TestCase):
 
     def test_entry(self):
         files={'index.html','workbook.pdf'}
-        video=files|{'书车结业推演.html','动手推演.html','按顺序看全套.html','分步精讲.html','按页推演.html','章末解题.html','贯通练习.html','全套影片时间表.tsv'}
+        video=files|{'阶段导览.html','书车结业推演.html','动手推演.html','按顺序看全套.html','分步精讲.html','按页推演.html','章末解题.html','贯通练习.html','全套影片时间表.tsv'}
         library={start.TITLE+'/'+v for v in video}|{start.CHECKSUM}|set(self.packs)
         sizes=[{'path':p,'bytes':123456789}for p in self.packs]
-        for mode,items,count in [('web',files,239),('video',video,217),('library',library,237)]:
+        for mode,items,count in [('web',files,249),('video',video,227),('library',library,247)]:
             page=start.build(INDEX,WEB,mode,sizes if mode=='library' else None)
             self.assertEqual(start.check(page,items,mode),count)
+            with self.assertRaises(AssertionError):
+                start.check(page.replace(b'#tour/10',b'#tour/9'),items,mode)
             with self.assertRaises(AssertionError):
                 start.check(page.replace(b'#pages/cards',b'#pages/retry'),items,mode)
             with self.assertRaises(AssertionError):

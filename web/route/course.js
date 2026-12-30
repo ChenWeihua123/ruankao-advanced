@@ -128,7 +128,7 @@ function home(selected){
   const group=inStage(n),revisit=sheet(n);
   main.innerHTML=hero+stats()+pathStrip()+'<div class="journey">'+rail+'<section id="stage"><div class="stageHeader">'+
     '<div class="pair"><div class="eyebrow">'+(n>10?'选修 · 大纲补充':'阶段 '+pad(n)+' · '+esc(stage.name))+'</div><span class="hint">'+group.length+' 集 · '+time(group.reduce((r,v)=>r+v.duration,0))+'</span></div>'+
-    '<h2>'+esc(stage.prompt)+'</h2><p class="muted">'+esc(stage.goal)+'</p>'+
+    '<h2>'+esc(stage.prompt)+'</h2><p class="muted">'+esc(stage.goal)+overview.link(n)+'</p>'+
       '<div class="stageCheck"><span class="muted">已看 '+revisit.watched+' / '+group.length+' 集　·　情境题答对 '+revisit.known+' / '+group.length*2+'</span>'+'<div class="line">'+href('#review/'+n,'复习清单 '+(revisit.ready?'✓':'›'))+lens.stageLink(n)+cases.stageLink(n)+lab.stageLink(n)+'</div></div></div><div class="list card">'+join(group,episode)+'</div>'+desk.pill(n)+
     '<nav class="stageNext" aria-label="切换阶段">'+(n>1?btn('#stage/'+(n-1),'上一阶段','chevron-left'):'<span></span>')+
     (n<11?btn('#stage/'+(n+1),(n===10?'选学':'下一阶段')+' · '+S[n].name,'list-video','soft'):btn('#mine','查看学习记录','notebook-pen','soft'))+'</nav></section></div>';
@@ -231,6 +231,7 @@ const detailStudy=RouteExplain.init({...clipOpts,book:()=>user,save,toc:D.toc,op
 const lab=RouteLabPlayer.init({...clipOpts,book:()=>user,save,index:D,label,heading});
 const chapterChecks=RouteChapterChecks.init({...clipOpts,book:()=>user,save,toc:D.toc,open:openClip});
 const relay=RouteRelay.init({...clipOpts,book:()=>user,save});
+const overview=RouteOverview.init({...clipOpts,progress:id=>progress(filmOf(id))});
 const fieldwork=RouteFieldwork.init({...clipOpts,book:()=>user,save,index:D});
 const lens=RouteLens.init({...clipOpts,rows:window.RouteConcepts,terms});
 const cases=RouteLens.init({...clipOpts,rows:window.RouteCases,cases:true});
@@ -345,7 +346,7 @@ function searchRows(){
     else if(!role&&norm(label(c)).includes(needle))score=1;
     picks.push([score,u.film,label(c)+(role==='sub'?' · 字幕':''),line,'#film/'+u.film+'/'+t,t])
   }
-  lens.search(needle,picks);cases.search(needle,picks);relay.search(needle,picks);fieldwork.search(needle,picks);pageStudy.search(needle,picks);detailStudy.search(needle,picks);lab.search(needle,picks);chapterChecks.search(needle,picks);
+  lens.search(needle,picks);cases.search(needle,picks);relay.search(needle,picks);fieldwork.search(needle,picks);overview.search(needle,picks);pageStudy.search(needle,picks);detailStudy.search(needle,picks);lab.search(needle,picks);chapterChecks.search(needle,picks);
   picks.sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[5]-b[5]);
   const rows=join(picks.slice(0,80),([_,id,title,line,where,t])=>'<a class="result" href="'+esc(where)+'"><span class="micro">第 '+id+' 集 · <time>'+clock(t)+'</time>　'+marked(title,q)+'</span><span>'+marked(line,q)+'</span></a>');
   box.innerHTML='<div class="searchStat micro" role="status">'+(window.RouteSearch?(picks.length?'找到 '+picks.length+' 处'+(picks.length>80?'，先显示相关度最高的 80 处':''):'没有匹配片段，试试更短的关键词。'):'正在载入全文索引…')+'</div>'+rows;
@@ -353,7 +354,7 @@ function searchRows(){
 }
 function search(){
   if(dialog.open||remedy.isOpen()||current?.inFilm?.isOpen())return;
-  lens.pause();cases.pause();relay.pause();fieldwork.pause();pageStudy.pause();detailStudy.pause();lab.pause();chapterChecks.pause();variant?.pause();if(player?.isPlaying())player.pause();
+  lens.pause();cases.pause();relay.pause();fieldwork.pause();overview.pause();pageStudy.pause();detailStudy.pause();lab.pause();chapterChecks.pause();variant?.pause();if(player?.isPlaying())player.pause();
   dialog.innerHTML='<div class="searchField">'+icon('search',23)+'<input type="search" name="q" maxlength="100" autocomplete="off" placeholder="搜术语、讲义、小节或字幕" aria-label="搜索" value="'+esc(lastSearch)+'"><button data-do="close" aria-label="关闭搜索">'+icon('x',23)+'</button></div><div class="results"></div>';
   dialog.showModal();const input=$('input',dialog);input.focus();input.select();
   input.oninput=searchRows;
@@ -580,7 +581,7 @@ function lessonView(f,film,notes,at,go,pg,quizFocus,variantFocus=false,readingFo
     '<section data-pane="transcript" class="card transcript" hidden><div class="boxhead"><p class="muted">点击任意一句，从这里播放。</p><label><input type="checkbox" name="follow" checked>自动跟随</label></div>'+
     '<div id="transcript">'+join(film.subs,v=>goBtn(v))+'</div></section>'+
     '<div data-pane="marks" hidden><div class="boxhead"><p class="muted">标记和笔记保存在此浏览器。</p><button class="btn sm" data-do="here">'+icon('bookmark',16)+'标记当前位置</button></div><div id="markerList">'+markers(f.id)+'</div></div></section>';
-  const after='<aside class="after"><div class="card pad"><h3>带走一句话</h3><p>'+esc(f.takeaway)+'</p></div>'+(f.id==='75'?fieldwork.entry():'')+lab.lesson(f)+relay.lesson(f)+lens.lesson(f)+cases.lesson(f)+pageStudy.lesson(f)+detailStudy.lesson(f)+chapterChecks.lesson(f)+
+  const after='<aside class="after"><div class="card pad"><h3>带走一句话</h3><p>'+esc(f.takeaway)+'</p>'+overview.lesson(f)+'</div>'+(f.id==='75'?fieldwork.entry():'')+lab.lesson(f)+relay.lesson(f)+lens.lesson(f)+cases.lesson(f)+pageStudy.lesson(f)+detailStudy.lesson(f)+chapterChecks.lesson(f)+
     (n?.stage!==f.stage?desk.pill(f.stage,true):'')+
     (n?'<p class="eyebrow">'+(f.id==='75'?'大纲补充':'接下来')+'</p><div class="list card">'+episode(n)+'</div>':btn('#mine','回顾学习记录','trophy','primary'))+'</aside>';
   main.innerHTML=trail+'<div class="filmTitle"><h1><span class="num">'+f.id+'</span>'+esc(f.title)+'</h1><p class="muted">'+esc(f.question)+'</p></div>'+
@@ -689,7 +690,7 @@ function pathPage(){
       const s=r.stage,g=r.group,a=g[0].f,b=g.at(-1).f;
       return '<li class="card learnRow'+(r.ready?' complete':!done&&n===s.id?' ongoing':'')+'"'+(!done&&n===s.id?' aria-current="step"':'')+'>'+
         '<span class="num">'+(r.ready?icon('check',18):pad(s.id))+'</span><div class="learnStory"><h2><a href="#stage/'+s.id+'">'+esc(s.name)+'</a></h2>'+
-        '<p>第 '+a.id+'–'+b.id+' 集 · '+esc(s.prompt)+'</p></div><div class="learnNumbers">'+
+        '<p>第 '+a.id+'–'+b.id+' 集 · '+esc(s.prompt)+overview.link(s.id)+'</p></div><div class="learnNumbers">'+
         '<span>已看 '+r.watched+'/'+g.length+'</span><span>答对 '+r.known+'/'+g.length*2+'</span><span>'+(r.written?'实作已完成':'待做实作')+'</span></div>'+
         '<div class="line">'+(r.ready?btn('#review/'+s.id,'复习本阶段','list-checks','sm'):
           btn(...r.step,'sm soft')+href('#review/'+s.id,'清单'))+'</div></li>'
@@ -895,7 +896,7 @@ function about(){
   '<p class="muted">图标来自 <a class="link" href="LUCIDE-LICENSE.txt">Lucide</a>。</p></div>'
 }
 function cleanup(){
-  mastery.close();remedy.close(false);lens.destroy();cases.destroy();relay.destroy();fieldwork.destroy();pageStudy.destroy();detailStudy.destroy();lab.destroy();chapterChecks.destroy();
+  mastery.close();remedy.close(false);lens.destroy();cases.destroy();relay.destroy();fieldwork.destroy();overview.destroy();pageStudy.destroy();detailStudy.destroy();lab.destroy();chapterChecks.destroy();
   variant?.destroy();variant=null;
   if(player){rememberPosition(player.position(),true);player.destroy()}
   current=null;player=null;quizList.clear();retrying.clear();if(dialog.open)dialog.close()
@@ -956,6 +957,8 @@ async function route(){
       title=pageStudy.zoom.view(v,a,clipGo)
     }else if(r==='study'){
       title=pageStudy.watch(v,a,clipGo)
+    }else if(r==='tour'){
+      title=overview.view(v,a)
     }else if(r==='fieldwork'){
       title=fieldwork.view(v)
     }else if(r==='relay'){
@@ -1050,7 +1053,7 @@ dialog.addEventListener('click',e=>{
   if(e.target===dialog){const rect=dialog.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)dialog.close()}
 });
 window.addEventListener('hashchange',route);
-window.addEventListener('pagehide',()=>{remedy.close(false);lens.pause();cases.pause();relay.pause();fieldwork.pause();pageStudy.pause();detailStudy.pause();lab.pause();chapterChecks.pause();variant?.pause();if(player)rememberPosition(player.position(),true)});
+window.addEventListener('pagehide',()=>{remedy.close(false);lens.pause();cases.pause();relay.pause();fieldwork.pause();overview.pause();pageStudy.pause();detailStudy.pause();lab.pause();chapterChecks.pause();variant?.pause();if(player)rememberPosition(player.position(),true)});
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 route();
 })();

@@ -1174,6 +1174,9 @@ async function playTest(){
      }else if(a.hash.startsWith('#zoom/')){
        assert(win.RouteCloseups.some(r=>a.hash==='#zoom/'+r.page),a.hash);
        routedSearch.add('细看')
+     }else if(a.hash.startsWith('#tour/')){
+       const [,n,id]=a.hash.split('/'),tour=win.RouteTours.find(r=>String(r.stage)===n);
+       assert(tour&&(!id||tour.lessons.some(q=>q.id===id)),a.hash);
      }else if(a.hash.startsWith('#fieldwork/')){
        assert(win.RouteFieldCourse.rows.some(r=>a.hash==='#fieldwork/'+r.id),a.hash);
        routedSearch.add('结业')
@@ -1266,6 +1269,68 @@ function checkNext(id,url){
  assert(pos>=0);assert.equal($('.clipNext').hash,group[pos+1]||'#recall/'+id);
  assert($('.clipLine').textContent.includes((pos+1)+' / '+group.length));
  assert.equal(!!$('[name=clipChain]'),pos+1<group.length)
+}
+async function overviewTest(full=false){
+ const orig={raf:win.requestAnimationFrame,caf:win.cancelAnimationFrame,clock:win.performance.now,path:win.Path2D};
+ let frame,t=0;win.requestAnimationFrame=fn=>{frame=fn;return 7};win.cancelAnimationFrame=()=>{frame=null};win.performance.now=()=>t;
+ try{
+  await jump('#learn');assert.equal(all('.learnStory .tourLink').length,10);
+  const rows=win.RouteTours;
+  await jump('#stage/11');assert(!$('.tourLink'));
+  await jump('#tour/constructor');assert.equal($('.tourStages [aria-current]').hash,'#tour/1');
+  await jump('#tour/1/76');assert(!$('.tourPick'));
+  const before=data();let count=0;
+  const sample=full?rows:[rows[0],rows[5],rows[9]];
+  for(const r of sample){
+   const url='#tour/'+r.stage,n=r.film.nodes[0];
+   await jump('#stage/'+r.stage);assert.equal($('.stageHeader .tourLink').hash,url);
+   await jump('#mastery/'+r.stage);assert.equal($('.tourLink').hash,url);
+   await jump(url);assert(!frame);assert($('.lensCanvas'));assert.equal($('.tourStages [aria-current]').hash,url);
+   assert.equal(all('.tourStages li').length,10);assert.equal(all('.tourQ').length,r.lessons.length);
+   assert.equal($('.tourHandoff a').hash,'#practice/'+r.stage);
+   assert.equal($('.tourHandoff a:last-child').hash,r.stage===10?'#fieldwork':'#tour/'+(r.stage+1));
+   assert.equal(all('.tourQ details[open]').length,0);
+   Object.defineProperty($('.lensCanvas'),'clientWidth',{get:()=>320});
+   for(const [i,v]of n.steps.entries()){
+    click(all('.lensStops button')[i]);assert(!frame);assert(!$('.lensCap').hidden);
+    assert.equal($('.lensCap span').textContent,r.film.subs[i*2][2]);
+    assert($('.conceptExplanation.current').textContent.includes(v.cause))
+   }
+   click('.lensStart');assert(frame);
+   if(r.stage===1){
+    click('[data-do=find]');await wait();await wait();assert(!frame);
+    set('#lookup input','阶段导览');assert.equal(all('.result[href^="#tour/"]').length,10);
+    set('#lookup input',r.lessons[0].prompt.slice(0,13));assert($('.result[href="#tour/1/01"]'));click('[data-do=close]');
+    click('.lensStart');assert(frame)
+   }
+   t+=70000;frame();assert(!frame);assert.equal($('.lensCap span').textContent,n.takeaway);
+   assert.equal($('.lensStart').textContent,'重播');
+   for(const q of r.lessons){
+    const block=$('[data-tour-id="'+q.id+'"]'),target=url+'/'+q.id;
+    assert(block.textContent.includes(q.prompt));assert(block.textContent.includes(q.answer));
+    assert.equal(block.querySelector('.tourFocus').hash,'#film/'+q.id+'/'+q.at);
+    assert.equal(block.querySelector('.tourQHead a').hash,'#film/'+q.id);
+    if(!full&&q.id!==r.lessons[0].id)continue;
+    await jump(target);
+    assert($('.tourPick').textContent.includes(q.prompt));assert(!$('.tourQ[aria-current] details').open);
+    assert.equal($('.tourActions a').hash,'#film/'+q.id);
+    assert.equal($('.lensStops [aria-pressed=true]').textContent,n.steps[q.part].title);
+    click('.lensStart');assert(frame);click('[data-tour-focus]');assert(!frame);
+    assert.equal(doc.activeElement.dataset.tourId,q.id);
+    assert($('.tourQ[aria-current] details').open);
+    await jump($('.tourQ[aria-current] .tourFocus').hash);
+    assert.equal($('audio').currentTime,q.at);assert.equal($('.tourPrompt a').hash,target);
+    assert($('.tourPrompt').textContent.includes(q.prompt));count++;
+    await jump(url)
+   }
+   click('.lensStart');assert(frame);await jump('#learn');assert(!frame)
+  }
+  assert.equal(count,full?75:3);assert.deepEqual(data(),before);
+  await jump('#film/76');assert(!$('.tourPrompt'));
+  win.Path2D=null;await jump('#tour/6/44');assert(!$('.lensCanvas')&&$('.tourScript').open);
+  assert($('.tourScript').textContent.includes(rows[5].film.subs[4][2]));click('[data-tour-focus]');assert($('.tourQ[aria-current] details').open);
+  console.log('阶段导览通过 '+sample.length+' 段播放、'+count+' 处正课往返，以及窄屏字幕、搜索、收束、异常地址、无画布、进度隔离测试。')
+ }finally{win.requestAnimationFrame=orig.raf;win.cancelAnimationFrame=orig.caf;win.performance.now=orig.clock;win.Path2D=orig.path}
 }
 async function fieldworkTest(full=false){
  const start=data(),base=start.version?start:{version:1,last:'01',progress:{'01':{pos:113,done:false,when:1}},prefs:{},marks:[],answers:{}};
@@ -2111,6 +2176,7 @@ async function visitAll(){
  if(process.argv.includes('--in-film')){await inFilmTest(process.argv.includes('--full'));assert.equal(errors.length,0);return}
  if(process.argv.includes('--zoom')){await zoomTest(process.argv.includes('--full'));assert.equal(errors.length,0);return}
  if(process.argv.includes('--pages')){await pageTest(process.argv.includes('--full'));assert.equal(errors.length,0);return}
+ if(process.argv.includes('--overview')){await overviewTest(process.argv.includes('--full'));assert.equal(errors.length,0);return}
  if(process.argv.includes('--fieldwork')){await fieldworkTest(process.argv.includes('--full'));assert.equal(errors.length,0);return}
  if(process.argv.includes('--relay')){await relayTest();assert.equal(errors.length,0);return}
  if(process.argv.includes('--sequence')){await sequenceTest();assert.equal(errors.length,0);return}
@@ -2121,6 +2187,6 @@ async function visitAll(){
  if(process.argv.includes('--review')){assert.equal(errors.length,0);return}
  if(!process.argv.includes('--practice')){await opening();await playTest();}
  await workbook();
- if(!process.argv.includes('--practice')){await conceptTest();await caseTest();await sequenceTest();await relayTest();await fieldworkTest();await pageTest();await zoomTest();await visitAll()}
+ if(!process.argv.includes('--practice')){await conceptTest();await caseTest();await sequenceTest();await relayTest();await fieldworkTest();await overviewTest();await pageTest();await zoomTest();await visitAll()}
  assert.equal(errors.length,0);
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>win.close());

@@ -361,10 +361,10 @@ function init({main,book,save,icon,btn,esc,join,href,heading,bar,clock,pad,time,
       pace(next)+
       '<details class="deepHelp"><summary>怎样安排时间、检查进度？</summary><p>每集正课后，先用“本集一问”回忆重点。再看辨析、追问、按页推演和分步精讲，答随堂题，最后换个条件亲自判断。第 59 集后再走一遍 49 个过程。</p>'+
       '<p>问答和推演以最近一次提交为准。章末解题记录观看进度，请先用自己的话回答，再播放核对。每阶段实作还要写下理由、完成自评。看过或答对的步骤会自动跳过。</p>'+
-      '<p>学完本次计划时，若看过按页推演，可以换个例子检验自己。优先回想本次标过的题。在“学习记录”里打开再练清单，可查看全部标记。</p><p>视频时间按完整片段估算，另留作答、暂停和写作时间。先导片、第 76 集、错题补讲、'+href('#zoom','细看')+'和'+href('#fieldwork','书车结业推演')+'不计入精学进度。只想看正课和做每集两题，可回到'+href('#learn','按顺序学')+'。</p></details>'+
+      '<p>学完本次计划时，若看过按页推演，可以换个例子检验自己。优先回想本次标过的题。在“学习记录”里打开再练清单，可查看全部标记。</p><p>视频时间按完整片段估算，另留作答、暂停和写作时间。先导片、阶段导览、第 76 集、错题补讲、'+href('#zoom','细看')+'和'+href('#fieldwork','书车结业推演')+'不计入精学进度。只想看正课和做每集两题，可回到'+href('#learn','按顺序学')+'。</p></details>'+
       textbook()+
       '<div class="deepHead"><h2>阶段 '+pad(n)+' · '+esc(stage.name)+'</h2><label>切换阶段<select id="deepStage">'+options+'</select></label></div>'+
-      '<p class="muted">'+esc(stage.goal)+'</p><div class="deepGroups">'+stageGroups+'</div>'+
+      '<p class="muted">'+esc(stage.goal)+' <a class="link tourLink" href="#tour/'+n+'">'+icon('circle-play',16)+'看本阶段导览</a></p><div class="deepGroups">'+stageGroups+'</div>'+
       '<nav class="stageNext" aria-label="精学阶段">'+(n>1?btn(stageURL(n-1),'上一阶段','chevron-left','sm'):href('#welcome','先看导学'))+
         (n<10?btn(stageURL(n+1),'下一阶段','chevron-right','soft sm'):btn('#film/76','选学第 76 集','play','soft sm'))+'</nav>';
     main.querySelector('#deepStage').onchange=e=>{location.hash=stageURL(e.target.value)};

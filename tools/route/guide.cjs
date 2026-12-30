@@ -265,6 +265,7 @@ function guide(course){
     for(const r of group)solutions.push('| '+r.page+' | '+link('solve/'+r.chapter+'/'+r.part,r.ref)+' | '+md(r.film.subs[0][2])+' | '+clock(Math.ceil(r.film.duration))+' |')
   }
   writeDoc('章末解题.md',solutions);
+  const tours=require('./overview.cjs').compile(true);
   const studies=require('./pages.cjs').compile(true);
   const detail=require('./explain.cjs').compile(true);
   const closeups=require('./closeups.cjs').compile(true);
@@ -275,6 +276,7 @@ function guide(course){
     '三家公共图书馆共用一套预约服务，读者还是要排队。你有 12 周时间，让晚高峰平均等候从 20 分钟降到不超过 5 分钟。蓝色预约单“小约”每到一站，你来做一个决定。最后，拿出证据回答馆长，项目到底成功了吗？','',
     '## 怎样一集一集学','',
     '第一次来，先看'+link('welcome','先做一次决定')+'，试算并行工期和平均等候时间。点十个阶段中的任意一个，可以回看先导片中对应的场景，或进入该阶段第一集。[先导片字幕](字幕/00.srt)另列，不计入正课时长。','',
+    '每个阶段先看一段'+link('tour/1','取书提醒的故事')+'。书还在路上，短信却让读者来取书。跟着小约查原因、改规则、做联测，最后判断新馆能不能照着做。十段无声字幕导览共 '+hms(sum(tours,r=>r.film.duration))+'，另设练习数据。主线每集有一个衔接问题。想好理由再点“核对思路”，点时间回到正课的关键镜头。导览供预习和回想，不计入必修进度。','',
     '想从断点继续时，打开'+link('learn','按顺序学')+'。它会找到主线最早未完成的一步，带你回到影片、题目或实作。只想续播上次没看完的影片，可用首页上的“继续第几集”。','',
     '要按一条路线把全书细节学完，点'+link('mastery','全书精学')+'。先看正课、答“本集一问”，再跟着小约看辨析、追问、逐页推演和分步精讲。答完随堂题，换个条件，再亲手改变条件试一试。每章涉及的正课都学过后才集中核对章末题。学完一阶段，写一份实作。已看、已答对和已完成的记录与主线共用。也可展开“按教材查缺”，从每章未看完的动画或尚未答对的随堂题接着学。“这次有多少时间？”可安排 15、30、45 或 60 分钟。先看预计学到哪儿，再点“按计划开始”。关掉页面后可以继续本次计划，最后一步留一分钟回想。若本次看过按页推演，先做其中一道回想题，优先复习标过“还想再练”的题。取消计划不会清空已学记录。','',
     '想连续看完一道题之前的讲解，在“全书精学”或短片下方勾选“连播到练习前”。小约按顺序带你看同组未学的概念辨析、再问一步、按页推演和分步精讲。每段片尾留 3 秒，点“先停在这里”可继续思考。遇到练习、实作或本次计划终点就停。已答对的题仍会分隔两组讲解。','',
@@ -301,7 +303,7 @@ function guide(course){
     '| 阶段 | 集号 | 净时长 | 这一步要解决的问题 | 完成一份实作 |','| --- | --- | --- | --- | --- |'];
   for(const s of d.stages){
     const g=d.films.filter(f=>f.stage===s.id);
-    main.push('| '+link('stage/'+s.id,(s.id===11?'选修':pad(s.id))+' '+s.name)+' | '+g[0].id+(g.length>1?'–'+g.at(-1).id:'')+' | '+Math.round(sum(g,f=>f.duration)/60)+' 分钟 | '+s.prompt+' | '+(s.id<11?link('practice/'+s.id,tasks[s.id-1].sheet):'英文验收回信')+' |');
+    main.push('| '+link('stage/'+s.id,(s.id===11?'选修':pad(s.id))+' '+s.name)+' | '+g[0].id+(g.length>1?'–'+g.at(-1).id:'')+' | '+Math.round(sum(g,f=>f.duration)/60)+' 分钟 | '+(s.id<11?link('tour/'+s.id,s.prompt):s.prompt)+' | '+(s.id<11?link('practice/'+s.id,tasks[s.id-1].sheet):'英文验收回信')+' |');
   }
   main.push('',indexDir,'',
     '教材对应《信息系统项目管理师教程》第 4 版。项目课沿用本站的 24 章知识目录、教学图表与页码资料，按项目决策重排 402 个正文学习项和 24 组章末练习。原书前言、版权页和附录等不在正文页码索引内。讲解、图示与三馆案例用于学习，对标准条款、法规时效及原文措辞请核对教材和正式文本。','',
@@ -310,7 +312,7 @@ function guide(course){
     '点片名从头播放。每集提供独立的 UTF-8 字幕，时间按本集起点计算。下载的 MP4 画面已含中文字幕，外挂字幕可用于检索与文本辅助。');
   for(const s of d.stages){
     const group=d.films.filter(f=>f.stage===s.id);
-    main.push('','### '+(s.id===11?'选修':pad(s.id))+'　'+s.name,'',s.goal,'',
+    main.push('','### '+(s.id===11?'选修':pad(s.id))+'　'+s.name,'',s.goal+(s.id<11?'　'+link('tour/'+s.id,'阶段导览 · '+tours[s.id-1].film.title):''),'',
       '| 集号 | 片名 | 时长 | 先想一想 | 字幕 |','| --- | --- | --- | --- | --- |');
     for(const f of group)main.push('| '+f.id+' | '+play(f.id,0,f.title)+' | '+clock(f.duration)+' | '+md(f.question)+' | [SRT](字幕/'+f.id+'.srt) |');
     if(s.id<=10)main.push('','**阶段实作**　'+link('practice/'+s.id,tasks[s.id-1].title)+'。'+tasks[s.id-1].brief)

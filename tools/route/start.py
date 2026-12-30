@@ -98,7 +98,7 @@ def build(index,web,mode,packages=None):
                       f'<span>{a}–{b} 集 · 约 {runtime}</span></p><h3>'+link(watch(a),stage['name']+' ›')+
                       f'</h3></div><img src="{image}" loading="lazy" alt="" width="384" height="216"></div>'
                       '<p class="goal">'+escape(stage['goal'])+'</p><div class="task">'+
-                      link(challenge,'实作 · '+names[k-1])+link(notes,'核对第 '+str(24+k)+' 页')+
+                      link(ref('阶段导览','tour/'+str(k)),'先看导览')+link(challenge,'实作 · '+names[k-1])+link(notes,'核对第 '+str(24+k)+' 页')+
                       '</div><details><summary>展开本阶段 '+str(len(group))+' 集</summary><ol class="lessons">'+
                       ''.join(steps)+'</ol></details></li>')
     chapters=[]
@@ -184,6 +184,7 @@ def check(html,available,mode):
     assert ('packs'in p.ids)==library
     names=set(available)
     movies=set()
+    tours=[]
     reviews=set()
     sections={'pages/chapter/':set(),'zoom/chapter/':set(),'details/chapter/':set(),'exercises/':set()}
     pdf=set()
@@ -201,6 +202,10 @@ def check(html,available,mode):
             pdf.add(int(dest.split('=')[1]))
             continue
         if web:assert path=='index.html'
+        if re.fullmatch(r'tour/(?:[1-9]|10)',dest):
+            assert path==('index.html' if web else prefix+'阶段导览.html')
+            tours.append(int(dest.split('/')[1]))
+            continue
         if dest in ('pages/cards','pages/retry','zoom'):
             assert path==('index.html' if web else prefix+'按页推演.html')
             reviews.add(dest)
@@ -217,6 +222,7 @@ def check(html,available,mode):
         sections[key+'/'].add(int(sub))
         if not web:assert path==prefix+{'pages/chapter':'按页推演','zoom/chapter':'按页推演','details/chapter':'分步精讲','exercises':'章末解题'}[key]+'.html'
     assert ('index.html#fieldwork' if web else prefix+'书车结业推演.html') in p.targets
+    assert tours==list(range(1,11))
     assert reviews=={'pages/cards','pages/retry','zoom'}
     assert movies=={f'{n:02d}'for n in range(1 if web else 0,77)}
     assert all(s==set(range(1,25))for s in sections.values())

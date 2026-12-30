@@ -129,6 +129,7 @@ def film_data(k):
 
 def validate_web(data):
     assert {'closeups.js','closeups.css','closeup-art.js','closeups-data.js'}<=set(data)
+    assert {'overview.js','overview.css','overview-art.js','overview-data.js'}<=set(data)
     assert {'fieldwork.js','fieldwork.css','fieldwork-art.js','fieldwork-data.js'}<=set(data)
     assert {'in-film.css','in-film.js','course.js','explanations.js','explain-art.js','explain.js','mastery.css','mastery.js','checkpoint-stories.js','checkpoints.js','checkpoints.css','checkpoint-art.js','lab.css','lab.js','lab-art.js','lab-scenes.js','remedy.css','remedy.js','mistakes.js','repair-art.js','page-stories.js','page-recall.js','pages.js','pages.css','page-art.js','handoff.js','handoff-art.js','relay.js','relay.css','welcome-art.js','films/00.js','course.css','index.html','index-data.js','search.js','movie.js','practice.js','player.js','notebook.js','variant.js','variant.css','transfer.js','lens.js','concepts.js','lens-art.js','cases.js','case-art.js','lens.css','workbook.pdf','terms.js','read-index.js','brand.svg'}<=set(data)
     assert set(re.findall(r'(?:href|src)="([^"#:]+)"',(WEB/'index.html').read_text(encoding='utf-8')))<=set(data)
@@ -175,6 +176,7 @@ def learner_notes(variant):
                 s=s.replace('点随课问题查看讲义','点随课问题展开分步解释').replace('[在课堂中输入页码]('+BASE+'#book)','[在本地输入页码](按页推演.html)')
             s=s.replace(']('+BASE+'#lab','](动手推演.html#lab')
             s=s.replace(']('+BASE+'#exercises','](章末解题.html#exercises').replace(']('+BASE+'#solve/','](章末解题.html#solve/')
+            s=s.replace(']('+BASE+'#tour/','](阶段导览.html#tour/')
             s=s.replace(']('+BASE+'#fieldwork','](书车结业推演.html#fieldwork')
             s=s.replace(']('+BASE+'#relay','](贯通练习.html#relay')
             s=s.replace(']('+BASE+'#concept','](index.html#concept').replace(']('+BASE+'#term/','](index.html#term/')
@@ -183,7 +185,7 @@ def learner_notes(variant):
             s=s.replace('# 小约的项目课\n','# 小约的项目课\n\n'+intro+'\n',1)
         for url in URL.findall(s):
             path=url.split('#')[0]
-            assert not path.startswith(('.', '/')) and (path.startswith('https://')or path in lessons or path in {'workbook.pdf','index.html','视频/00.mp4','贯通练习.html','书车结业推演.html','分步精讲.html','按页推演.html','动手推演.html','章末解题.html',''}or path.startswith('字幕/')),(name,url)
+            assert not path.startswith(('.', '/')) and (path.startswith('https://')or path in lessons or path in {'workbook.pdf','index.html','视频/00.mp4','贯通练习.html','书车结业推演.html','阶段导览.html','分步精讲.html','按页推演.html','动手推演.html','章末解题.html',''}or path.startswith('字幕/')),(name,url)
         links[name]=s.encode()
     assert len(links)==12
     return links
@@ -197,6 +199,8 @@ def info(online,films):
     text+=f'本包包含第 {a} 至 {b} 集，共 {len(films)} 集。请将整个压缩包解压到本地文件夹，保持相对位置。\n'
     if films==FILMS:
         text+='第一次学习，请打开 从这里开始.html。按十个阶段选择正课，或按教材章号回看精讲、逐页推演和解题。\n'
+        text+='每个阶段可先看一段无声导览，跟着一条取书提醒做决定。带着问题看正课，自己试答后再展开思路。\n'
+        if not online:text+='打开 阶段导览.html 可在十段之间切换，点题下的时间回到正课。导览、实作有各自的练习数据。\n'
         text+='主线每集配一道可改条件的“动手推演”。先选答案，再看小约按条件演示。答完两组不同条件，可以比较两次结果。\n'
         if not online:
             text+='要依次学完全部影片，请打开 按顺序看全套.html。先导片、正课和 49 个过程练习由本包内的 MP4 播放，其余短片内置动画。\n'
@@ -317,6 +321,12 @@ def lab_page():
     return template.replace('__LIST__',text).encode()
 
 
+def overview_page():
+    template=standalone('overview.html',[('__TOUR_CSS__','overview.css'),('__STORY__','overview-data.js'),
+                                          ('__ART__','overview-art.js'),('__TOUR__','overview.js')])
+    assert not re.search(r'__[A-Z_]+__',template)
+    return template.encode()
+
 def fieldwork_page():
     template=standalone('fieldwork.html',[('__FIELD_CSS__','fieldwork.css'),('__STORY__','fieldwork-data.js'),
                                            ('__ART__','fieldwork-art.js'),('__FIELD__','fieldwork.js')])
@@ -426,7 +436,7 @@ def page(films):
         template=template.replace(needle,'<a class="btn" href="视频/00.mp4">先看导学 · 02:39</a>'+needle)
     if films==FILMS:
         assert template.count(needle)==1
-        template=template.replace(needle,'<a class="btn" href="按顺序看全套.html">按顺序看全套</a><a class="btn" href="贯通练习.html">49 个过程贯通练习</a><a class="btn" href="按页推演.html">按页推演</a><a class="btn" href="分步精讲.html">分步精讲</a><a class="btn" href="动手推演.html">动手推演</a><a class="btn" href="章末解题.html">章末解题</a><a class="btn" href="书车结业推演.html">书车结业推演</a>'+needle)
+        template=template.replace(needle,'<a class="btn" href="按顺序看全套.html">按顺序看全套</a><a class="btn" href="阶段导览.html">阶段导览</a><a class="btn" href="贯通练习.html">49 个过程贯通练习</a><a class="btn" href="按页推演.html">按页推演</a><a class="btn" href="分步精讲.html">分步精讲</a><a class="btn" href="动手推演.html">动手推演</a><a class="btn" href="章末解题.html">章末解题</a><a class="btn" href="书车结业推演.html">书车结业推演</a>'+needle)
         button='<a class="btn" id="studyEpisode" hidden>'
         episode='const more=$(\'#studyEpisode\');'
         assert template.count(button)==template.count(episode)==1
@@ -515,6 +525,7 @@ def projection(films):
         content['动手推演.html']=lab_page()
         content['章末解题.html']=exercise_page()
         content['书车结业推演.html']=fieldwork_page()
+        content['阶段导览.html']=overview_page()
         content[start.ENTRY]=start.build(INDEX,WEB,'video')
         start.check(content[start.ENTRY],content,'video')
     return content

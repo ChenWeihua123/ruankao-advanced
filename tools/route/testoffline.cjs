@@ -160,6 +160,48 @@ function lenses(html){
    local.close()
  }
 }
+function overviewTest(){
+ const html=execFileSync('python3',['-B','-c','from package import overview_page; import sys; sys.stdout.buffer.write(overview_page())'],{cwd:__dirname,maxBuffer:2e6,encoding:'utf8'});
+ const {Path2D,createCanvas}=require('@napi-rs/canvas'),surface=createCanvas(480,270);
+ assert(!/src="|href="https?:/.test(html));
+ for(const local of [false,true]){
+  const vc=new VirtualConsole(),errors=[];
+  vc.on('jsdomError',e=>{errors.push(e);console.error(e.message)});
+  const dom=new JSDOM(html,{runScripts:'outside-only',virtualConsole:vc,url:(local?'file:///course/':'https://offline.example.org/')+'阶段导览.html#tour/5'});
+  const w=dom.window,d=w.document,$=s=>d.querySelector(s),all=s=>Array.from(d.querySelectorAll(s));
+  w.HTMLElement.prototype.scrollIntoView=()=>{};w.scrollTo=()=>{};
+  w.HTMLCanvasElement.prototype.getContext=()=>surface.getContext('2d');w.Path2D=Path2D;
+  let fn=null,time=0;w.requestAnimationFrame=f=>{fn=f;return 4};w.cancelAnimationFrame=()=>{fn=null};w.performance.now=()=>time;
+  postcss.parse($('style').textContent);
+  for(const tag of all('script'))w.eval(tag.textContent);
+  assert.equal($('.tourStages [aria-current]').hash,'#tour/5');assert($('a[href="从这里开始.html"]'));
+  const ids=[];
+  function go(hash){
+   if(local)w.location.hash=hash;
+   else w.history.replaceState(null,'',hash);
+   w.dispatchEvent(new w.Event('hashchange'));assert(!fn)
+  }
+  for(const r of w.RouteTours){
+   go('#tour/'+r.stage);
+   assert.equal($('h1 .num').textContent,r.id);assert($('.lensCanvas'));assert.equal(all('.tourStages li').length,10);
+   assert.equal($('.tourHandoff a').getAttribute('href'),'workbook.pdf#page='+(2*r.stage+2));
+   assert.equal($('.tourHandoff a:last-child').getAttribute('href'),r.stage===10?'书车结业推演.html':'#tour/'+(r.stage+1));
+   for(const q of r.lessons){
+    const el=$('[data-tour-id="'+q.id+'"]');assert(el.textContent.includes(q.prompt)&&el.textContent.includes(q.answer));
+    assert.equal(el.querySelector('.tourQHead a').getAttribute('href'),'index.html#film/'+q.id);
+    assert.equal(el.querySelector('.tourFocus').getAttribute('href'),'index.html#film/'+q.id+'/'+q.at);
+    ids.push(+q.id)
+   }
+   $('.lensStart').click();assert(fn);time+=60000;fn();assert(!fn);assert.equal($('.lensStart').textContent,'重播');
+   $('.lensStart').click();assert(fn)
+  }
+  go('#tour/6/44');assert($('.tourPick'));$('[data-tour-focus]').click();assert($('.tourQ[aria-current] details').open);
+  assert.deepEqual(ids,Array.from({length:75},(_,i)=>i+1));
+  w.Path2D=null;go('#tour/7');assert($('.tourScript').open&&!$('.lensCanvas'));
+  assert.equal(errors.length,0);w.close()
+ }
+ console.log('离线阶段导览通过 10 段播放、75 个正课时间定位、75 条参考思路、手册、文件模式和文字回退。')
+}
 function fieldworkTest(){
  const html=execFileSync('python3',['-B','-c','from package import fieldwork_page; import sys; sys.stdout.buffer.write(fieldwork_page())'],{cwd:__dirname,maxBuffer:2e6,encoding:'utf8'});
  const {Path2D,createCanvas}=require('@napi-rs/canvas'),surface=createCanvas(480,270);
@@ -543,10 +585,11 @@ function run(){
  assert.deepEqual(merged,films.map(f=>f.id));assert.deepEqual(segments,Array.from({length:189},(_,i)=>"#concept/"+String(i+1).padStart(3,"0")));
  console.log('本地影片目录通过 76 集、509 个章节、9,039 条字幕、189 段辨析、191 段追问、537 个术语与十个阶段包的路由、选集、答题、续看和检索检查。')
 }
+if(!process.argv.slice(2).length||process.argv.includes('--overview'))overviewTest();
 if(!process.argv.slice(2).length||process.argv.includes('--fieldwork'))fieldworkTest();
 if(!process.argv.slice(2).length||process.argv.includes('--lab'))labTest();
 if(!process.argv.slice(2).length||process.argv.includes('--explain'))detailTest();
-if(!process.argv.includes('--lab')&&!process.argv.includes('--explain')&&!process.argv.includes('--fieldwork')){
+if(!process.argv.includes('--lab')&&!process.argv.includes('--explain')&&!process.argv.includes('--fieldwork')&&!process.argv.includes('--overview')){
  if(!process.argv.includes('--pages')&&!process.argv.includes('--repairs'))relayTest();
  if(!process.argv.includes('--relay')&&!process.argv.includes('--repairs'))pageTest();
  if(!process.argv.includes('--relay')&&!process.argv.includes('--pages'))run()

@@ -42,6 +42,22 @@
 
 运行 `node tools/route/testweb.cjs --play` 可单测入口、选集、倍速、继续观看及搜索结果定位，含细看和结业推演的直达链接。
 
+## 十段阶段导览
+
+从[取书提醒](../../web/route/index.html#tour/1)追到新馆复用。每一段先看到上阶段留下的难题，跟随小约完成三至四个动作，再到全景观察因果关系。学习页按这些动作组织 75 个衔接问题，展开参考思路，或点时间从对应正课镜头回看。导览和阶段实作各用独立情境数据。
+
+[导览原稿](overview.txt)里 `@` 是一段的开头，`>` 是一个动作，后接集号、正课知识项和衔接问题。每集在[参考思路](overview-answers.txt)里按编号对应一条解答。修改后重新编译，保证正课镜头、逐集问题、选择阶段与学习手册页码一一对应。短片总计 10,691 帧、7 分 25 秒，默认使用播放器现场绘制。独立的[影片包入口](overview.html)不依赖存储或网络。
+
+```bash
+node tools/route/overview.cjs
+node tools/route/testoverview.cjs --full
+node tools/route/testoverview.cjs --proof
+node tools/route/testweb.cjs --overview --full
+node tools/route/testoffline.cjs --overview
+```
+
+抽帧图在 `tools/local/route/proofs/tour-1.jpg` 和 `tour-2.jpg`。覆盖 32 处场景、10 处全景和各段片头示例。
+
 ## 顺序学习
 
 首页保留直接续看，另可从 [按顺序学](../../web/route/index.html#learn) 查看当前进度。每集分为观看、本集一问、换个条件，每个阶段再做一份实作。未观看、两题中的第一项未完成、实作未完成依次给出建议。选修、随堂题、短片单独记录。仅在提交新答案后更新正确性，导入时按当前题库重新验证。

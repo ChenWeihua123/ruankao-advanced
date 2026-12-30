@@ -11,7 +11,7 @@ from zipfile import ZipFile
 
 from package import (INDEX, WEB, FILMS, OUT, PRODUCT, NAME, ROOT, STAGES, CACHE, GUIDES,
                      checked_video, digest, drill_plan, short_plan, case_plan, CASES, film_data,
-                     stage_films, voice, HASHES, hash_stream, RELAY, relay_plan, relay_page, fieldwork_page, study_page, detail_page, lab_page,
+                     stage_films, voice, HASHES, hash_stream, RELAY, relay_plan, relay_page, overview_page, fieldwork_page, study_page, detail_page, lab_page,
                      page_plan, page_assets, exercise_page, exercise_plan, exercise_assets, detail_plan, detail_assets, screening_files)
 
 DOCS=ROOT/'docs'
@@ -161,6 +161,8 @@ def packages(movies):
                     assert 'href="分步精讲.html"' in bundle.read('index.html').decode()
                     assert listing['按页推演.html']==digest(study_page())
                     assert 'href="按页推演.html"' in bundle.read('index.html').decode()
+                    assert listing['阶段导览.html']==digest(overview_page())
+                    assert 'href="阶段导览.html"' in bundle.read('index.html').decode()
                     assert listing['书车结业推演.html']==digest(fieldwork_page())
                     assert 'href="书车结业推演.html"' in bundle.read('index.html').decode()
                     assert listing['贯通练习.html']==digest(relay_page())
@@ -170,6 +172,7 @@ def packages(movies):
             elif kind=='离线课堂':
                 for p,(_,h)in audio.items():assert listing[p]==h
                 for p in ('explanations.js','explain-art.js','explain.js','mastery.css','mastery.js','checkpoint-stories.js','checkpoints.js','checkpoints.css','checkpoint-art.js'):assert listing[p]==digest(ROOT/'web/route'/p)
+                for p in ('overview.js','overview.css','overview-art.js','overview-data.js'):assert listing[p]==digest(ROOT/'web/route'/p)
                 for p in ('closeups.js','closeups.css','closeup-art.js','closeups-data.js'):assert listing[p]==digest(ROOT/'web/route'/p)
                 for p in ('fieldwork.js','fieldwork.css','fieldwork-data.js','fieldwork-art.js'):assert listing[p]==digest(ROOT/'web/route'/p)
                 for p in ('in-film.js','in-film.css','player.js','lab-scenes.js','lab.js','lab-art.js','lab.css','course.js','index.html','remedy.js','mistakes.js','repair-art.js'):assert listing[p]==digest(ROOT/'web/route'/p)

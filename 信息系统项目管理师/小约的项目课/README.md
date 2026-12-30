@@ -8,6 +8,8 @@
 
 第一次来，先看[先做一次决定](https://zhixu-pm-route.lattercroft2.chatgpt.site/#welcome)，试算并行工期和平均等候时间。点十个阶段中的任意一个，可以回看先导片中对应的场景，或进入该阶段第一集。[先导片字幕](字幕/00.srt)另列，不计入正课时长。
 
+每个阶段先看一段[取书提醒的故事](https://zhixu-pm-route.lattercroft2.chatgpt.site/#tour/1)。书还在路上，短信却让读者来取书。跟着小约查原因、改规则、做联测，最后判断新馆能不能照着做。十段无声字幕导览共 0 小时 7 分 25 秒，另设练习数据。主线每集有一个衔接问题。想好理由再点“核对思路”，点时间回到正课的关键镜头。导览供预习和回想，不计入必修进度。
+
 想从断点继续时，打开[按顺序学](https://zhixu-pm-route.lattercroft2.chatgpt.site/#learn)。它会找到主线最早未完成的一步，带你回到影片、题目或实作。只想续播上次没看完的影片，可用首页上的“继续第几集”。
 
 要按一条路线把全书细节学完，点[全书精学](https://zhixu-pm-route.lattercroft2.chatgpt.site/#mastery)。先看正课、答“本集一问”，再跟着小约看辨析、追问、逐页推演和分步精讲。答完随堂题，换个条件，再亲手改变条件试一试。每章涉及的正课都学过后才集中核对章末题。学完一阶段，写一份实作。已看、已答对和已完成的记录与主线共用。也可展开“按教材查缺”，从每章未看完的动画或尚未答对的随堂题接着学。“这次有多少时间？”可安排 15、30、45 或 60 分钟。先看预计学到哪儿，再点“按计划开始”。关掉页面后可以继续本次计划，最后一步留一分钟回想。若本次看过按页推演，先做其中一道回想题，优先复习标过“还想再练”的题。取消计划不会清空已学记录。
@@ -54,16 +56,16 @@
 
 | 阶段 | 集号 | 净时长 | 这一步要解决的问题 | 完成一份实作 |
 | --- | --- | --- | --- | --- |
-| [01 看清全局](https://zhixu-pm-route.lattercroft2.chatgpt.site/#stage/1) | 01–05 | 25 分钟 | 读者为什么还在排队 | [项目目标说明](https://zhixu-pm-route.lattercroft2.chatgpt.site/#practice/1) |
-| [02 从需求到立项](https://zhixu-pm-route.lattercroft2.chatgpt.site/#stage/2) | 06–13 | 56 分钟 | 三家馆为什么值得一起改 | [立项建议](https://zhixu-pm-route.lattercroft2.chatgpt.site/#practice/2) |
-| [03 说清要交付什么](https://zhixu-pm-route.lattercroft2.chatgpt.site/#stage/3) | 14–18 | 41 分钟 | 一张预约单要满足谁的需求 | [需求跟踪记录](https://zhixu-pm-route.lattercroft2.chatgpt.site/#practice/3) |
-| [04 排工期，算成本](https://zhixu-pm-route.lattercroft2.chatgpt.site/#stage/4) | 19–25 | 61 分钟 | 十二周内能不能交付 | [进度与资金表](https://zhixu-pm-route.lattercroft2.chatgpt.site/#practice/4) |
-| [05 提前想好难题](https://zhixu-pm-route.lattercroft2.chatgpt.site/#stage/5) | 26–35 | 80 分钟 | 出问题以前做哪些准备 | [风险应对记录](https://zhixu-pm-route.lattercroft2.chatgpt.site/#practice/5) |
-| [06 看懂系统怎么建](https://zhixu-pm-route.lattercroft2.chatgpt.site/#stage/6) | 36–46 | 86 分钟 | 小约怎样跨过三个系统 | [技术方案与验收测试](https://zhixu-pm-route.lattercroft2.chatgpt.site/#practice/6) |
-| [07 带队把计划做出来](https://zhixu-pm-route.lattercroft2.chatgpt.site/#stage/7) | 47–54 | 57 分钟 | 从图纸走到试运行 | [问题与改进记录](https://zhixu-pm-route.lattercroft2.chatgpt.site/#practice/7) |
-| [08 纠偏、变更与验收](https://zhixu-pm-route.lattercroft2.chatgpt.site/#stage/8) | 55–59 | 40 分钟 | 试运行到正式交接 | [偏差分析与变更建议](https://zhixu-pm-route.lattercroft2.chatgpt.site/#practice/8) |
-| [09 验证交付的价值](https://zhixu-pm-route.lattercroft2.chatgpt.site/#stage/9) | 60–65 | 64 分钟 | 回到读者身边看结果 | [试点评估报告](https://zhixu-pm-route.lattercroft2.chatgpt.site/#practice/9) |
-| [10 把经验带回组织](https://zhixu-pm-route.lattercroft2.chatgpt.site/#stage/10) | 66–75 | 70 分钟 | 下一家馆要复制什么 | [扩建决策备忘录](https://zhixu-pm-route.lattercroft2.chatgpt.site/#practice/10) |
+| [01 看清全局](https://zhixu-pm-route.lattercroft2.chatgpt.site/#stage/1) | 01–05 | 25 分钟 | [读者为什么还在排队](https://zhixu-pm-route.lattercroft2.chatgpt.site/#tour/1) | [项目目标说明](https://zhixu-pm-route.lattercroft2.chatgpt.site/#practice/1) |
+| [02 从需求到立项](https://zhixu-pm-route.lattercroft2.chatgpt.site/#stage/2) | 06–13 | 56 分钟 | [三家馆为什么值得一起改](https://zhixu-pm-route.lattercroft2.chatgpt.site/#tour/2) | [立项建议](https://zhixu-pm-route.lattercroft2.chatgpt.site/#practice/2) |
+| [03 说清要交付什么](https://zhixu-pm-route.lattercroft2.chatgpt.site/#stage/3) | 14–18 | 41 分钟 | [一张预约单要满足谁的需求](https://zhixu-pm-route.lattercroft2.chatgpt.site/#tour/3) | [需求跟踪记录](https://zhixu-pm-route.lattercroft2.chatgpt.site/#practice/3) |
+| [04 排工期，算成本](https://zhixu-pm-route.lattercroft2.chatgpt.site/#stage/4) | 19–25 | 61 分钟 | [十二周内能不能交付](https://zhixu-pm-route.lattercroft2.chatgpt.site/#tour/4) | [进度与资金表](https://zhixu-pm-route.lattercroft2.chatgpt.site/#practice/4) |
+| [05 提前想好难题](https://zhixu-pm-route.lattercroft2.chatgpt.site/#stage/5) | 26–35 | 80 分钟 | [出问题以前做哪些准备](https://zhixu-pm-route.lattercroft2.chatgpt.site/#tour/5) | [风险应对记录](https://zhixu-pm-route.lattercroft2.chatgpt.site/#practice/5) |
+| [06 看懂系统怎么建](https://zhixu-pm-route.lattercroft2.chatgpt.site/#stage/6) | 36–46 | 86 分钟 | [小约怎样跨过三个系统](https://zhixu-pm-route.lattercroft2.chatgpt.site/#tour/6) | [技术方案与验收测试](https://zhixu-pm-route.lattercroft2.chatgpt.site/#practice/6) |
+| [07 带队把计划做出来](https://zhixu-pm-route.lattercroft2.chatgpt.site/#stage/7) | 47–54 | 57 分钟 | [从图纸走到试运行](https://zhixu-pm-route.lattercroft2.chatgpt.site/#tour/7) | [问题与改进记录](https://zhixu-pm-route.lattercroft2.chatgpt.site/#practice/7) |
+| [08 纠偏、变更与验收](https://zhixu-pm-route.lattercroft2.chatgpt.site/#stage/8) | 55–59 | 40 分钟 | [试运行到正式交接](https://zhixu-pm-route.lattercroft2.chatgpt.site/#tour/8) | [偏差分析与变更建议](https://zhixu-pm-route.lattercroft2.chatgpt.site/#practice/8) |
+| [09 验证交付的价值](https://zhixu-pm-route.lattercroft2.chatgpt.site/#stage/9) | 60–65 | 64 分钟 | [回到读者身边看结果](https://zhixu-pm-route.lattercroft2.chatgpt.site/#tour/9) | [试点评估报告](https://zhixu-pm-route.lattercroft2.chatgpt.site/#practice/9) |
+| [10 把经验带回组织](https://zhixu-pm-route.lattercroft2.chatgpt.site/#stage/10) | 66–75 | 70 分钟 | [下一家馆要复制什么](https://zhixu-pm-route.lattercroft2.chatgpt.site/#tour/10) | [扩建决策备忘录](https://zhixu-pm-route.lattercroft2.chatgpt.site/#practice/10) |
 | [选修 大纲补充](https://zhixu-pm-route.lattercroft2.chatgpt.site/#stage/11) | 76 | 5 分钟 | 职业判断与英文阅读 | 英文验收回信 |
 
 ## 换个入口复习
@@ -80,7 +82,7 @@
 
 ### 01　看清全局
 
-先定义项目成功，再辨认谁负责、管理什么、怎样检验结果。
+先定义项目成功，再辨认谁负责、管理什么、怎样检验结果。　[阶段导览 · 短信为什么发早了](https://zhixu-pm-route.lattercroft2.chatgpt.site/#tour/1)
 
 | 集号 | 片名 | 时长 | 先想一想 | 字幕 |
 | --- | --- | --- | --- | --- |
@@ -94,7 +96,7 @@
 
 ### 02　从需求到立项
 
-沿着组织的目标找需求，拿证据比较方案，再申请授权。
+沿着组织的目标找需求，拿证据比较方案，再申请授权。　[阶段导览 · 先改提醒还是添一辆车](https://zhixu-pm-route.lattercroft2.chatgpt.site/#tour/2)
 
 | 集号 | 片名 | 时长 | 先想一想 | 字幕 |
 | --- | --- | --- | --- | --- |
@@ -111,7 +113,7 @@
 
 ### 03　说清要交付什么
 
-从不同使用者的立场走到可验证的需求、边界和工作分解。
+从不同使用者的立场走到可验证的需求、边界和工作分解。　[阶段导览 · 怎样才算真的能取](https://zhixu-pm-route.lattercroft2.chatgpt.site/#tour/3)
 
 | 集号 | 片名 | 时长 | 先想一想 | 字幕 |
 | --- | --- | --- | --- | --- |
@@ -125,7 +127,7 @@
 
 ### 04　排工期，算成本
 
-沿工作包推到依赖、资源、工期和预算，用数字找出瓶颈。
+沿工作包推到依赖、资源、工期和预算，用数字找出瓶颈。　[阶段导览 · 两路工作在哪里汇合](https://zhixu-pm-route.lattercroft2.chatgpt.site/#tour/4)
 
 | 集号 | 片名 | 时长 | 先想一想 | 字幕 |
 | --- | --- | --- | --- | --- |
@@ -141,7 +143,7 @@
 
 ### 05　提前想好难题
 
-把质量、沟通、风险和采购放进同一份可执行的计划。
+把质量、沟通、风险和采购放进同一份可执行的计划。　[阶段导览 · 扫码机停了怎么办](https://zhixu-pm-route.lattercroft2.chatgpt.site/#tour/5)
 
 | 集号 | 片名 | 时长 | 先想一想 | 字幕 |
 | --- | --- | --- | --- | --- |
@@ -160,7 +162,7 @@
 
 ### 06　看懂系统怎么建
 
-顺着预约数据走进技术、工程、服务和合规，理解每种选择的后果。
+顺着预约数据走进技术、工程、服务和合规，理解每种选择的后果。　[阶段导览 · 小约重走一次，短信会重发吗](https://zhixu-pm-route.lattercroft2.chatgpt.site/#tour/6)
 
 | 集号 | 片名 | 时长 | 先想一想 | 字幕 |
 | --- | --- | --- | --- | --- |
@@ -180,7 +182,7 @@
 
 ### 07　带队把计划做出来
 
-让人、设备、信息和知识协同工作，遇到偏差知道找谁解决。
+让人、设备、信息和知识协同工作，遇到偏差知道找谁解决。　[阶段导览 · 问题改好了吗](https://zhixu-pm-route.lattercroft2.chatgpt.site/#tour/7)
 
 | 集号 | 片名 | 时长 | 先想一想 | 字幕 |
 | --- | --- | --- | --- | --- |
@@ -197,7 +199,7 @@
 
 ### 08　纠偏、变更与验收
 
-从一组偏差数据走到审批、复测与移交，分清谁检查、谁接受。
+从一组偏差数据走到审批、复测与移交，分清谁检查、谁接受。　[阶段导览 · 修错和加功能能一起上吗](https://zhixu-pm-route.lattercroft2.chatgpt.site/#tour/8)
 
 | 集号 | 片名 | 时长 | 先想一想 | 字幕 |
 | --- | --- | --- | --- | --- |
@@ -211,7 +213,7 @@
 
 ### 09　验证交付的价值
 
-围绕同一个排队目标，分别核查八个绩效域，练习用证据判断成效。
+围绕同一个排队目标，分别核查八个绩效域，练习用证据判断成效。　[阶段导览 · 平均数会藏起谁](https://zhixu-pm-route.lattercroft2.chatgpt.site/#tour/9)
 
 | 集号 | 片名 | 时长 | 先想一想 | 字幕 |
 | --- | --- | --- | --- | --- |
@@ -226,7 +228,7 @@
 
 ### 10　把经验带回组织
 
-从人员、流程、知识和市场出发，练习在更多项目之间分配资源。
+从人员、流程、知识和市场出发，练习在更多项目之间分配资源。　[阶段导览 · 下一家馆可以直接照抄吗](https://zhixu-pm-route.lattercroft2.chatgpt.site/#tour/10)
 
 | 集号 | 片名 | 时长 | 先想一想 | 字幕 |
 | --- | --- | --- | --- | --- |
