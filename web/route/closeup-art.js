@@ -159,6 +159,221 @@
       }
     })
   }
+  // 第619页，在非负象限先切去右上角，再把目标等值线向上推到最后一个接触点。
+  function linear(p,j,rows){
+    const ax=x=>-189+45*x,ay=y=>40-43*y;
+    const cut=j?1:span(p,.18,.57),a=3-2*cut,b=4-2*cut;
+    group(0,0,1,0,1,1,'feasible-set');
+    R(ax(0),ay(4),135,172,0,peach);
+    api.poly([ax(0),ay(0),ax(3),ay(0),ax(3),ay(b),ax(a),ay(4),ax(0),ay(4)],leaf);
+    for(const x of [1,2,3]){
+      rod(ax(x),ay(0),ax(x),ay(4),2,white);
+      txt(x,ax(x),57,22,navy)
+    }
+    for(const y of [1,2,3,4]){
+      rod(ax(0),ay(y),ax(3),ay(y),2,white);
+      txt(y,ax(0)-18,ay(y),22,navy)
+    }
+    rod(ax(0),ay(0),ax(3.5),ay(0),4,deep);
+    rod(ax(0),ay(0),ax(0),ay(4.4),4,deep);
+    txt('0',ax(0)-16,56,22,navy);
+    txt('x',ax(3.63),ay(0),24,navy);txt('y',ax(0)-32,ay(4.36),23,navy);
+    rod(ax(0),ay(4),ax(a),ay(4),5,sea);
+    rod(ax(3),ay(0),ax(3),ay(b),5,sea);
+    if(cut>.001)rod(ax(a),ay(4),ax(3),ay(b),6,sea);
+    if(j){
+      const z=mix(2.2,13,span(p,.05,.61)),x1=max(0,z-13.2),x2=min(z,3.52);
+      rod(ax(x1),ay((z-x1)/3),ax(x2),ay((z-x2)/3),6,plum);
+      pop(ax(1),ay(4),span(p,.55,.67),()=>{C(0,0,12,white);C(0,0,9,red)})
+    }
+    const notes=j?['x ＋ 3y','(1，4)','最大值 13']:rows;
+    notes.forEach((s,i)=>pop(110,-105+i*66,span(p,.04+.19*i,.21+.19*i),()=>box(0,0,234,56,s,i===2?leaf:i===1?lilac:sky,i===2?sea:i===1?plum:deep,29)));
+    end()
+  }
+  // 第620页。甲乙连接一二馆，丙连接三四馆。补在乙三保持六个基格独立。
+  function transport(p){
+    for(let c=0;c<4;c++)txt(['一','二','三','四'][c],-105+c*84,-135,25,steel);
+    for(const [r,basis]of [[1,1,0,0],[0,1,0,0],[0,0,1,1]].entries()){
+      const y=-84+r*56;txt('甲乙丙'[r],-189,y,30,navy);
+      for(const [c,v]of basis.entries()){
+        const x=-105+c*84,fill=r===1&&c===2;
+        R(x-38,y-24,76,48,13,pale);
+        if(v)pop(x,y,span(p,.04+r*.07+c*.025,.23+r*.07+c*.025),()=>box(0,0,76,48,'正',leaf,sea,26));
+        if(fill)pop(x,y,span(p,.43,.63),()=>box(0,0,76,48,'0',mango,deep,31))
+      }
+    }
+  }
+  // 第622–624页，共用同一个四阶例子。从原表减行最小值，寻找独立零，覆盖、调整，再回原表计价。
+  const baseCost=[[4,6,8,7],[6,9,11,8],[9,7,7,10],[12,9,13,9]];
+  function assign(p,page,j){
+    const phase=(page-622)*3+j;
+    const cover=phase>=5&&phase<=7,partial=phase===4,final=phase===8;
+    const note=[
+      ['原始表','行是人','列是任务'],['逐行减','4、6','7、9'],['已少 26','列最小值','都是零'],
+      ['六个零','前两人','争同一列'],['只选三个','第二人','还没匹配'],['最少三线','第三四行','和第一列'],
+      ['找最小数','未覆盖区','最小为 2'],['未盖减 2','单线不变','交叉加 2'],['回到原表','6＋6＋7＋9','最小 28']
+    ][phase];
+    group(0,0,1,0,1,1,'assignment-'+phase);
+    for(const [r,row]of baseCost.entries()){
+      for(const [c,cost]of row.entries()){
+        const x=-203+63*c,y=-124+51*r,both=c===0&&r>=2,bare=c>0&&r<2;
+        const change=phase===7&&p>.27+.04*r+.035*c;
+        const reduced=cost-min(...row);
+        const n=phase===0||final||phase===1&&p<r*.12+.13?cost:
+          reduced+(!change?0:both?2:bare?-2:0);
+        const marked=partial?p>.07+r*.12&&[0,-1,2,3][r]===c:(final?p>.06+r*.115:phase===7&&p>.49+r*.06)?[1,0,2,3][r]===c:false;
+        const zero=n===0&&p>.06+.05*(r+c);
+        const bg=marked?sea:phase===6&&bare&&n===2?mango:change&&both?peach:zero?leaf:cover&&bare?lilac:sky;
+        R(x-28,y-22,56,44,12,bg);
+        if(cover){
+          // 两个色带交叠处就是要加回最小数的格，数字留在色带之上。
+          const k=span(p,.025,.40)*(phase===7?1-span(p,.46,.59):1);
+          if(k>.001&&(r>=2||c===0)){
+            group(x,y,1,0,1,k*(both?.43:.21));
+            R(-28,-22,56,44,12,mango);end()
+          }
+        }
+        txt(n,x,y-2,31,marked?white:change&&both?red:zero?sea:deep,true,46)
+      }
+    }
+    if(cover){
+      const k=span(p,.025,.40)*(phase===7?1-span(p,.46,.59):1);
+      if(k>.003){
+        // 线移到格侧，覆盖关系可见，数字完整保留。
+        rod(-222,-147,-222,mix(-147,52,k),6,orange);
+        for(const y of [-39,12])rod(-231,y,mix(-231,14,k),y,5,orange)
+      }
+    }
+    for(const [i,s]of note.entries())pop(126,-115+64*i,span(p,.03+.18*i,.20+.18*i),()=>box(0,0,195,55,s,i===2?leaf:i===1?lilac:pale,i===2?sea:i===1?plum:deep,30));
+    end()
+  }
+  // 共享聚合与组合都把菱形放在整体一端。重放时先看结构，再看生命周期。
+  function ownership(p,j){
+    const k=span(p,.09,.36),x=-57;
+    group(0,0,1,0,1,1,'uml-whole');
+    for(const [i,t]of (j?['预约单','专属明细']:['值班小组','馆员']).entries()){
+      const a=i?150:-150;
+      txt(i?'部分':'整体',a,-128,27,steel);
+      pop(a,-67,span(p,i*.12,i*.12+.15),()=>box(0,0,150,67,t,i?leaf:sky,i?sea:deep,30))
+    }
+    if(k>.002){
+      rod(x+17,-67,mix(x+17,78,k),-67,6,deep);
+      group(x,-67,k);
+      api.poly([-21,0,0,-16,21,0,0,16],deep);
+      if(!j)api.poly([-13,0,0,-9,13,0,0,9],white);
+      end()
+    }
+    pop(0,26,span(p,.31,.59),()=>{
+      box(-121,0,195,56,j?'预约单销毁':'小组解散',peach,red,29);
+      flow(-15,0,16,0,1,steel);
+      box(121,0,195,56,j?'明细也销毁':'馆员仍存在',j?peach:lake,j?red:sea,29)
+    });
+    end()
+  }
+  // 归一化示意，和下方的阶段边界共用横轴，不将投入强度画成累计成本。
+  function lifecycle(p,j){
+    const k=span(p,.03,.64);
+    group(0,0,1,0,1,1,'lifecycle-curves');
+    const labels=j===1?[['人力与成本投入强度',deep]]:[['风险与不确定性',sea],['变更代价',red]];
+    for(const [i,[s,col]]of labels.entries()){
+      const x=labels.length===1?0:i?122:-107;
+      R(x-100,-151,200,41,12,i?peach:j===1?sky:lake);
+      txt(s,x,-132,26,col,true,190)
+    }
+    const ax=t=>-207+t*414,ay=v=>18-v*114;
+    for(const t of [.25,.5,.75])rod(ax(t),-98,ax(t),20,3,pale);
+    rod(-209,21,210,21,5,slate);
+    const values=j===1?[
+      [u=>.11+.79*(1-Math.pow(1-min(1,u/.68),1.1))**2*(1-Math.pow(max(0,u-.68)/.32,1.7)),blue]
+    ]:[[u=>.11+.83*(1-u)**1.66,sea],[u=>.09+.85*u**2.2,red]];
+    for(const [f,col]of values){
+      const pts=Array.from({length:41},(_,i)=>[ax(k*i/40),ay(f(k*i/40))]);
+      if(j===1)api.poly([ax(0),17,...pts.flat(),ax(k),17],sky);
+      // 分段折线的法向偏移成带，保持线宽，避免每帧数十次旋转。
+      if(k>.002){
+        const band=side=>pts.flatMap(([x,y],i)=>{
+          const [a,b]=pts[max(i-1,0)],[c,d]=pts[min(i+1,40)],h=4*side/max(.001,Math.hypot(c-a,d-b));
+          return [x-(d-b)*h,y+(c-a)*h]
+        });
+        const a=band(1),b=band(-1),strip=[...a];for(let i=b.length-2;i>=0;i-=2)strip.push(b[i],b[i+1]);
+        api.poly(strip,col);
+        C(ax(k),ay(f(k)),10,col);C(ax(k),ay(f(k)),5,white)
+      }
+    }
+    ['启动','准备','执行','结束'].forEach((s,i)=>txt(s,ax((i+.5)/4),46,25,navy));
+    end()
+  }
+  function dependency(p,j){
+    // 甲的开始端约束乙的完成端，乙可能先开工，也可以晚于最早时点结束。
+    group(0,0,1,0,1,1,'sf-endpoints');
+    const extra=j===2?76*span(p,.32,.62):0;
+    box(123,-80,179,52,'甲 · 新馆',sky,deep,30);
+    box(-96+extra*.5,27,260+extra,52,'乙 · 临时点',leaf,sea,30);
+    C(34,-80,9,blue);C(34+extra,27,9,sea);
+    rod(34,-144,34,57,3,deep);
+    R(-152,-152,160,48,10,pale);txt('九点开始',-72,-130,27,deep);
+    flow(34,-72,34,10,span(p,.11,.40),blue);
+    txt('S',2,-78,26,deep);txt('F',63+extra,26,26,sea);
+    if(extra>5)pop(125,-26,span(p,.38,.68),()=>txt('十点结束',0,0,26,sea));
+    end()
+  }
+  function offsetBars(p,j){
+    const at=t=>-194+43*(t-5),base=at(10),anchor=j===0?10:j===1?8:12;
+    const k=span(p,.08,.41),late=j===2?span(p,.39,.65):0;
+    const start=mix(base,at(anchor),k)+43*late;
+    group(0,0,1,0,1,1,'fs-offset');
+    for(const t of [6,8,10,12,13,14]){
+      const x=at(t);
+      rod(x,-105,x,34,3,t===10?steel:slate);
+      txt(t,x,-132,25,t===10?deep:navy)
+    }
+    R(at(5),-101,215,51,13,sky);
+    txt('甲到时点十',at(7.5),-77,26,deep);
+    if(j===2){
+      rod(at(13),-95,at(13),36,5,plum);
+      pop(129,-75,late,()=>box(0,0,165,41,'场地 13',lilac,plum,24))
+    }
+    C(base,-75,10,blue);
+    if(j&&k>.002)flow(base,-32,at(anchor),-32,k,j===1?sea:red);
+    box(-153,10,129,51,['FS ＋ 0','FS − 2','FS ＋ 2'][j],j===2?peach:lake,j===2?red:sea,26);
+    rod(start,-9,start,28,8,sea);C(start,10,11,sea);
+    const s=j===2&&late<.52?'逻辑起点 12':'乙最早开始 '+(j===2?13:anchor);
+    pop(min(122,start+25),49,span(p,.19,.4),()=>txt(s,0,0,26,deep,true,202));
+    end()
+  }
+  function spans(p,j){
+    // 统一横轴，早方案 2–5，晚方案 4–7。
+    const x=t=>-208+50*t;
+    for(let t=2;t<=7;t++){
+      rod(x(t),-98,x(t),28,3,t===2||t===7?slate:pale);
+      txt(t,x(t),-130,27,navy)
+    }
+    const bar=(t,y,back)=>{
+      const width=150*span(p,back?.055:.02,back?.47:.41),left=back?x(t+3)-width:x(t);
+      if(width>.5)R(left,y-26,width,52,14,back?leaf:sky);
+      pop(x(t+1.5),y,span(p,.34,.52),()=>txt(t+' 到 '+(t+3),0,0,27,back?sea:deep));
+      txt(back?'最迟':'最早',-170,y,26,navy)
+    };
+    if(j!==1)bar(2,-70,false);
+    if(j)bar(4,11,true);
+    if(j===1)pop(0,-70,span(p,.15,.37),()=>txt('从 7 倒推 3 天',0,0,28,sea));
+    if(!j)pop(0,11,span(p,.15,.37),()=>txt('从 2 顺推 3 天',0,0,28,deep));
+    if(j===2)flow(x(2),11,x(4)-10,11,span(p,.39,.63),orange)
+  }
+  function seven(p){
+    group(0,0,1,0,1,1,'disconnected');
+    const pts=Array.from({length:6},(_,i)=>[-93+107*Math.cos(i*Math.PI/3),-43+89*Math.sin(i*Math.PI/3)]);
+    for(const [i,[x,y]]of pts.entries()){
+      const [u,v]=pts[(i+1)%6],k=span(p,i*.071,.15+i*.071);
+      if(k>.002)rod(x,y,mix(x,u,k),mix(y,v,k),10,blue)
+    }
+    for(const [i,[x,y]]of pts.entries()){
+      C(x,y,22,deep);txt(i+1,x,y-1,25,white)
+    }
+    C(141,-74,28,peach);txt('7',141,-76,29,red);
+    pop(139,5,span(p,.4,.62),()=>box(0,0,162,51,'仍然孤立',peach,red,27));
+    end()
+  }
   const colors={算:sea,网:deep,矩:plum,标:navy,对:navy,层:plum,比:navy,点:navy};
   return function(step,p,t,node,index){
     if(!step.drawing||t<node.at)return false;
@@ -166,7 +381,16 @@
     const result=kind==='网'?null:items.pop();
     group(0,0,1,0,1,1,'closeup-'+page+'-'+index);
     frameSheet();
-    switch(kind){
+    if(page===138&&index<2)ownership(p,index);
+    else if(page===213&&index>0)lifecycle(p,index);
+    else if(page===306)dependency(p,index);
+    else if(page===307)spans(p,index);
+    else if(page===309&&node.steps[0].drawing?.[0]==='算')offsetBars(p,index);
+    else if(page===619&&index!==1)linear(p,index,items);
+    else if(page===620&&index===1)transport(p);
+    else if(page>=622&&page<=624)assign(p,page,index);
+    else if(page===631&&index===1)seven(p);
+    else switch(kind){
       case '对':tally(items,p);break;
       case '轴':timeline(items,p);break;
       case '算':equation(items,p);break;

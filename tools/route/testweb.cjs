@@ -1288,7 +1288,7 @@ async function playTest(){
        const n=win.RouteHandoff.find(r=>r.key===id);
        assert(n&&n.film.nodes[0].steps.some(s=>s.code===code),a.hash)
      }else if(a.hash.startsWith('#zoom/')){
-       assert(win.RouteCloseups.some(r=>a.hash==='#zoom/'+r.page),a.hash);
+       assert(win.RouteCloseups.some(r=>a.hash==='#zoom/'+r.slug),a.hash);
        routedSearch.add('细看')
      }else if(a.hash.startsWith('#tour/')){
        const [,n,id]=a.hash.split('/'),tour=win.RouteTours.find(r=>String(r.stage)===n);
@@ -1309,8 +1309,12 @@ async function playTest(){
    }
  }
  assert.deepEqual(routedSearch,new Set(['细看','结业']));
- for(const word of ['DBMS','PDM','COQ','SWEBOK','RPO','RTO','EV-AC','DAMA-DMBOK2']){
+ for(const word of ['DBMS','PDM','COQ','SWEBOK','PMO','PaaS','RPO','RTO','EV-AC','DAMA-DMBOK2']){
     set('#lookup input',word);assert($('.result').hash.startsWith('#term/'),word+' 的术语没有优先显示')
+ }
+ for(const [word,slugs] of [['ISO/IEC 38500',[80]],['PRINCE2',[602,603,604]],['PaaS',[51]],['PMO',[194]]]){
+    set('#lookup input',word);const hits=all('.result').map(x=>x.hash);
+    for(const n of slugs)assert(hits.includes('#zoom/'+n),word+' 未定位至第 '+n+' 页的细看动画 '+hits.join(','))
  }
  set('#lookup input','RBS');assert.equal(all('.result').slice(0,2).filter(x=>x.hash.startsWith('#term/')).length,2);
  set('#lookup input','图6-16');
@@ -1723,7 +1727,7 @@ async function explainTest(full=false){
  console.log('核对分步精讲 '+selection.length+' 段、'+actions+' 个动作、'+count+' 条窄屏字幕、题内定位、搜索、进度和连播。')
 }
 async function zoomTest(full=false){
- const rows=Array.from(win.RouteCloseups),hash=r=>'#zoom/'+r.page;
+ const rows=Array.from(win.RouteCloseups),hash=r=>'#zoom/'+r.slug;
  const ok=async raw=>{
    await jump('#mine');win.confirm=()=>true;
    const value=JSON.stringify(raw),file={size:value.length,text:async()=>value};
@@ -1732,22 +1736,24 @@ async function zoomTest(full=false){
  const record=data(),old=record.version?{...record}:{version:1,progress:{},answers:{},marks:[],prefs:{}};
  delete old.closeups;
  await ok(old);const original=data();assert.deepEqual(original.closeups,{});
- const injected={'1':true,'2':true,'143':1,'730':true,'114':'yes','-5':true,'114/4.2.1':true,constructor:true};
+ const injected={'0':true,'2':true,'143':1,'731':true,'239-8.1.8':true,'114':'yes','-5':true,'114/4.2.1':true,constructor:true};
  await ok({...original,closeups:injected});assert.deepEqual(data().closeups,{'2':true});
- await jump('#mine');assert($('a[href="#zoom"]').textContent.includes('1 / 191'));
+ await jump('#mine');assert($('a[href="#zoom"]').textContent.includes('1 / 788'));
  await jump('#book');assert($('.clipDirectory a[href="#zoom"]'));
  await jump('#book/114');assert.equal($('.pageQuery .zoomPoint').hash,'#zoom/114');
  await jump('#page/114/4.2.1');assert.equal($('.ref.spot .zoomPoint').hash,'#zoom/114');
  await jump('#pages');assert($('a[href="#zoom"]'));
  set('#pageWord','数据质量校正');assert.equal($('.zoomMatches a').hash,'#zoom/114');
  await jump('#glossary');set('#termQuery','GB/T 37740');assert.equal($('.zoomTerms a').hash,'#zoom/727');
- await jump('#zoom');assert.equal(all('.zoomRow').length,191);assert.equal(all('.zoomGroup').length,24);
- click('#zoomLeft');assert.equal(all('.zoomRow').length,190);
+ await jump('#zoom');assert.equal(all('.zoomRow').length,788);assert.equal(all('.zoomGroup').length,24);
+ click('#zoomLeft');assert.equal(all('.zoomRow').length,787);
  click('[data-zoom-word="114"]');assert.equal($('.zoomRow').hash,'#zoom/114');
- click('#zoomClear');assert.equal(all('.zoomRow').length,191);
- for(const [q,p]of [['第 359 页',359],['ＡＴＡＭ',130],['直接评价法',155],['GB/T 37740',727],['37740',727],['两笔收入够不够回本',612],['４.２.１',108]]){
+ click('#zoomClear');assert.equal(all('.zoomRow').length,788);
+ for(const [q,p]of [['第 359 页',359],['ＡＴＡＭ',130],['直接评价法',155],['GB/T 37740',727],['37740',727],['两笔收入够不够回本',612],['４.２.１',107]]){
    set('#zoomWord',q);assert.equal($('.zoomRow')?.hash,'#zoom/'+p,q)
  }
+ set('#zoomWord','9.6');assert.deepEqual(Array.from(all('.zoomRow'),e=>e.hash),rows.filter(r=>r.code.startsWith('9.6.')).map(hash));
+ set('#zoomWord','239');assert.deepEqual(Array.from(all('.zoomRow'),e=>e.hash),['#zoom/239','#zoom/239-8.1.3']);
  set('#zoomWord','找不到的课');assert(!$('.zoomRow'));click('#zoomClear');
  await jump('#zoom/chapter/21');assert.equal($('#zoomKind').value,'chapter/21');
  assert.equal(all('.zoomRow').length,rows.filter(r=>r.chapter===21).length);
@@ -1755,6 +1761,17 @@ async function zoomTest(full=false){
  await jump('#zoom/727');assert($('a[href="#zoom/q/GB%2FT%2037740"]'));
  await jump('#zoom/0');assert($('#zoomWord'));
  await jump('#zoom/q/%');assert($('#zoomWord'));
+ const samePage={'2':true,'239-8.1.3':true};
+ await ok({...original,closeups:samePage});assert.deepEqual(data().closeups,samePage);
+ await jump('#zoom/239');assert.equal($('h1').textContent,'登记册也属于管理计划吗');
+ assert.equal($('.clipToggle').getAttribute('aria-pressed'),'false');
+ assert.equal($('.clipNext').hash,'#zoom/239-8.1.3');
+ click('.clipToggle');assert.deepEqual(data().closeups,{...samePage,'239':true});
+ await jump('#focus/study/239/8.1.3');assert.equal($('.zoomPoint').hash,'#zoom/239-8.1.3/focus');
+ await jump('#zoom/239-8.1.3/focus');assert.equal($('.clipNext').hash,'#focus/study/239/8.1.3');
+ assert.equal($('.clipToggle').getAttribute('aria-pressed'),'true');
+ click('.clipToggle');assert.deepEqual(data().closeups,{'2':true,'239':true});
+ await jump('#zoom/239');click('.clipToggle');assert.deepEqual(data().closeups,{'2':true});
  const r=rows.find(r=>r.page===114);
  await jump('#zoom/film/'+r.film.id);assert.equal(all('.zoomRow').length,rows.filter(s=>s.film.id===r.film.id).length);
  await jump('#focus/study/114/4.2.1');assert.equal($('.zoomPoint').hash,'#zoom/114/focus');
@@ -1773,14 +1790,14 @@ async function zoomTest(full=false){
  let frame,t=0;win.requestAnimationFrame=fn=>{frame=fn;return 8};win.cancelAnimationFrame=()=>{frame=null};
  win.performance.now=()=>t;
  try{
+   await jump('#zoom/2');click('.clipToggle');assert.deepEqual(data().closeups,{});
    await jump(hash(series[0]));assert(!$('#zoomChain').checked);
-   click('.clipToggle');assert.deepEqual(data().closeups,{});
    click('#zoomChain');click('.lensStart');
    for(const [i,a]of series.entries()){
      assert.equal(win.location.hash,hash(a));assert(frame);
      const fn=frame;frame=null;
      const next=series[i+1],moved=next?new Promise(ok=>win.addEventListener('hashchange',()=>ok(),{once:true})):null;
-     t+=150000;fn(t);assert(data().closeups[a.page]);
+     t+=150000;fn(t);assert(data().closeups[a.slug]);
      if(next){
        assert.equal(win.location.hash,hash(next));await Promise.race([moved,new Promise((_,bad)=>{const timer=setTimeout(()=>bad(Error('细看未连播')),20000);timer.unref()})]);await wait()
      }
@@ -1818,7 +1835,7 @@ async function zoomTest(full=false){
    assert(!errors.length)
  }
  assert.deepEqual(data(),saved);
- if(full)assert.equal(poses,438);
+ if(full)assert.equal(poses,1781);
  await ok(old);assert.deepEqual(data().closeups,{});
  await ok(record.version?record:original);
  console.log('细看已验证 '+sample.length+' 段播放页、'+poses+' 处特写、术语与页码搜索、回到原课和精学、答题、字幕、连播、状态隔离和旧备份兼容。')
@@ -2228,6 +2245,7 @@ async function caseTest(){
  console.log('191 段追问、652 个步骤和 252 处图解定位通过，教材回看、答后核对、搜索和窄屏字幕均已检查。')
 }
 async function visitAll(){
+ const zoomByPage=new Map(Array.from(win.RouteCloseups,r=>['#study/'+r.page+'/'+r.code,'#zoom/'+r.slug]));
  let refs=0,tests=0,chapters=0,subtitles=0;
  for(const f of win.RouteIndex.films){
    await jump('#film/'+f.id+'/0');
@@ -2269,6 +2287,7 @@ async function visitAll(){
    click(all('.varySteps button')[3]);assert($('.varyOutcome').textContent.includes(v.why));
    const byPage=Array.from(win.RoutePages.filter(v=>v.film.id===f.id),v=>'#study/'+v.page+'/'+v.code);
    assert.deepEqual(all('.ref .studyPoint').map(a=>a.hash),byPage);
+   assert.deepEqual(all('.ref .zoomPoint').map(a=>a.hash),byPage.map(p=>zoomByPage.get(p)));
    if(byPage.length)assert.equal($('.pageLesson .link').hash,'#pages/'+f.id);
    refs+=all('[data-pg]').length;tests+=all('.quiz').length+all('.variant').length;subtitles+=all('#transcript .cue').length;
    set('[name=position]',film.duration-1.5);assert($('.endclip.selected'));

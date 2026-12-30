@@ -379,7 +379,7 @@ function detailTest(){
  console.log('单文件分步精讲通过。验证精讲、段内定位、看完进度、正课回跳和本地存储受限。')
 }
 function pageTest(){
- const html=execFileSync('python3',['-B','-c','from package import study_page; import sys; sys.stdout.buffer.write(study_page())'],{cwd:__dirname,maxBuffer:4e6,encoding:'utf8'});
+ const html=execFileSync('python3',['-B','-c','from package import study_page; import sys; sys.stdout.buffer.write(study_page())'],{cwd:__dirname,maxBuffer:8e6,encoding:'utf8'});
  const {Path2D,createCanvas}=require('@napi-rs/canvas'),surface=createCanvas(480,270);
  for(const local of [false,true]){
   const vc=new VirtualConsole(),errors=[];
@@ -411,7 +411,7 @@ function pageTest(){
     const links=all('main a');
     for(const a of links){
       const p=a.getAttribute('href');
-      assert(/^(?:index\.html(?:#film\/\d\d\/[\d.]+)?|#pages(?:\/(?:cards|retry|(?:chapter\/)?\d+))?|#study\/\d+\/[\d.]+|#zoom\/\d+)$/.test(p),p)
+      assert(/^(?:index\.html(?:#film\/\d\d\/[\d.]+)?|#pages(?:\/(?:cards|retry|(?:chapter\/)?\d+))?|#study\/\d+\/[\d.]+|#zoom\/\d+(?:-\d+(?:\.\d+){1,2})?)$/.test(p),p)
     }
     $('.lensStops button').click();
     assert.equal($('.conceptExplanation.current button b').textContent,r.film.nodes[0].steps[0].title);
@@ -443,7 +443,7 @@ function pageTest(){
   assert.equal($('.studyRow').hash,'#study/639/21.3');
   $('#pageUnseen').click();assert(!$('.studyRow'));
   go('#pages/chapter/21');assert.equal($('#pageKind').value,'c21');
-  go('#zoom');assert.equal(all('.zoomRow').length,191);
+  go('#zoom');assert.equal(all('.zoomRow').length,788);
   go('#study/114/4.2.1');assert.equal($('.zoomPoint').hash,'#zoom/114');
   go('#zoom/114');assert($('.lensCanvas'));assert($('.zoomCheck details p').textContent.includes('复'));
   assert.equal($('.caseOrigin a').hash,'#study/114/4.2.1');
@@ -451,6 +451,13 @@ function pageTest(){
   $('.clipToggle').click();
   go('#zoom/chapter/4');assert($('.zoomRow[href="#zoom/114"]').classList.contains('clipSeen'));
   if(!local)assert.deepEqual(JSON.parse(w.localStorage.getItem('zhixu.pm.offline.pages.1.closeups')),{'114':true});
+  go('#study/239/8.1.3');assert.equal($('.zoomPoint').hash,'#zoom/239-8.1.3');
+  go('#zoom/239-8.1.3');assert.equal($('.caseOrigin a').hash,'#study/239/8.1.3');
+  assert.equal($('.clipToggle').getAttribute('aria-pressed'),'false');$('.clipToggle').click();
+  go('#zoom/239');assert.equal($('.caseOrigin a').hash,'#study/239/8.1.4');
+  assert.equal($('.clipToggle').getAttribute('aria-pressed'),'false');
+  go('#zoom/239-8.1.3');assert.equal($('.clipToggle').getAttribute('aria-pressed'),'true');
+  if(!local)assert.deepEqual(JSON.parse(w.localStorage.getItem('zhixu.pm.offline.pages.1.closeups')),{'114':true,'239-8.1.3':true});
   go('#zoom/q/GB%2FT%2037740');assert.equal($('.zoomRow').hash,'#zoom/727');
   go('#zoom/727');$('.caseFigure').click();assert($('.conceptExplanation.current'));
   assert.deepEqual(errors,[]);w.close()

@@ -291,14 +291,16 @@ node tools/route/testoffline.cjs --pages
 
 ### 细看
 
-[细看](../../web/route/index.html#zoom)是按页推演中的选看片段。24 章共 191 段、573 步、438 处图解、1,146 条分句字幕和 191 个变换条件的追问，24 帧每秒，共 229,243 帧。可从随课讲义、按页推演、页码、术语或正课的侧栏找到。分步稿和图解能暂停查看。用“已看完”单独记录进度，保留原有精学步骤、主线进度和回想标记。全套影片与按页短片包将这部分动画放在各自的离线推演网页内。
+[细看](../../web/route/index.html#zoom)是按页推演中的选看片段。24 章 144 节共 788 段，和教材正文 730 页的 788 道页内问题一一对应。2,364 步中有 1,781 处特写，另有 4,728 条分句字幕和 788 道变换条件的追问。按每秒 24 帧播放，共 981,722 帧，约 11 小时 21 分 45 秒。可从随课讲义、按页推演、页码、术语或正课的侧栏找到。分步稿和图解能暂停查看。用“已看完”单独记录进度，保留原有精学步骤、主线进度和回想标记。全套影片与按页短片包将这部分动画放在各自的离线推演网页内。
 
-[分镜](closeups.txt)每段五行。第一行给出印刷页码、必要的小节号、全景关系、题名、提问、结论和教材用语。接着三行是跟拍动作、短标签、原因和两句字幕，最后一栏可选配演算、网络、矩阵等特写。末行为口头追问与参考思路。[组装脚本](closeups.cjs)核对每一段对应的页码、小节与视频位置。[图解](../../web/route/closeup-art.js)只在跟拍时出现，结尾拉远到三个实物组成的全景。
+同一页有多个学习项时，按页码和小节号一起定位。第 239 页的[管理计划和项目文件](../../web/route/index.html#zoom/239)沿用原有地址与进度，[知识交接](../../web/route/index.html#zoom/239-8.1.3)使用独立地址与进度。修改分镜时需要保留各页第一段的位置。按教材复习可在“细看”页直接输入 `9.6` 或 `9.6.2`。
+
+[分镜](closeups.txt)每段五行。第一行给出印刷页码、必要的小节号、全景关系、题名、提问、结论和教材用语。接着三行是跟拍动作、短标签、原因和两句字幕，最后一栏可选配演算、网络、矩阵等特写。末行为口头追问与参考思路。[组装脚本](closeups.cjs)核对每一段对应的页码、小节与视频位置。[图解](../../web/route/closeup-art.js)只在跟拍时出现，结尾拉远到三个实物组成的全景。第 138 页用空心和实心菱形区分聚合与组合，第 306–309 页用时间轴解释活动约束，第 619–624 页用可行域、运输表和矩阵演示求解。[内容与画面测试](testcloseups.cjs)还会复算工期、报价、回收期和后悔值，检查四阶指派的全部 24 种排列并求出两种最优方案。
 
 ```bash
 node tools/route/closeups.cjs
-node tools/route/testcloseups.cjs --proof
-node tools/route/testcloseups.cjs --full
+node --expose-gc tools/route/testcloseups.cjs --proof
+node --expose-gc tools/route/testcloseups.cjs --full
 node tools/route/testweb.cjs --zoom --full
 node tools/route/testoffline.cjs --pages
 node tools/route/testpagesmedia.cjs

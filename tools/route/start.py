@@ -17,7 +17,7 @@ PACKS={
     '全套视频':'先导、正课、选修和贯通练习共 78 部 MP4，附全套短片的内置动画',
     '概念辨析':'189 段，对照 537 个容易混淆的术语',
     '再问一步':'191 段，用新情境解释判断和计算',
-    '按页推演':'788 段，覆盖正文第 1–730 页。另有 191 段细看在随包网页播放',
+    '按页推演':'788 段，覆盖正文第 1–730 页。另有 788 段细看在随包网页播放',
     '分步精讲':'487 段，拆解 402 个正文学习项',
     '变式练习':'76 段，换个条件再判断一次',
     '章末解题':'238 段，按教材章号和题号核对'
@@ -144,7 +144,7 @@ def build(index,web,mode,packages=None):
         'KIND':STYLES[mode],'BRAND':art(web/'brand.svg'),'BANNER':art(web/'art/banner.webp'),
         'ACTIONS':actions,'FIRST':first,'STAGES':''.join(stages),'EXTRA':extra,
         'DURATION':'约 '+duration(sum(f['duration']for f in core)),
-        'ZOOM':link(ref('按页推演','zoom'),'191 段细看'),
+        'ZOOM':link(ref('按页推演','zoom'),'788 段细看'),
         'RECALL':link(ref('按页推演','pages/cards'),'合书回想')+'，也可以从'+link(ref('按页推演','pages/retry'),'再练清单')+'里选题',
         'CHAPTERS':''.join(chapters),'PACK_LINK':link('#packs','离线包')if library else '',
         'PACKS':packlist(index,packages) if library else ''

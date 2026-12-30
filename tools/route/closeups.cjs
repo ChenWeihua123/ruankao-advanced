@@ -51,7 +51,7 @@ function drawing(s){
   return [type,...items,result]
 }
 function build(){
-  const pages=records(),rows=[];
+  const pages=records(),rows=[],used=new Set();
   const file=fs.readFileSync(source,'utf8').replace(/^#.*$/gm,'').trim();
   const blocks=file.split(/\r?\n\s*\r?\n/);
   for(const block of blocks){
@@ -68,7 +68,11 @@ function build(){
     const matches=pages.filter(r=>r.page===page&&(!unit||unit===r.code));
     assert.equal(matches.length,1,header+' 没有唯一对应的按页推演');
     const {key,id,chapter,origin,code}=matches[0];
-    assert(page>(rows.at(-1)?.page||0),header);
+    // 每页的首段保留旧网址和旧进度。其余段用同页的小节号区分。
+    const prev=rows.at(-1)?.page||0;
+    assert(page>=prev&&!used.has(key),header);
+    used.add(key);
+    const slug=page===prev?page+'-'+code:String(page);
     const follow=rest.pop();
     assert(follow.startsWith('!'),follow);
     const [ask,answer]=cells(follow.slice(1),2);
@@ -95,10 +99,11 @@ function build(){
     const duration=seconds(frames);
     const node={code:'close.'+page,station:1+page%5,steps,relation,title,takeaway,at:seconds(intro),recap,outro:duration,panels:[]};
     const film={id,title,question,stage:chapter,palette:(chapter-1)%4,nodes:[node],subs,duration,summary:{at:duration}};
-    rows.push({key,page,code,chapter,origin,terms,ask,answer,film,frames})
+    rows.push({key,slug,page,code,chapter,origin,terms,ask,answer,film,frames})
   }
+  assert.equal(used.size,pages.length,'每处按页推演各有一段细看');
   assert.equal(new Set(rows.map(r=>r.chapter)).size,24);
-  for(const field of [r=>r.film.title,r=>r.film.question,r=>r.ask,r=>r.answer])assert.equal(new Set(rows.map(field)).size,rows.length);
+  for(const field of [r=>r.slug,r=>r.film.title,r=>r.film.question,r=>r.ask,r=>r.answer])assert.equal(new Set(rows.map(field)).size,rows.length);
   return rows
 }
 function compile(check=false){

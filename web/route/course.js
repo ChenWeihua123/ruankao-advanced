@@ -200,7 +200,7 @@ function book(at,pg,mode='book'){
     '<div class="line bookBar"><nav class="seg indexNav" aria-label="索引类型">'+join(libraryModes,([key,title])=>'<a '+(mode===key?'aria-current="page"':'')+' href="#'+key+'">'+title+'</a>')+'</nav>'+
     '<form class="line" id="pages"><label for="pageN">教材页码</label><input id="pageN" type="number" inputmode="numeric" min="1" max="730" required placeholder="1—730" value="'+(pg||'')+'"><button class="btn primary sm">查找</button></form>'+
     '<button class="btn" data-do="find">'+icon('search')+'搜全文</button></div>'+
-    (mode==='book'?'<div class="line clipDirectory">'+href('#concepts','189 段概念辨析')+href('#cases','191 段再问一步')+href('#pages','788 段按页推演')+href('#pages/cards','合书回想')+href('#zoom','191 段细看')+href('#details','487 段分步精讲')+href('#relay','49 个过程贯通练习')+href('#lab','75 题动手推演')+href('#exercises','238 项章末解题')+'</div>':'')+
+    (mode==='book'?'<div class="line clipDirectory">'+href('#concepts','189 段概念辨析')+href('#cases','191 段再问一步')+href('#pages','788 段按页推演')+href('#pages/cards','合书回想')+href('#zoom',window.RouteCloseups.length+' 段细看')+href('#details','487 段分步精讲')+href('#relay','49 个过程贯通练习')+href('#lab','75 题动手推演')+href('#exercises','238 项章末解题')+'</div>':'')+
     (mode==='processes'?relay.entry():'')+
     (pg?'<section class="card pageQuery pad">'+pageQuery(pg)+chapterChecks.page(pg)+'</section>':'')+
     (mode==='glossary'?lexicon():outline?syllabus:mode==='book'?'<div class="stack chapters">'+join(D.toc,sectionBox)+'</div>':gallery(mode));
@@ -880,7 +880,7 @@ function about(){
   '<h2>按手边的书页补看</h2>'+para('正文第 1–730 页的 788 道页内问题各有一段三步无声动画。可从随课讲义点“看三步推演”，也可在下面输入页码或按章查找。先自己判断，再播放。遇到计算题可在步骤下查看画好的图表。勾选连播只会播放本集剩下的推演。')+btn('#pages','查找按页推演','book-open','soft')+
   '<h2>合上书，自己说一遍</h2>'+para('每段按页推演另有一道回想题，共 788 道。可以按阶段、章、集、页码或术语筛选。先说出判断和依据，再展开“核对思路”。题中的数值与条件以当题为准。点“还想再练”可以收进再练清单，标记不会改变动画观看或答题记录。')+
   '<div class="line">'+btn('#pages/cards','合书回想','circle-help','soft')+href('#pages/retry','打开再练清单')+'</div>'+
-  '<h2>需要再看一个例子时</h2>'+para('另有 191 段“细看”，覆盖 24 章。从书页、按页推演或术语搜索进入，先跟着小约看判断过程和演算，再换个条件自己回答。看过的片段单独记录，随时可以回到原来的学习路线。')+btn('#zoom','找一段细看','search','soft')+
+  '<h2>需要再看一个例子时</h2>'+para('每道按页推演都配有独立的“细看”动画和一道追问，共 '+window.RouteCloseups.length+' 段，覆盖 24 章 144 节。从书页、按页推演或术语搜索进入，先跟着小约看判断过程和演算，再换个条件自己回答。看过的片段单独记录，随时可以回到原来的学习路线。')+btn('#zoom','找一段细看','search','soft')+
   '<h2>按教材题号复盘</h2>'+para('章末解题按第 4 版教材的 24 章排列。238 项短片覆盖选择、判断、思考、问答、简答和案例。部分练习拆为几段。每段用新情境先提问，三步后看全景，展开核对栏查看教材选项或作答思路。连播到本章末尾停止，进度与正课分开记录。')+href('#exercises','打开章末解题')+
   '<h2>自己改条件，再看小约推演</h2>'+para('第 01 至 75 集各有一道动手推演。先设定条件、选出预测结果，再看三步字幕动画。调整一个数或一条规则，答完后对照两次结论。每道只记最近一次作答，不计入主线完成条件。')+href('#lab','打开动手推演')+
   '<h2>用一个项目串起 49 个过程</h2>'+para('建议在第 59 集后，跟着一笔超时预约做 11 个决定。看动画，答问题，再找出每一步用了什么资料、怎样处理、留下什么。点讲解里的输入、工具与技术或输出可回到正课。练习的观看和答题记录单独保存。')+btn('#relay','做贯通练习','route','soft')+

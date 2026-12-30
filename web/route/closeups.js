@@ -1,14 +1,16 @@
-/* 细看是教材页下的可选片。页码唯一，观看标记与合书回想和精学路线相互独立。 */
+/* 细看是教材页下的可选片。同页可有多段，首段保留页码地址，观看标记与合书回想和精学路线相互独立。 */
 (function(){
 'use strict';
 const rows=window.RouteCloseups;
-const url=r=>'#zoom/'+r.page;
+const url=r=>'#zoom/'+r.slug;
 const study=r=>'#study/'+r.page+'/'+r.code;
-const byPage=new Map(rows.map(r=>[String(r.page),r]));
+const byLink=new Map(rows.map(r=>[r.slug,r]));
+const byPoint=new Map(rows.map(r=>[r.page+'/'+r.code,r]));
+const groupOf=r=>r.code.split('.').slice(0,2).join('.');
 function read(raw){
   const out={};
   if(raw&&typeof raw==='object'&&!Array.isArray(raw)){
-    for(const k of byPage.keys())if(raw[k]===true)out[k]=true
+    for(const k of byLink.keys())if(Object.prototype.hasOwnProperty.call(raw,k)&&raw[k]===true)out[k]=true
   }
   return out
 }
@@ -17,7 +19,7 @@ function init({main,icon,btn,esc,join,clock,href,pad,films,toc,book,save,query,s
   const chapter=n=>toc.find(c=>+c.n===n)?.name||'';
   const viewer=RouteLens.player({main,icon,esc,join,clock});
   const $=s=>main.querySelector(s);
-  const seen=r=>book().closeups?.[r.page]===true;
+  const seen=r=>book().closeups?.[r.slug]===true;
   const count=g=>g.filter(seen).length+' / '+g.length;
   const fmt=r=>clock(Math.ceil(r.film.duration));
   const list=id=>rows.filter(r=>r.film.id===id);
@@ -36,7 +38,7 @@ function init({main,icon,btn,esc,join,clock,href,pad,films,toc,book,save,query,s
     if(!onlyTerm){
       if(page&&Number(page[1])===r.page)return {rank:1,why:r.film.question};
       if(onlyPage(q)||page&&q.length<=3)return null;
-      if(r.code===q||c.title.includes(q))return {rank:2,why:r.film.question}
+      if(r.code===q||groupOf(r)===q||c.title.includes(q))return {rank:2,why:r.film.question}
     }
     const j=c.terms.findIndex(t=>t.includes(q));
     if(j>=0)return {rank:3,why:r.terms[j],term:true};
@@ -67,8 +69,8 @@ function init({main,icon,btn,esc,join,clock,href,pad,films,toc,book,save,query,s
     return {count:group.length,html}
   }
   function point(page,code,detail=false){
-    const r=byPage.get(String(page));
-    if(!r||code!==r.code)return '';
+    const r=byPoint.get(page+'/'+code);
+    if(!r)return '';
     const focus=!standalone&&location.hash==='#focus/'+study(r).slice(1);
     return '<a class="zoomPoint'+(detail?' zoomDetail':'')+'" href="'+url(r)+(focus?'/focus':'')+'">'+
       icon(seen(r)?'circle-check':'search',17)+'<span><b>细看 · '+esc(r.film.title)+'</b>'+
@@ -81,7 +83,7 @@ function init({main,icon,btn,esc,join,clock,href,pad,films,toc,book,save,query,s
   function record(){
     const left=rows.find(r=>!seen(r));
     return '<div class="workLink">'+icon('search',20)+href('#zoom','细看 · 已看 '+count(rows)+' 段')+
-      (left&&rows.some(seen)?href(url(left),'继续看第 '+left.page+' 页'):'')+'</div>'
+      (left&&rows.some(seen)?href(url(left),'继续看第 '+left.page+' 页 · '+left.code):'')+'</div>'
   }
   function item(r,active=false,mini=false,why=''){
     return '<a class="conceptRow zoomRow'+(seen(r)?' clipSeen':'')+'" href="'+url(r)+'"'+(active?' aria-current="page"':'')+'>'+
@@ -93,7 +95,7 @@ function init({main,icon,btn,esc,join,clock,href,pad,films,toc,book,save,query,s
     ...films.filter(f=>list(f.id).length).map(f=>['film/'+f.id,'第 '+f.id+' 集 · '+f.title])];
   const scope=(r,kind)=>!kind||kind==='chapter/'+r.chapter||kind==='film/'+r.film.id;
   const crumb=(r=null)=>'<nav class="line crumbs" aria-label="位置">'+href('#pages','按页推演')+icon('chevron-right',15)+
-    (r?href('#zoom','细看')+icon('chevron-right',15)+href(chapterURL(r.chapter),'第 '+r.chapter+' 章')+icon('chevron-right',15)+'<span>第 '+r.page+' 页</span>':'<span>细看</span>')+'</nav>';
+    (r?href('#zoom','细看')+icon('chevron-right',15)+href(chapterURL(r.chapter),'第 '+r.chapter+' 章')+icon('chevron-right',15)+'<span>第 '+r.page+' 页 · '+esc(r.code)+'</span>':'<span>细看</span>')+'</nav>';
   function related(q,type,id,unfinished){
     if(!q)return '';
     const group=matches(q,r=>(!unfinished||!seen(r))&&(type==='c'?id===r.chapter:type==='e'?+r.film.id===id:type==='s'?byFilm.get(r.film.id)?.stage===id:true));
@@ -112,11 +114,11 @@ function init({main,icon,btn,esc,join,clock,href,pad,films,toc,book,save,query,s
       if(kind==='q'&&part)try{word=decodeURIComponent(part).slice(0,120)}catch{}
       state={hash,kind:initial,word,left:false}
     }
-    main.innerHTML=crumb()+'<div class="topicTitle"><h1>细看</h1><p class="lead">从书里挑出 '+rows.length+' 个容易混淆的问题。先想一想，再看小约拆成三步。最后换个条件，试着说出答案。可随时选看，进度单独记录。</p></div>'+
+    main.innerHTML=crumb()+'<div class="topicTitle"><h1>细看</h1><p class="lead">教材 24 章 144 节各有实例，共 '+rows.length+' 段。先想一想，再看小约拆成三步。最后换个条件，试着说出答案。可随时选看，进度单独记录。</p></div>'+
       '<section class="card pad pageSearch"><div class="lensFilters line"><input type="search" id="zoomWord" autocomplete="off" maxlength="120" placeholder="页码、教材用语、缩写或小节号" aria-label="查找细看" value="'+esc(state.word)+'">'+
       '<select id="zoomKind" aria-label="按章或集筛选细看">'+join(filters,([v,label])=>'<option value="'+v+'"'+(v===state.kind?' selected':'')+'>'+esc(label)+'</option>')+'</select>'+
       '<label><input id="zoomLeft" type="checkbox"'+(state.left?' checked':'')+'>只看未学</label><button class="link" id="zoomClear">清除筛选</button></div>'+
-      '<div class="line pageExamples"><span>试着搜</span>'+join(['114','后悔值','人员能力','ATAM','GB/T 37740'],s=>'<button class="pageExample" data-zoom-word="'+s+'">'+(s==='114'?'第 114 页':s)+'</button>')+
+      '<div class="line pageExamples"><span>试着搜</span>'+join(['9.6','114','后悔值','人员能力','ATAM','GB/T 37740'],s=>'<button class="pageExample" data-zoom-word="'+s+'">'+(s==='114'?'第 114 页':s)+'</button>')+
       '<span>已看 '+count(rows)+' 段</span></div></section><div class="pageReport line"><p role="status" aria-live="polite"></p><span id="zoomNext"></span></div><div class="zoomGroups"></div>';
     const input=$('#zoomWord'),select=$('#zoomKind'),left=$('#zoomLeft');
     function fill(){
@@ -130,7 +132,7 @@ function init({main,icon,btn,esc,join,clock,href,pad,films,toc,book,save,query,s
         groups.get(id).push(hit)
       }
       $('.pageReport p').textContent=(q?'按相关度':'按正文页码')+' · '+hits.length+' 段'+(hits.length?' · 约 '+Math.ceil(hits.reduce((a,{r})=>a+r.frames,0)/1440)+' 分钟':'');
-      $('#zoomNext').innerHTML=first?btn(url(first.r),seen(first.r)?'从头重看':'看第 '+first.r.page+' 页','circle-play','sm soft'):'';
+      $('#zoomNext').innerHTML=first?btn(url(first.r),seen(first.r)?'从头重看':'看第 '+first.r.page+' 页 · '+first.r.code,'circle-play','sm soft'):'';
       $('.zoomGroups').innerHTML=join(Array.from(groups),([id,items])=>'<section class="zoomGroup">'+
         (id?'<h2>'+href(chapterURL(id),'第 '+id+' 章 · '+chapter(id))+'<small>已看 '+count(items.map(x=>x.r))+'</small></h2>':'')+
         '<div class="lensList">'+join(items,({r,why,term})=>item(r,false,false,term?why+' · '+r.film.question:why))+'</div></section>')||
@@ -155,7 +157,7 @@ function init({main,icon,btn,esc,join,clock,href,pad,films,toc,book,save,query,s
       '<section class="card clipPath"><div class="clipLine"><span>本章第 '+(i+1)+' / '+group.length+' 段 · 无声字幕</span>'+
       '<button class="clipToggle" type="button" aria-pressed="false"></button>'+
       (next&&!focus?'<label><input type="checkbox" id="zoomChain"'+(chain?' checked':'')+'>连播本章细看</label>':'')+'</div>'+
-      '<a class="clipNext" href="'+(focus||!next?lastURL:url(next))+'"><b>'+(focus?'回到全书精学':!next?'回到按页推演':'下一段 · 第 '+next.page+' 页')+'</b><span>'+
+      '<a class="clipNext" href="'+(focus||!next?lastURL:url(next))+'"><b>'+(focus?'回到全书精学':!next?'回到按页推演':'下一段 · 第 '+next.page+' 页'+(next.page===r.page?' · '+next.code:''))+'</b><span>'+
       esc(focus||!next?'第 '+r.page+' 页 · '+r.code:next.film.title)+'</span>'+icon('arrow-right',17)+'</a></section>'+
       '<section class="card pad zoomCheck"><h2>换个条件</h2><p>'+esc(r.ask)+'</p><details><summary>先自己回答，再核对思路</summary><p>'+esc(r.answer)+'</p></details></section>'+
       '<div class="line caseOrigin">'+href(lastURL,focus?'回到精学中的这一步':'本页三步推演与合书回想')+
@@ -171,7 +173,7 @@ function init({main,icon,btn,esc,join,clock,href,pad,films,toc,book,save,query,s
       if(!toggle.isConnected)return;
       if(value!==seen(r)){
         const data=book();if(!data.closeups)data.closeups={};
-        if(value)data.closeups[r.page]=true;else delete data.closeups[r.page];
+        if(value)data.closeups[r.slug]=true;else delete data.closeups[r.slug];
         save()
       }
       toggle.setAttribute('aria-pressed',String(value));
@@ -192,7 +194,7 @@ function init({main,icon,btn,esc,join,clock,href,pad,films,toc,book,save,query,s
     return '细看 · 第 '+r.page+' 页 · '+title
   }
   function view(v,a,auto=false){
-    const r=byPage.get(v);
+    const r=byLink.get(v);
     return r?watch(r,!standalone&&a==='focus',auto):directory(v,a)
   }
   return {view,point,lesson,search,glossary,record,related,pause:viewer.pause,destroy:viewer.destroy}

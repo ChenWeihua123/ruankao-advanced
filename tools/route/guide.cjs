@@ -342,7 +342,7 @@ function guide(course){
   }
   writeDoc(chapterFile,chart);
   const pp=['# 按教材页码找课','','[学习路线](README.md) · [教材小节](教材内容对照表.md) · '+link('book','在课堂中输入页码')+' · '+link('pages','在课堂中看按页推演'),'',
-    '使用第 4 版正文印刷页码 1–730。共 788 条页内问题，每道题都有独立三步推演。点随课问题查看讲义，点动画时长看推演，点正课位置返回该学习项开头。另有 '+closeups.length+' 段'+link('zoom','细看')+'，按需要点题名补看。'];
+    '使用第 4 版正文印刷页码 1–730。共 788 条页内问题，每道题都有独立三步推演。点随课问题查看讲义，点动画时长看推演，点正课位置返回该学习项开头。另有 '+closeups.length+' 段'+link('zoom','细看')+'，每道题配一个新例子和一道追问，点题名补看。'];
   for(let p=1;p<=730;p++){
     if(p%50===1)pp.push('','## 第 '+p+'–'+Math.min(p+49,730)+' 页','','| 页 | 随课问题 | 小节 | 三步动画 | 正课位置 | 细看（选看） |','| ---: | --- | --- | --- | --- | --- |');
     for(const [k,name]of d.byPage[p]){
@@ -350,7 +350,7 @@ function guide(course){
       assert(r&&r.film.title===name&&r.film.id===notes[k].film&&r.origin===notes[k].at,id);
       const close=byClose.get(id);
       if(close)assert.equal(close.film.id,r.film.id);
-      pp.push('| '+p+' | '+link('page/'+id,name)+' | '+k+' | '+link('study/'+id,clock(Math.ceil(r.film.duration)))+' | '+unit(notes[k])+' | '+(close?link('zoom/'+p,close.film.title):'')+' |')
+      pp.push('| '+p+' | '+link('page/'+id,name)+' | '+k+' | '+link('study/'+id,clock(Math.ceil(r.film.duration)))+' | '+unit(notes[k])+' | '+(close?link('zoom/'+close.slug,close.film.title):'')+' |')
     }
   }
   writeDoc(pagesFile,pp);

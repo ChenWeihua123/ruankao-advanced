@@ -34,7 +34,7 @@
 
 想弄清公式里的数字从哪来，打开[分步精讲](https://zhixu-pm-route.lattercroft2.chatgpt.site/#details)。比如跟着小约[调整两家馆的供货量](https://zhixu-pm-route.lattercroft2.chatgpt.site/#explain/21.2.2/2)，看总费用怎样从 205 降到 145。讲义中 1,700 段正文细讲都有可定位的动作，可以停在结果上复算，也能回到讲义读完整说明。
 
-读教材时有疑问，打开[按页推演](https://zhixu-pm-route.lattercroft2.chatgpt.site/#pages)，输入第 4 版正文页码 1–730。比如看[第 322 页的工期估算](https://zhixu-pm-route.lattercroft2.chatgpt.site/#study/322/10.7.2)，先算均值和方差，再比较两个不同的概率区间。还可以从[细看](https://zhixu-pm-route.lattercroft2.chatgpt.site/#zoom)选一道追问，如[预算超支后怎样估算剩余成本](https://zhixu-pm-route.lattercroft2.chatgpt.site/#zoom/352)。想检验自己能否举一反三，从[合书回想](https://zhixu-pm-route.lattercroft2.chatgpt.site/#pages/cards)搜页码或术语，换个例子独立作答。第 59 集后，可以做[一笔超时预约](https://zhixu-pm-route.lattercroft2.chatgpt.site/#relay)，亲自决定 49 个过程怎样衔接。
+读教材时有疑问，打开[按页推演](https://zhixu-pm-route.lattercroft2.chatgpt.site/#pages)，输入第 4 版正文页码 1–730。比如看[第 322 页的工期估算](https://zhixu-pm-route.lattercroft2.chatgpt.site/#study/322/10.7.2)，先算均值和方差，再比较两个不同的概率区间。每道按页推演都有一段[细看动画](https://zhixu-pm-route.lattercroft2.chatgpt.site/#zoom)，共 788 段。看完后，试着改变一个条件，回答[预算超支后怎样估算剩余成本](https://zhixu-pm-route.lattercroft2.chatgpt.site/#zoom/352)或[指派问题里有六个零，为什么还差一个人](https://zhixu-pm-route.lattercroft2.chatgpt.site/#zoom/623)。想检验自己能否举一反三，从[合书回想](https://zhixu-pm-route.lattercroft2.chatgpt.site/#pages/cards)搜页码或术语，换个例子独立作答。第 59 集后，可以做[一笔超时预约](https://zhixu-pm-route.lattercroft2.chatgpt.site/#relay)，亲自决定 49 个过程怎样衔接。
 
 做完书中练习，打开[章末解题](https://zhixu-pm-route.lattercroft2.chatgpt.site/#exercises)，按[教材题号](信息系统项目管理师/小约的项目课/章末解题.md)找 238 个讲解片段。比如[比较两种赶工方案](https://zhixu-pm-route.lattercroft2.chatgpt.site/#solve/10/15)，或[复算内部收益率](https://zhixu-pm-route.lattercroft2.chatgpt.site/#solve/21/3)。答题前先暂停，讲解后展开“核对教材”看原题对应的作答思路。
 

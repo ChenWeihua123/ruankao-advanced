@@ -17,7 +17,7 @@ const html=execFileSync('python3',['-B','-c',[
   "assert not any(x.lstrip().startswith(('=', '+','-','@'))for row in sheet for x in row)",
   "assert set(s[5]for s in sheet[1:])==set(listing[2::2])",
   canvas&&exercises?"sys.stdout.buffer.write(exercise_page())":"sys.stdout.buffer.write(files['index.html'])"
-].join('\n')],{encoding:'utf8',cwd:__dirname,maxBuffer:5e6});
+].join('\n')],{encoding:'utf8',cwd:__dirname,maxBuffer:8e6});
 assert(!/__([A-Z_]{3,})__/.test(html),'离线模板替换不完整');
 function load(local=false,delayed=false){
   const errors=[],virtualConsole=new VirtualConsole();
@@ -155,6 +155,13 @@ function routeTest(){
   $('.clipToggle').click();
   assert.deepEqual(JSON.parse(w.localStorage.getItem('zhixu.pm.movies.pages.1.closeups')),{'114':true});
   go($('.caseOrigin a').hash);assert($('video'));assert($('.zoomPoint'));
+  go('#study/239/8.1.3');assert.equal($('.zoomPoint').hash,'#zoom/239-8.1.3');
+  go('#zoom/239-8.1.3');assert.equal($('.caseOrigin a').hash,'#study/239/8.1.3');
+  assert.equal($('.clipToggle').getAttribute('aria-pressed'),'false');$('.clipToggle').click();
+  go('#zoom/239');assert.equal($('.caseOrigin a').hash,'#study/239/8.1.4');
+  assert.equal($('.clipToggle').getAttribute('aria-pressed'),'false');
+  go('#zoom/239-8.1.3');assert.equal($('.clipToggle').getAttribute('aria-pressed'),'true');
+  assert.deepEqual(JSON.parse(w.localStorage.getItem('zhixu.pm.movies.pages.1.closeups')),{'114':true,'239-8.1.3':true});
   go('#zoom/chapter/4');assert($('.zoomRow[href="#zoom/114"].clipSeen'));
   }
   close();

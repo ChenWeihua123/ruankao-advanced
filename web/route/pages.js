@@ -177,7 +177,7 @@ function init({main,icon,btn,esc,join,clock,href,pad,stages,films,toc,book,save,
       '<div class="line pageExamples"><span>试着搜</span>'+join(['187','时差','EAC','IT 审计风险','639'],word=>'<button class="pageExample" data-find-page="'+word+'">'+(isNaN(+word)?word:'第 '+word+' 页')+'</button>')+
       '<span>已看 '+seenCount+' / '+rows.length+' 段</span></div></section>'+
       '<div class="pageReport line"><p aria-live="polite" role="status"></p><div class="line">'+
-      (zoom?btn('#zoom','细看 · 191 段','search','sm soft'):'')+'<button id="flipStudy" type="button" class="btn sm" aria-pressed="'+filter.card+'">合书回想</button><span id="startStudy"></span></div></div>'+
+      (zoom?btn('#zoom','细看 · '+window.RouteCloseups.length+' 段','search','sm soft'):'')+'<button id="flipStudy" type="button" class="btn sm" aria-pressed="'+filter.card+'">合书回想</button><span id="startStudy"></span></div></div>'+
       '<div id="zoomNearby"></div><div class="lensList pageList"></div><div class="pageMore"></div>';
     const input=$('#pageWord'),kind=$('#pageKind'),left=$('#pageUnseen'),again=$('#pageRetry');
     const grid=$('.pageList'),show=$('.pageMore'),flip=$('#flipStudy');

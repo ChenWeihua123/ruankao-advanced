@@ -20,7 +20,7 @@
 
 想把推导看清楚，可以打开[分步精讲](https://zhixu-pm-route.lattercroft2.chatgpt.site/#details)。402 个正文学习项的 1,700 段讲解按项目路线编成 487 段无声动画，合计 9 小时 7 分 59 秒。从随课讲义可以直接定位到对应动作。例如，[沿闭回路调整运量](https://zhixu-pm-route.lattercroft2.chatgpt.site/#explain/21.2.2/2)，或[看怎样用最少的线覆盖零](https://zhixu-pm-route.lattercroft2.chatgpt.site/#explain/21.2.3/at/3)。
 
-同一概念换个条件又会怎样？[细看](https://zhixu-pm-route.lattercroft2.chatgpt.site/#zoom)用 191 段选看动画讲清容易混淆的细节，合计 2 小时 39 分 12 秒。例如[检查异常条数和比例](https://zhixu-pm-route.lattercroft2.chatgpt.site/#zoom/114)、[选择完工估算的假设](https://zhixu-pm-route.lattercroft2.chatgpt.site/#zoom/352)、[调整两条运书线路](https://zhixu-pm-route.lattercroft2.chatgpt.site/#zoom/621)。每段结束时先想一想，再展开参考思路。
+同一概念换个条件又会怎样？[细看](https://zhixu-pm-route.lattercroft2.chatgpt.site/#zoom)用 788 段选看动画讲清容易混淆的细节，合计 11 小时 21 分 45 秒。例如[检查异常条数和比例](https://zhixu-pm-route.lattercroft2.chatgpt.site/#zoom/114)、[选择完工估算的假设](https://zhixu-pm-route.lattercroft2.chatgpt.site/#zoom/352)、[调整两条运书线路](https://zhixu-pm-route.lattercroft2.chatgpt.site/#zoom/621)。每段结束时先想一想，再展开参考思路。
 
 碰到书上的具体问题，可查[按页推演](https://zhixu-pm-route.lattercroft2.chatgpt.site/#pages)。第 4 版正文 1–730 页，共 788 段三步动画，合计 9 小时 5 分 16 秒。这些无声短片与随课讲义中的页内问题一一对应，可按页、章、小节或集号选看。不计入主线进度。
 
