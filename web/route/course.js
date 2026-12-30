@@ -50,6 +50,9 @@ function check(raw){
   x.exercises=RouteChapterChecks.read(raw.exercises);
   x.last=filmOf(raw.last)?.id||null;
   for(const p of ['captions','muted','auto'])if(typeof raw.prefs[p]==='boolean')x.prefs[p]=raw.prefs[p];
+  if([15,30,45,60].includes(raw.prefs.studyMinutes))x.prefs.studyMinutes=raw.prefs.studyMinutes;
+  const saved=RouteMastery.readSession(raw.session);
+  if(saved)x.session=saved;
   if(Number.isFinite(raw.prefs.speed))x.prefs.speed=raw.prefs.speed;
   for(const f of F){
     const q=raw.progress[f.id];
@@ -212,7 +215,7 @@ const searchText=s=>{
   const value=norm(s).replace(/[—−–﹣]/g,'-').replace(/[÷]/g,'/').replace(/[×]/g,'*');
   foldCache.set(s,value);return value
 };
-const mastery=RouteMastery.init({main,book:()=>user,icon,btn,esc,join,href,heading,bar,clock,pad,time});
+const mastery=RouteMastery.init({main,book:()=>user,save,icon,btn,esc,join,href,heading,bar,clock,pad,time});
 const clipOpts={sequence,main,icon,btn,esc,join,href,clock,pad,stages:S,films:F,searchText};
 const pageStudy=RoutePageStudy.init({...clipOpts,book:()=>user,save,toc:D.toc,open:openClip});
 const detailStudy=RouteExplain.init({...clipOpts,book:()=>user,save,toc:D.toc,open:openClip});
@@ -835,7 +838,7 @@ function about(){
   '<div class="card pad copy guide"><h2>先看结果，再追到每个决定</h2>'+
   para('三馆给了团队 12 周，要把平均等候时间从 20 分钟降到 5 分钟以内。第 01 集先看项目成败，接着倒推谁来负责、系统怎样建、钱和时间怎样用。最后回到同一条队伍，核查承诺是否兑现。')+
   '<div class="line">'+btn('#film/01','从第 01 集开始','play','primary')+btn('#welcome','看先导片 · 02:39','circle-play','soft')+btn('#stage/10','看毕业推演所在阶段','flag')+'</div>'+
-  '<h2>想把全书细节一项项学完？</h2><p>'+href('#mastery','全书精学')+'把正课、随堂题、短片、动手推演、章末解题和阶段实作按先后次序排好。看完一段，用精学栏继续。答错后可先看补讲再试一次。点“稍后学”只会跳过本次，清单仍会保留未完成项。</p>'+
+  '<h2>想把全书细节一项项学完？</h2><p>'+href('#mastery','全书精学')+'把正课、随堂题、短片、动手推演、章末解题和阶段实作按先后次序排好。看完一段，用精学栏继续。可选 15、30、45 或 60 分钟，按计划开始后，最后一步会提示你回想。途中离开可从“全书精学”继续本次计划。答错后可先看补讲再试一次。点“稍后学”只会跳过本次，清单仍会保留未完成项。</p>'+
   '<h2>从断点继续，或按顺序补齐</h2>'+para('“继续第几集”回到上次没看完的视频。“按顺序学”从最早没完成的一步开始，带你看一集、答两题，再做阶段实作。跳到后面查资料不影响前面留下的位置。')+btn('#learn','按顺序学','list-checks','soft')+
   '<h2>看一集，做一个决定</h2><ol class="numbered"><li>先读片头的问题，试着给出自己的判断。</li><li>跟着小约移动，观察每一步的动作。镜头拉远时，尝试用自己的话把箭头连起来。</li><li>答完“本集一问”，接着做下方的“换个条件”。第二题会改变一个关键条件。提交后用三步字幕动画复盘，点“看全景”可以直接看结论。两道题都会记入学习记录。</li><li>答错时点“看错题补讲”，小约会按你选择的那一项带你重新查证。点“回原题再答”，提交新答案才更改记录。</li><li>有疑问就回看片段，展开随课讲义，继续做对应的情境题和随堂题。</li><li>学到第 75 集，独立复盘项目。第 76 集补充职业道德与专业英语。</li></ol>'+
   '<h2>一个阶段，一份实作</h2>'+para('看完每阶段后，用另一组数据写下你的决定。先独立计算，再对照参考文稿自评。选错或算错时，点解析下方的时间即可回看对应镜头。十份记录可以合并导出，方便复盘。')+

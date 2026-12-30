@@ -124,3 +124,26 @@
  .deepCounts{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
  .deepChapter .btn .icon{display:none}
 }
+/* 本次计划只占用精学页和现有进度栏。小屏避免把复习提示叠在影片上。 */
+.pace{background:#edf6ff;border:1px solid #d2e8fb;border-radius:15px;margin:14px 0;padding:13px 20px;font-size:14px;line-height:1.8}
+.pace h2,.pace summary{color:#245589;font-size:15px;font-weight:660;cursor:pointer}
+.pace h2{cursor:default;margin:0}
+.paceBody{margin:10px 0;max-width:80ch;min-width:0}
+.pace p,.pace ol{margin:5px 0}
+.paceBody label{display:flex;gap:10px;align-items:center;font-size:15px;font-weight:600}
+.paceBody select{font:inherit;border:1px solid #c2d7ed;background:#fff;border-radius:9px;color:var(--text);padding:6px 13px}
+.pace.planned{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pace.planned .paceBody{margin:0}
+.pace.planned summary{font-size:14px;font-weight:500}
+.pace.planned ol{list-style:decimal;padding-left:24px}
+.pace.planned li{padding:3px 0}
+.pace.planned small{margin-left:10px;color:var(--muted);white-space:nowrap}
+.pace.planned.finished{background:#f0fbf5;border-color:#bae3d4}
+.paceButtons{display:grid;gap:9px;justify-items:center;flex:none}
+.paceButtons .link{font-size:14px}
+@media(max-width:705px){
+ .pace{padding:12px 15px}
+ .pace.planned{align-items:flex-start;flex-direction:column}
+ .paceButtons{display:flex;flex-wrap:wrap;align-items:center}
+}
+@media(max-width:375px){.deepNow span{white-space:normal;text-align:right}}

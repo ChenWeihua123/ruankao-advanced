@@ -101,10 +101,52 @@ function plan(data){
   return {parts,groups,rows,byURL,chapters}
 }
 
+// 先保留一分钟回想。计入完整视频和主动练习，不按播放速度压缩思考时间。
+const budgets=[15,30,45,60],recallSeconds=60;
+function effort(r){
+  let seconds=Math.ceil(r.seconds);
+  if(r.type==='quiz'||r.type==='relay')seconds+=60;
+  if(r.type==='lab')seconds+=180;
+  if(r.type==='practice')seconds+=900;
+  if(r.type==='solve')seconds+=r.label.startsWith('选择')?60:r.label.startsWith('案例')?300:180;
+  return seconds
+}
+function estimate(rows){return rows.length?rows.reduce((sum,r)=>sum+effort(r),recallSeconds):0}
+function session(rows,state,minutes){
+  if(!budgets.includes(minutes))return [];
+  let seconds=recallSeconds,cut=0,spent=0;
+  const result=[];
+  for(const r of rows){
+    if(result.length&&result[0].group.part!==r.group.part)break;
+    if(r.done(state))continue;
+    const cost=effort(r);
+    if(result.length&&seconds+cost>minutes*60)break;
+    seconds+=cost;result.push(r);
+    // 优先停在问答、推演或一组内容的结尾，留足剩余时间时才进入下一组。
+    if(r.index+1===r.group.rows.length||['quiz','solve','relay'].includes(r.type)){
+      cut=result.length;spent=seconds
+    }
+  }
+  return cut&&spent>=minutes*45?result.slice(0,cut):result
+}
+function readSession(raw){
+  if(!budgets.includes(raw?.minutes)||!Array.isArray(raw.keys)||!raw.keys.length||raw.keys.length>180||
+    raw.keys.some(key=>typeof key!=='string'||key.length>72))return null;
+  return {minutes:raw.minutes,keys:raw.keys.slice()}
+}
+function resolveSession(p,saved){
+  const data=readSession(saved);
+  if(!data)return [];
+  const steps=data.keys.map(k=>p.byURL.get(k));
+  if(steps.some((r,i)=>!r||(i>0&&(r.no<=steps[i-1].no||r.group.part!==steps[0].group.part))))return [];
+  if(steps.length>1&&estimate(steps)>data.minutes*60)return [];
+  return steps
+}
+
 const marker='#focus/';
 const address=r=>marker+r.key;
 const stageURL=n=>'#mastery/'+n;
-function init({main,book,icon,btn,esc,join,href,heading,bar,clock,pad,time}){
+function init({main,book,save,icon,btn,esc,join,href,heading,bar,clock,pad,time}){
   let cached=null,current=null,banner=null,old='';
   const get=()=>cached||(cached=plan(root));
   const done=r=>r.done(book());
@@ -117,6 +159,69 @@ function init({main,book,icon,btn,esc,join,href,heading,bar,clock,pad,time}){
   const goal=r=>({film:'播放正课',quiz:'答对这道题',lab:'调条件并答对',practice:'核对并完成自评',
     relay:r.type==='relay'&&book().relay?.[r.key.slice(6)]?.done?'作出判断':'播放动画'})[r.type]||'播放动画';
   const label=r=>r.label===r.title?r.title:r.label+' · '+r.title;
+  let active=[];
+  const reminder=r=>{
+    if(r.type==='relay')return '下一位同事需要拿到什么？缺了它，哪个决定做不了？';
+    if(r.type==='practice')return '向馆长说明你的决定、依据和下次复核的条件。';
+    if(r.type==='solve')return '把“'+r.label+'”的解题依据讲给同伴听。哪一步最容易判断错？';
+    if(r.type==='lab')return '再改一个条件，预测“'+r.title+'”的结果会怎样变。';
+    if(r.type==='detail'||r.type==='page')return '不用看字幕，说说“'+r.title+'”和三馆项目有什么关系。';
+    if(r.type==='quiz'||r.type==='concept'||r.type==='case')return '回想刚才的判断。如果换一个条件，你的结论还成立吗？';
+    return r.group.f.question
+  };
+  function pace(next){
+    const plan=resolveSession(get(),book().session),end=plan.at(-1),resume=first(plan);
+    if(end){
+      const title=resume?'本次计划 · '+total(plan)+' / '+plan.length+' 步':'本次学完了 · 用一分钟回想';
+      return '<section class="pace planned'+(resume?'':' finished')+'" aria-labelledby="paceHeading">'+
+        '<div class="paceBody"><h2 id="paceHeading">'+esc(title)+'</h2>'+
+        (resume?'<p>接着学 '+esc(prefix(resume)+' · '+label(resume))+'</p>'+
+          '<p class="muted">学到 '+esc(prefix(end)+' · '+end.label)+' 后停下来回想。剩余约 '+Math.ceil(estimate(plan.filter(r=>!done(r)))/60)+' 分钟。</p>':
+          '<p>'+esc(reminder(end))+'</p>')+
+        '<details><summary>查看这 '+plan.length+' 步</summary><ol>'+
+        join(plan,r=>'<li>'+href(address(r),prefix(r)+' · '+label(r))+'<small>'+(done(r)?'已完成':'待学')+'</small></li>')+'</ol></details></div>'+
+        '<div class="paceButtons">'+(resume?btn(address(resume),'继续本次计划','play','sm soft'):'')+
+        '<button type="button" data-end-session class="link">'+(resume?'取消本次计划，保留进度':next?'安排下一次':'收起本次计划')+'</button></div></section>'
+    }
+    if(!next)return '';
+    const size=budgets.includes(book().prefs.studyMinutes)?book().prefs.studyMinutes:30;
+    return '<details class="pace"><summary>这次有多少时间？按可用时间安排学习</summary>'+
+      '<div class="paceBody"><label>我有 <select id="paceBudget">'+join(budgets,b=>'<option value="'+b+'"'+(size===b?' selected':'')+'>'+b+' 分钟</option>')+'</select></label>'+
+      '<div role="status" id="pacePreview"></div>'+
+      '<p class="muted">从全书第一个未完成处开始，不跨阶段。按原速整段估算，另留 1 分钟回想。作答和变式各留 1 分钟，动手推演 3 分钟，实作 15 分钟。章末选择题预留 1 分钟，案例 5 分钟，其余题 3 分钟。可按自己的节奏暂停。</p></div>'+
+      '<button type="button" data-start-session class="btn sm primary">'+icon('play')+'按计划开始</button></details>'
+  }
+  function pacing(which){
+    const end=main.querySelector('[data-end-session]');
+    if(end)end.onclick=()=>{
+      delete book().session;save();
+      directory(which);
+      const box=main.querySelector('.pace');
+      if(box){box.open=true;box.querySelector('select').focus()}
+      else main.querySelector('.deepResume a').focus()
+    };
+    const select=main.querySelector('#paceBudget');
+    if(!select)return;
+    let suggested;
+    function preview(){
+      const minutes=Number(select.value);
+      suggested=session(get().rows,book(),minutes);
+      const last=suggested.at(-1);
+      if(!last)return;
+      const cost=Math.ceil(estimate(suggested)/60);
+      main.querySelector('#pacePreview').innerHTML='<p>从 '+esc(prefix(suggested[0])+' · '+suggested[0].label)+' 开始，'+
+        '共 '+suggested.length+' 步，约 '+cost+' 分钟。'+(cost>minutes?'这一步较长，可中途暂停。':'')+'</p>'+
+        '<p>学到 <b>'+esc(prefix(last)+' · '+label(last))+'</b> 就回想一次。</p>'
+    }
+    select.onchange=preview;preview();
+    main.querySelector('[data-start-session]').onclick=()=>{
+      if(!suggested.length)return;
+      const minutes=Number(select.value);
+      book().prefs.studyMinutes=minutes;
+      book().session={minutes,keys:suggested.map(r=>r.key)};
+      save();location.hash=address(suggested[0])
+    }
+  }
   function textbook(){
     const {chapters}=get();
     const complete=chapters.filter(c=>!first(c.items)).length;
@@ -168,6 +273,7 @@ function init({main,book,icon,btn,esc,join,href,heading,bar,clock,pad,time}){
       '<section class="card deepResume"><div><p class="eyebrow">'+(next?'接着学 · 阶段 '+pad(next.group.f.stage):'全书已完成')+'</p>'+
         '<h2>'+esc(head)+'</h2><p class="muted">已完成 '+count+' / '+rows.length+' 步 · 记录与主线共用</p>'+bar(count,rows.length)+'</div>'+
         (next?btn(address(next),count?'从未完成处继续':'从第 01 集开始','play','primary'):btn('#practice','回顾实作手册','notebook-pen','primary'))+'</section>'+
+      pace(next)+
       '<details class="deepHelp"><summary>怎样安排时间、检查进度？</summary><p>每集正课后，先用“本集一问”回忆重点。再看辨析、追问、按页推演和分步精讲，答随堂题，最后换个条件亲自判断。第 59 集后再走一遍 49 个过程。</p>'+
       '<p>问答和推演以最近一次提交为准。章末解题记录观看进度，请先用自己的话回答，再播放核对。每阶段实作还要写下理由、完成自评。看过或答对的步骤会自动跳过。</p>'+
       '<p>视频时间按完整片段估算，另留作答、暂停和写作时间。先导片、第 76 集和按需出现的错题补讲不计入精学进度。只想看正课和做每集两题，可回到'+href('#learn','按顺序学')+'。</p></details>'+
@@ -177,20 +283,29 @@ function init({main,book,icon,btn,esc,join,href,heading,bar,clock,pad,time}){
       '<nav class="stageNext" aria-label="精学阶段">'+(n>1?btn(stageURL(n-1),'上一阶段','chevron-left','sm'):href('#welcome','先看导学'))+
         (n<10?btn(stageURL(n+1),'下一阶段','chevron-right','soft sm'):btn('#film/76','选学第 76 集','play','soft sm'))+'</nav>';
     main.querySelector('#deepStage').onchange=e=>{location.hash=stageURL(e.target.value)};
+    pacing(which);
     return '全书精学 · 阶段 '+pad(n)
   }
   function close(){
-    banner?.remove();current=null;banner=null;old='';delete main.dataset.guided
+    banner?.remove();active=[];current=null;banner=null;old='';delete main.dataset.guided
   }
   function resolve(hash){
     if(!hash.startsWith(marker))return hash;
     current=get().byURL.get(hash.slice(marker.length))||null;
     if(!current)return '#mastery';
+    active=resolveSession(get(),book().session);
     main.dataset.guided=current.type;
     const saved=current.type==='lab'&&book().labs?.[current.group.f.id];
     return '#'+current.key+(saved?'/'+saved.values.join(','):'')
   }
+  function withinPlan(r){
+    if(!active.includes(r))return null;
+    const later=active.find(x=>x.no>r.no&&!done(x));
+    if(later)return later;
+    return active.find(x=>x!==r&&!done(x))||null
+  }
   function onward(r,skip=false){
+    if(active.includes(r))return withinPlan(r);
     const within=r.group.part.rows;
     // 选到中间时先向后学，再补同阶段和更早阶段的空缺。
     const later=within.find(x=>x.no>r.no&&!done(x));
@@ -201,20 +316,22 @@ function init({main,book,icon,btn,esc,join,href,heading,bar,clock,pad,time}){
   function forward(){
     if(!current||!done(current))return null;
     const next=onward(current);
+    if(!next&&active.includes(current))return ['#mastery','本次学完，回想一分钟','circle-check'];
     return next?[address(next),'精学下一步 · '+next.label,'arrow-right']:['#mastery','回顾全书','trophy']
   }
   function update(){
     if(!current||!banner?.isConnected)return;
     const r=current,g=r.group,ok=done(r),next=onward(r,!ok);
-    const meta=prefix(r)+' · '+(r.index+1)+' / '+g.rows.length;
+    const planning=active.includes(r);
+    const meta=planning?'本次 '+(active.indexOf(r)+1)+' / '+active.length+' · '+prefix(r):prefix(r)+' · '+(r.index+1)+' / '+g.rows.length;
     const key=[ok,next?.no,total(g.rows),r.type==='relay'&&book().relay?.[r.key.slice(6)]?.done].join('/');
     if(key===old)return;old=key;
     banner.classList.toggle('finished',ok);
-    const text=!next?'回顾全书':next.no<r.no?'补学 · '+prefix(next):next.group.part!==g.part?'下一阶段 · '+prefix(next):'下一步 · '+(next.type==='film'?prefix(next):next.label);
+    const text=!next?(planning?'本次学完，回想一分钟':'回顾全书'):next.no<r.no?'补学 · '+prefix(next):next.group.part!==g.part?'下一阶段 · '+prefix(next):'下一步 · '+(next.type==='film'?prefix(next):next.label);
     const target=next?address(next):'#mastery';
     const action=ok?'<a class="btn primary sm" data-deep-next href="'+target+'"'+(next?' title="'+esc(label(next))+'"':'')+'>'+esc(text)+icon('arrow-right',16)+'</a>':
       '<button type="button" class="btn sm soft" data-deep-act>'+esc(goal(r))+'</button>'+
-      (next?'<a class="link" data-deep-skip href="'+address(next)+'">稍后学</a>':'');
+      (next?'<a class="link" data-deep-skip href="'+address(next)+'">稍后学</a>':planning?href('#mastery','稍后学'):'');
     banner.innerHTML='<a class="deepHome" href="'+stageURL(g.f.stage)+'">'+icon('list-checks',17)+'全书精学</a>'+
       '<div class="deepNow"><span>'+esc(meta)+'</span><b>'+esc(r.label)+'</b></div>'+
       '<span class="deepStatus" role="status">'+(ok?icon('circle-check',17)+'已完成':'')+'</span><div class="deepActions">'+action+'</div>';
@@ -277,5 +394,5 @@ function init({main,book,icon,btn,esc,join,href,heading,bar,clock,pad,time}){
   }
   return {directory,resolve,close,mount,update,forward,stopChain,active:()=>!!current}
 }
-root.RouteMastery={plan,init};
+root.RouteMastery={plan,init,session,readSession,resolveSession,estimate};
 })(typeof window==='undefined'?globalThis:window);

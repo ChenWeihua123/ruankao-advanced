@@ -96,11 +96,70 @@ async function masteryTest(full=false){
  }
  assert(row('relay/1').no>row('lab/59').no);assert(row('relay/11').no<row('practice/8').no);
  assert.equal(row('solve/10/15').group.f.id,'55');assert.equal(row('solve/22/1').group.f.id,'65');
+ const {session,resolveSession,estimate}=win.RouteMastery;
+ const same=steps=>Array.from(steps,r=>r.key);
+ for(const minutes of [15,30,45,60]){
+   let count=0,rest=list.slice(),rounds=0;
+   while(rest.length){
+     const items=session(rest,fresh,minutes);
+     assert(items.length>0);assert.deepEqual(same(items),same(rest.slice(0,items.length)));
+     assert(estimate(items)<=minutes*60||items.length===1);
+     assert(items.every(r=>r.group.part===items[0].group.part));
+     const again=resolveSession({byURL},{minutes,keys:same(items)});
+     assert.deepEqual(same(again),same(items));
+     count+=items.length;rest=rest.slice(items.length);rounds++
+   }
+   assert.equal(count,2639);
+   assert(rounds>45,rounds);
+   assert.equal(session(rows,whole,minutes).length,0)
+ }
+ for(const keys of [['film/01','film/01'],['__proto__'],['film/06','film/01'],['film/01','film/06'],[2],['film/76'],[],Array(189).fill('film/01')]){
+   assert.equal(resolveSession({byURL},{keys,minutes:60}).length,0)
+ }
+ assert.equal(session(rows,blank(),-100).length,0);
+ const quarter=session(rows,fresh,15);
+ assert.equal(quarter.at(-1).key,'check/6.2.1');
  const lead=()=>$('.deepResume .btn').hash;
  await restore({version:1,marks:[],progress:{},answers:{},prefs:{auto:true}});
  await jump('#learn');assert.equal($('.deepCall').hash,'#mastery');
  await jump('#route');assert($('.learnStrip a[href="#mastery"]'));
  await jump('#mastery');assert.equal(lead(),'#focus/film/01');
+ // 先选时段再学习。跨页和再次导入后仍指向原定断点，结束与回看都不计新进度。
+ assert.equal($('#paceBudget').value,'30');
+ const preview=$('#pacePreview').textContent;
+ set('#paceBudget',60,'change');assert.notEqual($('#pacePreview').textContent,preview);
+ set('#paceBudget',15,'change');assert($('#pacePreview').textContent.includes('随堂题 · 6.2.1'));
+ const start='[data-start-session]',stop='[data-end-session]';
+ const begin=async()=>{
+   const event=new Promise(resolve=>win.addEventListener('hashchange',resolve,{once:true}));
+   click(start);await event;await wait();await wait()
+ };
+ await begin();
+ assert.equal(win.location.hash,'#focus/film/01');
+ assert($('.deepNow span').textContent.startsWith('本次 1 / '+quarter.length+' '));
+ assert.deepEqual(data().session.keys,same(quarter));assert.equal(data().prefs.studyMinutes,15);
+ const unfinished=data();unfinished.progress['01']=whole.progress['01'];
+ await restore(unfinished);await jump('#mastery');
+ assert.equal(lead(),'#focus/test/01');assert.equal($('.paceButtons a').hash,lead());
+ assert.deepEqual(all('.pace li a').map(q=>q.hash),Array.from(quarter,url));
+ await jump('#focus/check/6.2.1');assert.equal($('[data-deep-skip]').hash,'#focus/test/01');
+ await jump('#focus/film/02');assert(!$('.deepNow').textContent.includes('本次'));
+ await jump('#mastery/8');click(stop);assert($('.pace').open);assert.equal($('#paceBudget').value,'15');
+ assert.equal($('#deepStage').value,'8');assert.equal(lead(),'#focus/test/01');
+ assert(!data().session);assert(data().progress['01'].done);
+ const short=JSON.parse(JSON.stringify(whole));delete short.answers['u/6.2.1'];delete short.progress['06'];
+ await restore(short);await jump('#mastery');await begin();assert.equal(win.location.hash,'#focus/check/6.2.1');
+ assert.deepEqual(data().session.keys,['check/6.2.1']);assert(!$('.deepBar [data-deep-next]'));
+ click('[data-quiz="u/6.2.1"] [data-answer="'+D.units['6.2.1'].quiz[0]+'"]');
+ assert.equal($('.deepBar [data-deep-next]').hash,'#mastery');
+ assert.equal($('#afterAnswers [data-next-action]').hash,'#mastery');
+ await jump('#mastery');assert($('.pace.finished'));assert.equal(lead(),'#focus/film/06');
+ click(stop);assert.equal($('#paceBudget').value,'30');assert.equal(lead(),'#focus/film/06');
+ await jump('#focus/check/6.2.1');assert.equal($('.deepBar [data-deep-next]').hash,'#focus/film/06');
+ const stale={...whole,prefs:{studyMinutes:42},session:{minutes:15,keys:['<script>','film/01']}};
+ await restore(stale);await jump('#mastery');assert(!$('.pace'));assert(!data().prefs.studyMinutes);
+ await restore(fresh);await jump('#mastery');
+ console.log('15、30、45、60 分钟计划覆盖所有步骤，断点续学、跳过、回想和取消通过。');
  const chapterBar=n=>'.deepChapter[data-chapter="'+n+'"]';
  assert.equal(all('.deepChapter').length,24);
  assert($('.deepMap summary').textContent.includes('0 / 24'));
