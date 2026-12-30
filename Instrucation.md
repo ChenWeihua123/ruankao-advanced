@@ -23,6 +23,7 @@
 | 概念辨析 | `exports/小约的项目课-概念辨析.zip` | 189 段无声字幕短片合为十部影片，可按术语、编号、算式定位。离线课堂也含全部短片 |
 | 再问一步 | `exports/小约的项目课-再问一步.zip` | 191 段推演合为十部无声字幕影片。可按问题、教材编号与印刷页定位，逐段试答并核对 |
 | 按页推演 | [788 段动画](https://zhixu-pm-route.lattercroft2.chatgpt.site/#pages) | 第 4 版正文逐页配题，按需选看。离线课堂直接进入，全套视频包中打开 `按页推演.html`。使用浏览器实时播放 |
+| 边看边练 | 网页或离线课堂的正课播放器下方 | 默认关闭。每小节讲完后做一道题，选错可看补讲或回看。开关及答题记录随学习备份转移 |
 | [合书回想](https://zhixu-pm-route.lattercroft2.chatgpt.site/#pages/cards) | 按页推演里的“合书回想” | 按阶段、章、集、页码和术语选题。每道先自己想，再展开“核对思路”。点“还想再练”可收进[再练清单](https://zhixu-pm-route.lattercroft2.chatgpt.site/#pages/retry)，与观看状态分开保存 |
 | 按页推演视频 | `exports/小约的项目课-按页推演.zip` | 74 部无声 MP4 和同名 SRT。书中页码和正课回看位置在“页码与时间.tsv”中，打开本包 `index.html` 可从问题选播 |
 | 章末解题 | [按 24 章看 238 个讲解片段](https://zhixu-pm-route.lattercroft2.chatgpt.site/#exercises) | 用教材题号和印刷页查找。离线课堂在“教材索引”中选“章末解题”，全套视频包中打开 `章末解题.html` |

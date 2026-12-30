@@ -50,7 +50,7 @@ function check(raw){
   x.labs=RouteLabPlayer.read(raw.labs);
   x.exercises=RouteChapterChecks.read(raw.exercises);
   x.last=filmOf(raw.last)?.id||null;
-  for(const p of ['captions','muted','auto'])if(typeof raw.prefs[p]==='boolean')x.prefs[p]=raw.prefs[p];
+  for(const p of ['captions','muted','auto','pauseQuiz'])if(typeof raw.prefs[p]==='boolean')x.prefs[p]=raw.prefs[p];
   if([15,30,45,60].includes(raw.prefs.studyMinutes))x.prefs.studyMinutes=raw.prefs.studyMinutes;
   const saved=RouteMastery.readSession(raw.session);
   if(saved)x.session=saved;
@@ -343,7 +343,7 @@ function searchRows(){
   box.scrollTop=0
 }
 function search(){
-  if(dialog.open||remedy.isOpen())return;
+  if(dialog.open||remedy.isOpen()||current?.inFilm?.isOpen())return;
   lens.pause();cases.pause();relay.pause();pageStudy.pause();detailStudy.pause();lab.pause();chapterChecks.pause();variant?.pause();if(player?.isPlaying())player.pause();
   dialog.innerHTML='<div class="searchField">'+icon('search',23)+'<input type="search" name="q" maxlength="100" autocomplete="off" placeholder="搜术语、讲义、小节或字幕" aria-label="搜索" value="'+esc(lastSearch)+'"><button data-do="close" aria-label="关闭搜索">'+icon('x',23)+'</button></div><div class="results"></div>';
   dialog.showModal();const input=$('input',dialog);input.focus();input.select();
@@ -415,19 +415,22 @@ const remedy=RouteRemedy.init({dialog:$('#remedy'),icon,join,clock,esc,
     location.hash=jumpQuiz(key)
   }
 });
-function singleQuiz(key,q){
-  quizList.set(key,q);
-  const a=retrying.has(key)?null:user.answers[key],u=unit(q.key),f=filmOf(u.film);
+function choices(q,a,attr){
   const options=join(q.options,(o,i)=>{
     const status=a?(i===q.answer?' good':i===a.pick?' wrong':''):'';
     const glyph=status?icon(i===q.answer?'check':'x'):'';
-    return '<button data-answer="'+i+'" class="choice'+status+'"'+(a?' disabled':'')+'><span>'+String.fromCharCode(65+i)+'</span><b>'+esc(o)+'</b>'+glyph+'</button>'
+    return '<button type="button" '+attr+'="'+i+'" class="choice'+status+'"'+(a?' disabled':'')+'><span>'+String.fromCharCode(65+i)+'</span><b>'+esc(o)+'</b>'+glyph+'</button>'
   });
+  return '<div class="choices">'+options+'</div>'
+}
+function singleQuiz(key,q){
+  quizList.set(key,q);
+  const a=retrying.has(key)?null:user.answers[key],u=unit(q.key),f=filmOf(u.film);
   const conclusion=a?'<div class="explain '+(a.correct?'right':'miss')+'" role="status"><b>'+(a.correct?'答对了':'再想一下，答案是 '+String.fromCharCode(65+q.answer))+'</b>'+para(q.why)+'</div>'+remedy.entry(key,q,a.pick)+'<div class="line">'+
     '<button class="link" data-redo="'+esc(key)+'">'+icon('rotate-ccw',15)+'再答一次</button>'+
     (key[0]==='u'?href('#review/'+f.stage,'本阶段复习清单'):'')+
     (current?.f.id===u.film?'<button data-seek="'+u.at+'" class="link">'+icon('circle-play')+'回看 '+clock(u.at)+'</button>':href('#unit/'+q.key,'回到第 '+f.id+' 集'))+'</div>':'';
-  return '<section class="quiz" data-quiz="'+esc(key)+'"><h3>'+esc(q.question)+'</h3><div class="choices">'+options+'</div>'+conclusion+'</section>'
+  return '<section class="quiz" data-quiz="'+esc(key)+'"><h3>'+esc(q.question)+'</h3>'+choices(q,a,'data-answer')+conclusion+'</section>'
 }
 function blockQuiz(key,node,i){
   const q=quizList.get(key);if(!q)return;
@@ -436,6 +439,7 @@ function blockQuiz(key,node,i){
     user.answers[key]={pick:i,correct:i===q.answer};retrying.delete(key);save()
   }
   node.outerHTML=singleQuiz(key,q);
+  if(key.startsWith('u/'))current?.inFilm?.refresh();
   if(current&&(key==='e/'+current.f.id||mastery.active()))showDone();
 }
 function reader(u,pg){
@@ -573,7 +577,17 @@ function lessonView(f,film,notes,at,go,pg,quizFocus,variantFocus=false,readingFo
   main.innerHTML=trail+'<div class="filmTitle"><h1><span class="num">'+f.id+'</span>'+esc(f.title)+'</h1><p class="muted">'+esc(f.question)+'</p></div>'+
     workspace+'<div class="under">'+reading+after+'</div>';
   c.cues=all('#transcript .cue');c.parts=all('#clipList>.part,#clipList>.endclip');updateMarks();
-  player=RoutePlayer.build({film,box:$('#movie'),prefs:user.prefs,icon,onTick:tick,onFinish:finish,onPref:setPref,onMarker:addMark,initial:start,auto:go});
+  c.inFilm=RouteInFilm.build({film,notes,esc,icon,join,clock,choices,
+    enabled:()=>user.prefs.pauseQuiz===true,setEnabled:on=>setPref('pauseQuiz',on),
+    answer:key=>user.answers[key],
+    pick:(key,i)=>{
+      const box=$('#reading [data-quiz="'+key+'"]'),q=quizList.get(key);
+      if(current!==c||!box||!q||!Number.isInteger(i)||i<0||i>=q.options.length)return;
+      retrying.add(key);blockQuiz(key,box,i);
+      return user.answers[key]
+    }
+  });
+  player=RoutePlayer.build({film,box:$('#movie'),prefs:user.prefs,icon,inFilm:c.inFilm,onTick:tick,onFinish:finish,onPref:setPref,onMarker:addMark,initial:start,auto:go});
   showDone();
   const extra=document.createElement('a'),clips=sequence.report(f.id);
   extra.className='clipEnd';extra.setAttribute('href',clips.url);
@@ -1013,7 +1027,7 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('episode-test',()=>{if(current)goEpisodeAction(episodeAction(current.f)[0])});
 document.addEventListener('keydown',e=>{
-  if(e.key==='/'&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.target.closest?.('input,select,textarea,[contenteditable]')&&!dialog.open&&!remedy.isOpen()){e.preventDefault();search()}
+  if(e.key==='/'&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.target.closest?.('input,select,textarea,[contenteditable]')&&!dialog.open&&!remedy.isOpen()&&!current?.inFilm?.isOpen()){e.preventDefault();search()}
 });
 dialog.addEventListener('click',e=>{
   if(e.target===dialog){const rect=dialog.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)dialog.close()}

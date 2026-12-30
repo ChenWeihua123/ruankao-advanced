@@ -4,7 +4,7 @@
 const clock=t=>[Math.floor(Math.max(t,0)/60),Math.floor(Math.max(t,0)%60)].map(n=>String(n).padStart(2,'0')).join(':');
 const $=(s,outer)=>outer.querySelector(s);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function build({film,box,prefs,icon,onTick,onFinish,onPref,onMarker,initial=0,auto=false}){
+function build({film,box,prefs,icon,onTick,onFinish,onPref,onMarker,initial=0,auto=false,inFilm=null}){
   const id=film.id,welcome=id==='00';
   const btn=(k,g,t,size=20)=>'<button type="button" data-v="'+k+'" class="control" title="'+t+'" aria-label="'+t+'">'+icon(g,size)+'</button>';
   const d=film.duration;
@@ -89,11 +89,20 @@ function build({film,box,prefs,icon,onTick,onFinish,onPref,onMarker,initial=0,au
       onTick(pos,cc,playing,force)
     }
   }
+  function pauseForQuiz(next){
+    const point=inFilm?.cross(pos,next);
+    if(!point)return false;
+    pause(true);
+    seekTo(point.at,false);
+    inFilm.show(point);
+    return true
+  }
   function frame(now){
     if(stale||!playing)return;
     if(!dragging){
-      if(lost)pos=base+(now-origin)*speed/1000;
-      else if(!audio.seeking&&!pending&&audio.readyState>=2)pos=audio.currentTime;
+      const next=lost?base+(now-origin)*speed/1000:!audio.seeking&&!pending&&audio.readyState>=2?audio.currentTime:pos;
+      if(pauseForQuiz(next))return;
+      pos=next;
       if(pos>=d-.014){finish();return}
       draw()
     }
@@ -106,6 +115,7 @@ function build({film,box,prefs,icon,onTick,onFinish,onPref,onMarker,initial=0,au
   }
   async function start(){
     if(stale)return;
+    inFilm?.close();
     if(ended||pos>=d-.09){ended=false;seekTo(0,false)}
     const serial=++op;
     wants=true;
@@ -135,6 +145,7 @@ function build({film,box,prefs,icon,onTick,onFinish,onPref,onMarker,initial=0,au
   }
   function seekTo(t,go=playing||wants){
     if(stale)return;
+    inFilm?.close();
     const wasPlaying=playing;
     ended=false;
     pos=clamp(t,0,Math.max(0,d-.03));base=pos;origin=performance.now();
@@ -177,10 +188,13 @@ function build({film,box,prefs,icon,onTick,onFinish,onPref,onMarker,initial=0,au
     audio.currentTime=clamp(pos,0,d-.025);pending=false;setRate(speed)
   });
   bind(audio,'error',fallback);
-  bind(audio,'ended',finish);
+  bind(audio,'ended',()=>{
+    if(stale||inFilm?.isOpen()||playing&&pauseForQuiz(d))return;
+    finish()
+  });
   bind(audio,'pause',()=>{if(!lost&&playing&&!audio.ended&&audio.paused&&!dragging){playing=false;wants=false;refresh();draw(true)}});
   bind(audio,'timeupdate',()=>{
-    if(!lost&&playing&&!pending&&!dragging&&!audio.seeking&&document.hidden){pos=audio.currentTime;onTick(pos,cue(pos),true,false)}
+    if(!lost&&playing&&!pending&&!dragging&&!audio.seeking&&document.hidden){if(pauseForQuiz(audio.currentTime))return;pos=audio.currentTime;onTick(pos,cue(pos),true,false)}
   });
   bind(audio,'waiting',()=>{if(!lost&&wants&&!audio.seeking)flash('正在载入讲解')});
   bind(document,'visibilitychange',()=>{if(document.hidden&&lost)pause()});
@@ -206,10 +220,11 @@ function build({film,box,prefs,icon,onTick,onFinish,onPref,onMarker,initial=0,au
   const observer=window.ResizeObserver?new ResizeObserver(()=>{if(!stale)draw(true)}):null;
   observer?.observe(surface);
   audio.muted=!!prefs.muted;setRate(speed);refresh();draw(true);load();
+  inFilm?.mount(video,{play:start,seek:seekTo});
   if(auto)start();
   return {play:start,pause,seek:seekTo,position:()=>pos,isPlaying:()=>playing,redraw:()=>draw(true),destroy(){
     if(stale)return;
-    pause(true);stale=true;observer?.disconnect();signal.abort();clearTimeout(timer);clearTimeout(hideTimer);cancelAnimationFrame(raf);
+    inFilm?.close();pause(true);stale=true;observer?.disconnect();signal.abort();clearTimeout(timer);clearTimeout(hideTimer);cancelAnimationFrame(raf);
     document.body.classList.remove('cinema');audio.removeAttribute('src');audio.load()
   }}
 }

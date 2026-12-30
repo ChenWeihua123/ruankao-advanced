@@ -42,6 +42,105 @@ const run=src=>win.eval(read(src)+'\n//# sourceURL='+src);
 doc.head.append=function(s){const src=new URL(s.src);assert.equal(src.origin,win.location.origin);assert(/^\/route\/((films|notes)\/\d\d|search|read-index)\.js$/.test(src.pathname));run(src.pathname.slice(7));s.onload()};
 const set=(q,val,kind='input')=>{const el=$(q);assert(el);el.value=String(val);trigger(el,kind)};
 const ctrl=name=>'[data-v="'+name+'"]';
+async function inFilmTest(full=false){
+ const raf=win.requestAnimationFrame,caf=win.cancelAnimationFrame,clock=win.performance.now;
+ const points=id=>Array.from(win.RouteInFilm.plan(win.RouteLessons[id],win.RouteNotes[id]));
+ const toggle='[name=pauseQuiz]',audio=()=>$('audio'),state=()=>$('.duringQuiz[open]');
+ const at=q=>'.duringQuiz [data-during="'+q+'"]',option=i=>'.duringQuiz [data-during-pick="'+i+'"]';
+ const reading=p=>'#reading [data-quiz="'+p.key+'"]';
+ const assertPaused=p=>{
+   assert(state()&&audio().paused&&$('.screen:not(.running)'));
+   assert($('.endPanel').hidden);
+   assert.equal($('#duringQuestion').textContent,p.q.question);
+   assert.equal(all('.duringQuiz .choice').length,p.q.options.length);
+   assert.equal(all(reading(p)).length,1);
+   assert(Math.abs(+$('.scrubber input').value-p.at)<.012,p.key);
+   assert.equal(all('dialog[open]').length,1)
+ };
+ const restore=async prefs=>{
+   await jump('#mine');win.confirm=()=>true;
+   const txt=JSON.stringify({version:1,prefs,answers:{},progress:{},marks:[]}),file={size:txt.length,text:async()=>txt};
+   Object.defineProperty($('#backup'),'files',{value:[file]});trigger($('#backup'),'change');await wait();await wait()
+ };
+ let t=0,frame,hidden=false;
+ win.requestAnimationFrame=fn=>{frame=fn;return 7};win.cancelAnimationFrame=()=>{frame=null};win.performance.now=()=>t;
+ Object.defineProperty(doc,'hidden',{get:()=>hidden,configurable:true});
+ const tick=to=>{audio().currentTime=to;assert(frame,'应有下一帧');frame(t+=40)};
+ const go=async()=>{click('.tap');await wait();assert($('.screen.running'))};
+ const next=async()=>{click(at('next'));await wait();assert(!state()&&$('.screen.running'))};
+ try{
+   await jump('#film/01/0');
+   const [p,b,c]=points('01'),k=p.key,wrong=(p.q.answer+1)%3;
+   assert($(toggle)&&!$(toggle).checked);assert.equal($('.duringCount').textContent,'本集答对 0 / 3 题');
+   await go();tick(p.at+.1);assert(!state());click('.tap');
+   click(toggle);assert.equal(data().prefs.pauseQuiz,true);
+   set('[name=position]',p.at-.1);await go();tick(p.at);assertPaused(p);
+   assert(!data().progress['01'].done);assert.equal(data().progress['01'].pos,p.at);
+   key('/');key(' ');assert(!$('#lookup').open&&audio().paused);
+   trigger(audio(),'ended');assertPaused(p);
+   click(option(wrong));assert.equal(data().answers[k].correct,false);assert($(reading(p)+' .miss'));
+   assert($('.duringQuiz .miss'));click(option(p.q.answer));assert(!data().answers[k].correct);
+   click(at('watch'));assert($('.duringWatching .lensScreen'));assert(audio().paused);
+   assert.equal($('.duringQuiz .lensStart').getAttribute('aria-pressed'),'true');
+   frame(t+=120000);assert.equal($('.duringQuiz .lensStart').textContent,'重播');
+   click(at('back'));assert($('.duringQuiz .miss'));click(at('watch'));click(at('redo'));assertPaused(p);
+   assert(!$('.duringQuiz .miss'));assert.equal(data().answers[k].pick,wrong);
+   click(option(p.q.answer));assert(data().answers[k].correct);assert($(reading(p)+' .right'));
+   assert.equal($('.duringCount').textContent,'本集答对 1 / 3 题');
+   click(at('rewind'));await wait();assert.equal(audio().currentTime,p.node.at);tick(p.at+.5);assert(!state());
+   hidden=true;audio().currentTime=b.at+2;trigger(audio(),'timeupdate');hidden=false;assertPaused(b);
+   click(at('rewind'));await wait();assert.equal(audio().currentTime,b.node.at);
+   tick(b.at+.02);assertPaused(b);await next();assert(!data().answers[b.key]);
+   tick(c.at+.3);assertPaused(c);trigger(state(),'cancel');assert(!state()&&audio().paused);assert.equal(doc.activeElement,$('.screen'));
+   await go();trigger(audio(),'ended');assert(!$('.endPanel').hidden&&data().progress['01'].done);
+   await jump('#film/01/0');assert($(toggle).checked);
+   await go();tick(p.at+.08);assert(!state());set('[name=position]',b.at+1);tick(b.at+2);assert(!state());
+   trigger($('[name=position]'),'pointerdown');set('[name=position]',c.at+.1);trigger(doc,'pointerup');await wait();
+   tick(c.at+.2);assert(!state());assert(!data().answers[c.key]);
+   await jump('#film/01/0');await go();trigger(audio(),'ended');assertPaused(b);
+   await jump('#film/75');assert(!$(toggle)&&!$('.duringQuiz'));await jump('#welcome');assert(!$(toggle));
+   await restore({pauseQuiz:'false'});await jump('#film/02/0');assert(!$(toggle).checked);
+   await restore({pauseQuiz:true,speed:2});await jump('#focus/film/02');
+   const [second]=points('02');
+   assert($(toggle).checked&&$('.deepBar'));
+   trigger(audio(),'error');assert(!$('.fallback').hidden);await go();
+   frame(t+=Math.ceil((second.at+.05)*500));assertPaused(second);
+   click(option(second.q.answer));assert(data().answers[second.key].correct&&!data().progress['02'].done);
+   click(at('close'));assert(!state()&&!$('.screen.running'));
+   const canvas=win.Path2D;win.Path2D=undefined;
+   await jump('#film/76/0');assert($('.vectorSurface'));
+   const [other]=points('76');await go();tick(other.at+.15);assertPaused(other);
+   click(option((other.q.answer+2)%3));click(at('watch'));assert($('.duringSteps').open&&!$('.duringQuiz canvas'));
+   click(at('redo'));click(option(other.q.answer));assert(data().answers[other.key].correct);await next();
+   win.Path2D=canvas;
+   await restore({pauseQuiz:true});
+   let count=0;
+   for(const {id} of win.RouteIndex.films){
+     if(!full&&!['01','12','75','76'].includes(id))continue;
+     await jump('#film/'+id+'/0');
+     const rows=points(id);
+     await go();
+     if(id==='75')assert(!$(toggle));else assert($(toggle).checked);
+     for(const p of rows){
+       tick(p.at-.02);assert(!state());tick(p.at+.13);assertPaused(p);
+       const bad=(p.q.answer+1)%3;
+       click(option(bad));assert(!data().answers[p.key].correct&&$(reading(p)+' .miss'));
+       assert($('.duringFix').textContent.includes(win.RouteMistakes[p.key].hints[bad].text));
+       click(at('redo'));click(option(p.q.answer));assert(data().answers[p.key].correct&&$(reading(p)+' .right'));
+       assert(!data().progress[id].done);assert(!data().answers['e/'+id]);
+       assert.equal($('.duringCount').textContent,'本集答对 '+p.number+' / '+rows.length+' 题');
+       await next();count++
+     }
+     trigger(audio(),'ended');assert(data().progress[id].done);assert(!state());
+     if(+id%10===0){console.log('边看边练，完成第 '+id+' 集，累计 '+count+' 题');global.gc?.()}
+   }
+   if(full){assert.equal(count,429);assert.equal(Object.keys(data().answers).length,count)}
+   click(toggle);assert.equal(data().prefs.pauseQuiz,false);
+   console.log('边看边练通过 '+count+' 处停播、讲义同步和订正。另查关闭、快进、拖动、回看、补讲、断点、精学、后台、备份、无音轨与无画布。')
+ }finally{
+   win.requestAnimationFrame=raf;win.cancelAnimationFrame=caf;win.performance.now=clock;delete doc.hidden
+ }
+}
 async function masteryTest(full=false){
  const {RouteIndex:D,RouteLab:L,RoutePractice:P,RouteTransfer:V,RouteHandoff:H}=win;
  const {rows,parts,byURL,groups,chapters}=win.RouteMastery.plan(win);
@@ -916,6 +1015,11 @@ async function playTest(){
        assert(n&&n.film.nodes[0].steps.some(s=>s.code===code),a.hash)
      }else if(a.hash.startsWith('#lab/')){
        assert(win.RouteLab.rows.some(r=>a.hash==='#lab/'+r.id),a.hash)
+     }else if(a.hash.startsWith('#explain/')){
+       const [name,step,...other]=a.hash.slice(9).split('/at/');
+       const r=win.RouteExplanations.find(v=>v.key===name);
+       assert(r&&other.length===0,a.hash);
+       if(step!==undefined)assert(r.film.nodes[0].steps.some((_,i)=>String(i+1)===step),a.hash)
      }else if(a.hash.startsWith('#solve/')){
        assert(win.RouteChecks.some(r=>a.hash==='#solve/'+r.chapter+'/'+r.part),a.hash)
      }else assert(/^#(film|page|read|term|concept|case|study)\/[a-zA-Z0-9./]+$/.test(a.hash),a.hash)
@@ -1653,6 +1757,7 @@ async function visitAll(){
  if(process.argv.includes('--repair')){await repairTest(process.argv.includes('--full'));return}
  if(process.argv.includes('--all-films')){await visitAll();assert.equal(errors.length,0);return}
  if(process.argv.includes('--welcome')){await opening();assert.equal(errors.length,0);return}
+ if(process.argv.includes('--in-film')){await inFilmTest(process.argv.includes('--full'));assert.equal(errors.length,0);return}
  if(process.argv.includes('--pages')){await pageTest(process.argv.includes('--full'));assert.equal(errors.length,0);return}
  if(process.argv.includes('--relay')){await relayTest();assert.equal(errors.length,0);return}
  if(process.argv.includes('--sequence')){await sequenceTest();assert.equal(errors.length,0);return}

@@ -1,0 +1,56 @@
+/* 暂停答题只属于互动课堂，导出的影片保持原有画幅和时长。 */
+.duringBar,.duringBar label,.duringHead,.duringHead>div,.duringHead button,.duringActions,.duringFix{display:flex;align-items:center}
+.duringBar{gap:8px 14px;flex-wrap:wrap;margin-top:12px;padding:8px 15px;background:#fff;border:1px solid var(--line);border-radius:14px;color:var(--muted)}
+.duringBar label{position:relative;gap:9px;min-height:36px;cursor:pointer;font-size:15px;font-weight:650;color:var(--text)}
+.duringBar input{position:absolute;left:0;top:0;height:100%;width:100%;margin:0;opacity:0;cursor:pointer}
+.duringBar label span{display:block;width:38px;height:22px;border-radius:99px;background:#75879a;padding:3px}
+.duringBar label span:before{content:'';display:block;background:white;width:16px;height:16px;border-radius:50%}
+.duringBar input:focus-visible+span{outline:3px solid #188ae0;outline-offset:3px}
+.duringBar input:checked+span{background:var(--teal)}
+.duringBar input:checked+span:before{transform:translateX(16px)}
+.duringCount{margin-left:auto;white-space:nowrap;color:var(--teal);font-weight:600;font-variant-numeric:tabular-nums}
+.duringQuiz{position:fixed;inset:0;z-index:1200;overflow:auto;overscroll-behavior:contain;width:min(610px,95vw);max-width:100%;max-height:93vh;max-height:93dvh;margin:auto;border:none;border-radius:22px;background:white;color:var(--text);padding:18px 26px 22px;cursor:default;overflow-wrap:anywhere}
+.duringQuiz:not([open]){display:none}
+.duringQuiz::backdrop{background:rgba(9,29,51,.61)}
+.duringQuiz.duringWatching{width:min(815px,95vw)}
+.duringHead{justify-content:space-between;gap:10px;margin-bottom:12px;font-size:14px;font-weight:600;color:var(--blue)}
+.duringHead>div{gap:6px;flex-wrap:wrap}
+.duringHead span{color:var(--muted);font-weight:500}
+.duringHead button{width:38px;height:38px;border-radius:50%;justify-content:center;flex:none;color:var(--muted);background:#f1f5fa}
+.duringHead button:hover{color:var(--blue);background:var(--soft)}
+.duringQuiz h2{font-size:19px;line-height:1.62;margin:0 0 16px}
+.duringQuiz :is(h2,.explain):focus{outline:0}
+.duringQuiz .quiz .choice{min-height:48px;padding:10px 14px}
+.duringQuiz .quiz b{min-width:0}
+.duringQuiz .quiz .choices{grid-template-columns:minmax(0,1fr)}
+.duringQuiz .quiz .choice svg{flex:none}
+.duringQuiz .quiz .choice{min-width:0}
+.duringQuiz .duringSteps li{list-style:decimal;margin-left:1.4em}
+.duringQuiz .explain{font-size:15px;padding:12px 16px;margin-top:14px}
+.duringFix{flex-wrap:wrap;gap:8px;margin-top:8px}
+.duringFix .btn{color:var(--blue);background:#fff}
+.duringSteps{margin:12px 0;font-size:15px}
+.duringSteps summary{color:var(--blue);font-weight:600}
+.duringSteps li{margin:12px 0 0}
+.duringActions{margin-top:18px;gap:10px;flex-wrap:wrap}
+.duringActions .btn{min-height:42px}
+.duringActions .primary{margin-left:auto}
+@media(max-width:600px),(max-height:560px){
+  .duringBar{padding:6px 12px 9px;gap:2px 8px}
+  .duringBar #duringHint{order:3;flex-basis:100%}
+  .duringQuiz{padding:10px 15px 15px;border-radius:18px}
+  .duringHead{margin-bottom:5px;font-size:13px}
+  .duringHead>div{gap:4px}
+  .duringHead span{display:none}
+  .duringQuiz h2{font-size:17px;margin-bottom:12px}
+  .duringQuiz .quiz .choice{font-size:15px;padding:8px 10px;gap:8px}
+  .duringQuiz .explain{padding:11px 12px}
+  .duringActions{gap:7px;margin-top:13px}
+  .duringActions .btn{padding:7px 10px}
+}
+@media(max-width:390px){.duringActions .primary{flex-basis:100%}}
+@media(forced-colors:active){
+  .duringBar input{position:static;width:22px;height:22px;opacity:1}
+  .duringBar label span{display:none}
+  .duringQuiz{border:1px solid CanvasText}
+}
