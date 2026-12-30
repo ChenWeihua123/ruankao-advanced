@@ -93,6 +93,7 @@ def main():
               'docs/local-media.tsv','docs/local-production.tsv','docs/classroom-voice.tsv','docs/local-exports.tsv',
               'docs/route-voice.tsv','web/route/workbook.pdf','tools/route/package.py','tools/route/offline.html',
               'tools/route/start.html','tools/route/start.py','tools/route/timetable.cjs','docs/route-timetable.md',
+              'tools/route/timetable.py','web/route/timetable.pdf',
               'tools/route/README.md','tools/route/checkbook.py','tools/route/terms.cjs','tools/route/terms.txt',
               'tools/route/transfer.cjs','tools/route/changes.txt','tools/route/verify.cjs','tools/route/guide.cjs',
               'tools/route/concepts.cjs','tools/route/concepts.txt','tools/route/silent.cjs','tools/route/shorts.cjs',
@@ -200,7 +201,7 @@ def main():
             prints=manifest(blob(proc,paths['docs/workbooks.tsv']))
             if local.keys() & paths.keys() or len(local)!=len(ignored(local)):
                 raise ValueError('有应保留在本地的文件未受保护或已被 Git 跟踪')
-            if set(prints)!={s for s in paths if s.endswith('.pdf')} or len(prints)!=18:
+            if set(prints)!={s for s in paths if s.endswith('.pdf')} or len(prints)!=19:
                 raise ValueError('自编讲义与审核清单不一致')
             for path,oid in paths.items():
                 data=blob(proc,oid)
@@ -212,7 +213,7 @@ def main():
                 tally['bytes']+=len(data)
                 tally[suffix]+=1
                 if suffix=='.pdf':
-                    if ((not path.startswith('web/print/') and path!='web/route/workbook.pdf') or
+                    if ((not path.startswith('web/print/') and path not in {'web/route/workbook.pdf','web/route/timetable.pdf'}) or
                             not data.startswith(b'%PDF-') or
                             prints.get(path)!=(len(data),hashlib.sha256(data).hexdigest())):
                         raise ValueError('未经审核的 PDF ' + path)

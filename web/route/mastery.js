@@ -399,7 +399,8 @@ function init({main,book,save,icon,btn,esc,join,href,heading,bar,clock,pad,time,
         '<h2>'+esc(head)+'</h2><p class="muted">已完成 '+count+' / '+rows.length+' 步 · 记录与主线共用</p>'+bar(count,rows.length)+'</div>'+
         (next?btn(address(next),count?'从未完成处继续':'从第 01 集开始','play','primary'):btn('#practice','回顾实作手册','notebook-pen','primary'))+'</section>'+
       (next?'':'<a class="deepCall" href="#fieldwork">'+icon('compass',21)+'<span><b>选做 · 书车结业推演</b>　换一个项目，检验 24 章能否实际用上。</span>'+icon('chevron-right',17)+'</a>')+
-      '<div class="flowSetting">'+flowChoice()+'<span>只连播本组未看的讲解。遇到随堂题、章末题或计划终点就停下。</span></div>'+
+      '<div class="flowSetting">'+flowChoice()+'<span>只连播本组未看的讲解。遇到随堂题、章末题或计划终点就停下。</span>'+
+      '<a class="link" href="timetable.pdf" download="小约的项目课-半小时课表.pdf">半小时课表 · 可打印勾选</a></div>'+
       pace(next)+
       '<details class="deepHelp"><summary>怎样安排时间、检查进度？</summary><p>每集正课后，先用“本集一问”回忆重点。再看辨析、追问、按页推演和分步精讲，答随堂题，最后换个条件亲自判断。第 59 集后再走一遍 49 个过程。</p>'+
       '<p>问答和推演以最近一次提交为准。章末解题记录观看进度，请先用自己的话回答，再播放核对。每阶段实作还要写下理由、完成自评。看过或答对的步骤会自动跳过。</p>'+

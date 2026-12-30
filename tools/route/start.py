@@ -10,6 +10,7 @@ ENTRY='从这里开始.html'
 TITLE='小约的项目课'
 SCREEN='按顺序看全套.html'
 BOOK='workbook.pdf'
+SCHEDULE='半小时课表.pdf'
 TABLE='全套影片时间表.tsv'
 CHECKSUM='交付校验码.sha256'
 LOGBOOK='三馆项目档案.html'
@@ -166,7 +167,7 @@ def build(index,web,mode,packages=None):
                '时间充裕时可改选 30、45 或 60 分钟。展开“剩余课表”看各阶段的学习次数、实作和章末题。只想先理清全局，可从“按顺序学”看正课，做每集两题和阶段实作。'
                '两条路线共用当前浏览器的进度，换设备前先导出记录。</p><div class="row">'+
                link(course('learn'),'按顺序学')+link(course('book'),'教材索引')+
-               link(course('mine'),'学习记录')+link(workbook,'44 页学习手册')+'</div>')
+               link(course('mine'),'学习记录')+link(workbook,'44 页学习手册')+link('timetable.pdf','半小时课表')+'</div>')
     else:
         actions=link(watch('00'),'先看导学 · 02:39','primary')+link(prefix+SCREEN,'接着上次放映看')
         first=('<h2>先试着给馆长一个答案</h2>'
@@ -177,6 +178,8 @@ def build(index,web,mode,packages=None):
                '</p><div class="row">'+link(watch('01'),'从第 01 集看起')+link(prefix+'index.html','正课与自测')+
                link(workbook,'44 页学习手册')+link(prefix+'动手推演.html','动手推演')+
                link(prefix+'贯通练习.html','49 个过程练习')+link(prefix+TABLE,'影片时间表')+'</div>')
+    if library:
+        first+='<p>'+link(SCHEDULE,'打印半小时课表')+'。按课表学完一行就打勾，分 133 次走完精学路线。课表中的课堂链接需要联网和访问权限。</p>'
     if is_web or library:
         first+='<p>看到不同的数字时，打开'+link(course('logbook/01') if is_web else LOGBOOK,'三馆项目档案')+'，核对本集用的是哪组条件。还能按记录追到前面的依据和后面的用法。</p>'
     fieldwork=course('fieldwork') if is_web else prefix+'书车结业推演.html'
@@ -271,6 +274,7 @@ def check(html,available,mode):
     assert all(s==set(range(1,25))for s in sections.values())
     assert pdf==set(range(25,35))|(set() if web else set(range(4,23,2)))
     if web:assert 'index.html#logbook/01' in p.targets
-    if library:assert LOGBOOK in p.targets
+    if web:assert 'timetable.pdf' in p.targets
+    if library:assert LOGBOOK in p.targets and SCHEDULE in p.targets
     if library:assert len(set(t for t in p.targets if t.endswith('.zip')))==18
     return len(p.targets)

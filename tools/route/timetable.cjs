@@ -254,10 +254,32 @@ function agenda(data,full,reviews){
   assert(md.every(v=>!v.includes('undefined')&&!v.includes('NaN')));
   return md.join('\n')
 }
+function paper(data,full,reviews){
+  const schedules=[15,30,45,60].map(t=>checkSchedule(data,full,t));
+  const slots=schedules[1];
+  const label=item=>[caption(item),'focus/'+item.key];
+  const r=slots.map(({steps,seconds,part},i)=>{
+    const a=steps[0],b=steps.at(-1);
+    return {n:i+1,first:label(a),last:a===b?null:label(b),minutes:Math.ceil(seconds/60),stage:part.stage.id,
+      from:a.group.f.id,to:b.group.f.id,chapters:[...new Set(steps.filter(s=>s.type==='solve').map(s=>s.chapter))]}
+  });
+  const summary=schedules.map(s=>[s.length,Math.ceil(count(s,g=>g.seconds)/60)]);
+  const units=Array.from(reviews.values()).sort((a,b)=>a.first-b.first).map(({ch,first,final,due,count})=>{
+    const locate=no=>slots.findIndex(s=>s.steps.includes(full.rows[no]))+1;
+    assert.equal(full.rows[first].key,'solve/'+ch.n+'/1');
+    return {n:ch.n,title:ch.name,from:locate(first),to:locate(final),due,count}
+  });
+  return {slots:r,summary,units}
+}
 function main(){
   const data=classroom(),full=data.RouteMastery.plan(data);
   const reviews=inspect(data,full);
   const target=path.join(root,'docs/route-timetable.md'),md=agenda(data,full,reviews);
+  if(process.argv.includes('--print')){
+    assert.equal(fs.readFileSync(target,'utf8').replace(/\r\n/g,'\n'),md,'请先更新学习课表');
+    process.stdout.write(JSON.stringify(paper(data,full,reviews)));
+    return
+  }
   if(process.argv.includes('--check'))assert.equal(fs.readFileSync(target,'utf8').replace(/\r\n/g,'\n'),md,'请更新学习课表');
   else fs.writeFileSync(target,md);
   console.log('全书课表通过。426 个讲解起点、1,700 段细讲、788 个页内问题、238 道章末题和四档时间安排均已按学习次序核对。')

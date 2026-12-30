@@ -330,6 +330,13 @@ def main():
     checks=''.join(f'{r["sha256"]}  {r["path"]}\n' for r in content+archives)
     entry=start.build(INDEX,WEB,'library',archives)
     logbook=start.logbook(INDEX,WEB)
+    schedule=OUT/start.SCHEDULE
+    source=WEB/'timetable.pdf'
+    if not args.check and (not schedule.exists() or digest(schedule)!=digest(source)):
+        part=schedule.with_suffix('.pdf.part')
+        part.write_bytes(source.read_bytes())
+        part.replace(schedule)
+    assert digest(schedule)==digest(source),schedule
     start.check(entry,{start.CHECKSUM,start.LOGBOOK}|{p.relative_to(OUT).as_posix() for p in OUT.rglob('*')if p.is_file()},'library')
     for name,src in reports+[(OUT/start.CHECKSUM,checks),(OUT/start.LOGBOOK,logbook.decode()),(OUT/start.ENTRY,entry.decode())]:save(name,src,args.check)
     print('核对了',len(content),'个视频和',len(archives),'个压缩包')

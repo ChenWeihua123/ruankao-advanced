@@ -5,7 +5,7 @@
 | 原机路径、未上传的资源、如何补齐视频 | [Instrucation.md](../Instrucation.md) |
 | 各科网页、章节与题库 | [首页](../README.md) · [网页](../web/index.html) · [数据](../web/data/) |
 | 教材目录与考试要求 | [教材目录](../信息系统项目管理师/README.md#教材目录) · [考试大纲](../信息系统项目管理师/考试大纲.md) |
-| 每次半小时的全书精学课表 | [133 次学习与 24 次章末回顾](route-timetable.md) · [课堂中的剩余课表](../web/route/index.html#mastery) |
+| 每次半小时的全书精学课表 | [133 次学习与 24 次章末回顾](route-timetable.md) · [可打印课表](../web/route/timetable.pdf) · [课堂中的剩余课表](../web/route/index.html#mastery) |
 | 小约的项目课、分镜、字幕与全书对照 | [学习路线](../信息系统项目管理师/小约的项目课/README.md) · [概念短片](../信息系统项目管理师/小约的项目课/概念辨析短片.md) · [追问推演](../信息系统项目管理师/小约的项目课/再问一步.md) · [项目课代码](../tools/route/README.md) · [课堂](../web/route/index.html) |
 | 26 组主课与难点加讲的分镜和字幕 | [逐章索引](mg-scenes.md) |
 | 启动、测试、重新生成随身讲义 | [部署说明](../DEPLOYMENT.md) |
@@ -19,7 +19,7 @@
 - [项目课音轨](route-voice.tsv)相对于 `web/route/`，按先导片 00 和第 01–76 集独立核对。使用 `python3 -B tools/validation/local_media.py --route`。各阶段压缩包另含相对路径校验表，音视频不进 Git。
 - [本地制作素材](local-production.tsv)按 `/workspace/scratch` 内的目录、后缀、文件数、逻辑字节汇总。硬链接、试听件和不同版本可能重复计数。
 - [单独导出的离线包和打印稿](local-exports.tsv)以 `/workspace` 为基准记录，适合比对同名文件。
-- [仓库自编讲义](workbooks.tsv)只列出经过核对的 18 份自编打印资料。其他 PDF 默认忽略。保留这 18 份可在无视频的克隆中直接使用打印功能。
+- [仓库自编讲义](workbooks.tsv)只列出经过核对的 19 份自编打印资料。其他 PDF 默认忽略。保留这 19 份可在无视频的克隆中直接使用打印功能。
 
 主站的清单不包含 `web/route/` 的音轨。核对项目课原件用 `python3 -B tools/validation/refresh_media.py --root web/route --route`。确认替换内容前不要重写清单。每次替换都要同步核对相关集的时间线、字幕和成片。
 

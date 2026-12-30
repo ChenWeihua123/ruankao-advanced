@@ -568,8 +568,9 @@ def build():
     assert len(doc)==len(contents)==len(seen)==44
     assert len(checks)==107
 
-def assemble():
-    doc.set_metadata(dict(title='小约的项目课 · 学习手册',author='知序',subject='信息系统项目管理师  ·  第 4 版  ·  十个阶段与三馆实作',keywords='信息系统项目管理师, 信息系统项目管理, 三馆实作, 小约'))
+def assemble(title='小约的项目课 · 学习手册',subject='信息系统项目管理师  ·  第 4 版  ·  十个阶段与三馆实作',
+             output=None,allowed=None):
+    doc.set_metadata(dict(title=title,author='知序',subject=subject,keywords='信息系统项目管理师, 信息系统项目管理, 三馆实作, 小约'))
     doc.set_toc(contents)
     fontdata={}
     for alias in 'RB':
@@ -590,7 +591,8 @@ def assemble():
     for n,r,uri in web:
         assert uri.startswith(base+'#')
         dest=uri.split('#')[1].split('/')
-        if dest[0]=='unit':assert dest[1] in units
+        if allowed is not None:assert uri.split('#')[1] in allowed,uri
+        elif dest[0]=='unit':assert dest[1] in units
         elif dest[0]=='film':assert 0<=float(dest[2])<length[dest[1]]
         elif dest[0]=='stage':assert 1<=int(dest[1])<=10
         else:assert dest[0] in {'processes','domains','atlas','book','practice'}
@@ -598,16 +600,16 @@ def assemble():
     for n,r,target in internal:
         assert 1<=target<=len(doc)
         doc[n-1].insert_link(dict(kind=fitz.LINK_GOTO,page=target-1,to=fitz.Point(0,0),**{'from':fitz.Rect(r)}))
-    output=TMP/'workbook.pdf'
+    if output is None:output=TMP/'workbook.pdf'
     doc.save(output,garbage=4,deflate=True,deflate_images=True,deflate_fonts=True,no_new_id=True,use_objstms=1)
     return output
 
-def check(path):
+def check(path,page_count=44):
     from pypdf import PdfReader
     import zxingcpp
     import numpy as np
     with fitz.open(path)as proof:
-        assert len(proof)==44 and proof.get_toc()==contents
+        assert len(proof)==page_count and proof.get_toc()==contents
         links=Counter();jump=Counter()
         for i,p in enumerate(proof,1):
             for a in p.get_links():

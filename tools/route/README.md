@@ -490,11 +490,15 @@ python3 -B tools/route/checkbook.py "/路径/信息系统项目管理师第四�
 
 ## 手册及整体测试
 
-制作 PDF 使用 PyMuPDF、fonttools、reportlab、pypdf、zxing-cpp、numpy。先准备插图和文字，再检查手册。去掉 `--check` 可生成新版。换版后同步更新 [练习册清单](../../docs/workbooks.tsv) 中的文件大小和摘要。
+[半小时课表](../../web/route/timetable.pdf)把精学路线分成 133 次学习，一行一个复选框。每个阶段的目标和实作都与学习手册对应，第 16 页按实际学完的顺序列出 24 章回顾。第 17 页留给结业复盘。蓝色课堂链接和二维码需要联网和访问权限。离线课堂中的 `半小时课表.md` 指向包内的相同位置。
+
+制作 PDF 使用 PyMuPDF、fonttools、reportlab、pypdf、zxing-cpp、numpy。先准备插图和文字，再检查手册与课表。课表脚本调用 `timetable.cjs --print`，核对本次课堂数据与文字课表一致，检查可勾选项、文字、跳转、二维码和页面留白。去掉 `--check` 可生成新版。换版后同步更新 [练习册清单](../../docs/workbooks.tsv) 中的文件大小和摘要。
 
 ```bash
 node tools/route/workbook.cjs
 python3 -B tools/route/workbook.py --check
+node tools/route/timetable.cjs --check
+python3 -B tools/route/timetable.py --check
 npm --prefix tools test
 npm --prefix tools run test:classroom
 npm --prefix tools run test:animation

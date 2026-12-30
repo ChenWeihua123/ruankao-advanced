@@ -34,7 +34,7 @@
 | 章末解题 | [按 24 章看 238 个讲解片段](https://zhixu-pm-route.lattercroft2.chatgpt.site/#exercises) | 用教材题号和印刷页查找。离线课堂在“教材索引”中选“章末解题”，全套视频包中打开 `章末解题.html` |
 | 章末解题视频 | `exports/小约的项目课-章末解题.zip` | 24 部无声 MP4、SRT、播放列表和“题号与时间.tsv”。可从本包的 `index.html` 选题并展开教材核对 |
 | 49 个过程贯通练习 | [一笔超时预约](https://zhixu-pm-route.lattercroft2.chatgpt.site/#relay) | 可在离线课堂逐段做决定，或解压全套视频包打开 `贯通练习.html` 及其中的 MP4 |
-| 打印和勾选 | [44 页 PDF](web/route/workbook.pdf) | 试题和解答分开，带片内时间、二维码和课堂链接 |
+| 打印和勾选 | [44 页学习手册](web/route/workbook.pdf) · [17 页课表](web/route/timetable.pdf) | 试题与解答分开。课表列出 133 次学习的起点、停止位置和各章回顾时间。电子版可勾选另存，课堂链接需联网和访问权限 |
 
 代码副本保留可播放的动画脚本、时间线、字幕、讲义、练习、手册和[音轨清单](docs/route-voice.tsv)。77 个 M4A 不在 Git 里。若要在克隆中恢复语音，先将离线课堂包全部解压，将 `ROUTE_SOURCE` 改成包含 `voice/` 的文件夹。脚本只补缺少的文件，现存文件不匹配时会报错。
 

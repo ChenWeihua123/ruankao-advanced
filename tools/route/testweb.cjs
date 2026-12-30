@@ -655,6 +655,8 @@ async function masteryTest(full=false){
  await jump('#mastery');assert.equal(lead(),'#focus/film/01');
  // 先选时段再学习。跨页和再次导入后仍指向原定断点，结束与回看都不计新进度。
  assert.equal($('#paceBudget').value,'30');
+ assert.equal($('.flowSetting a[href="timetable.pdf"]')?.download,'小约的项目课-半小时课表.pdf');
+ assert(read('timetable.pdf').startsWith('%PDF-'));
  const preview=$('#pacePreview').textContent;
  const summary=()=>$('.paceRoad summary').textContent;
  const road=()=>all('.paceRoad li');

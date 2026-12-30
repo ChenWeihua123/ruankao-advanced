@@ -140,8 +140,10 @@ def validate_web(data):
         k=f['id']
         assert {f'art/{k}.webp',f'films/{k}.js',f'notes/{k}.js',f'voice/{k}.m4a'}<=set(data)
     with (ROOT/'docs/workbooks.tsv').open(encoding='utf-8') as t:
-        row=next(a for a in csv.DictReader(t,delimiter='\t')if a['path']=='web/route/workbook.pdf')
-        assert row['sha256']==digest(WEB/'workbook.pdf')
+        sheets={a['path']:a for a in csv.DictReader(t,delimiter='\t')}
+        for name in ['workbook.pdf','timetable.pdf']:
+            row=sheets['web/route/'+name]
+            assert data[name].stat().st_size==int(row['bytes']) and digest(data[name])==row['sha256'],name
     for k in data:
         assert Path(k).suffix in {'.html','.js','.webp','.m4a','.pdf','.svg','.css','.txt'}
         assert not any(x.startswith('.')for x in Path(k).parts)
@@ -228,6 +230,7 @@ def info(online,films):
 首页“按顺序学”从主线最早尚未完成的视频、课后题或阶段实作继续。也可以按兴趣跳集。
 “全书精学”会接着安排本集相关的短片、推演、随堂题和整章练习。两条路线共用原有记录。
 想预估全程时间，可在“这次有多少时间？”中选时长，再展开“剩余课表”。另附 半小时课表.md，按从头开始、每次 30 分钟列出 133 次学习的起点和终点。
+timetable.pdf 是 17 页可打印、可勾选的半小时课表。PDF 内的链接和二维码会打开私人课堂，需要联网和访问权限。离线跳转可用 半小时课表.md。
 勾选“连播到练习前”，同组未看过的讲解短片会顺次播放。片尾留 3 秒，点“先停在这里”可以停下来想一想。
 “这次有多少时间？”可安排 15、30、45 或 60 分钟。先看预计学到哪儿，再点“按计划开始”。关掉页面后可以继续本次计划，最后一步留一分钟回想。取消计划不会清空已学记录。
 点“看清这一步”（小屏点“看图”）或按 V，暂停放大图表，按字幕逐句定位。返回时保留原进度。
