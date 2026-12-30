@@ -414,6 +414,8 @@ python3 -B tools/route/package.py all --check
 
 交付前用[验收脚本](release.py)检查各视频的成片报告、画面、字幕、章节与打包内容。`--ready` 只列出已按本版校验的文件。完整制作后使用 `--write` 汇总 230 个 MP4 和 18 个压缩包，并在 `exports/` 中生成交付校验码。需要复查时改用 `--check`，逐一读取包内文件比对。
 
+脚本按每段在合辑中的起始帧换算绝对时间，逐句核对整部 SRT 与播放器中的 24,377 条字幕。分步精讲还要核对各段开头的教材页码、分段号和每一步的图解标签。另查播放列表的文件顺序与时长、阶段包的选集页、全部离线课堂文件，以及解压目录与分发包是否一致。
+
 ```bash
 python3 -B tools/route/release.py --ready
 python3 -B tools/route/release.py --write

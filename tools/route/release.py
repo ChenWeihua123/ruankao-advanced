@@ -1,5 +1,6 @@
 """把交付用视频与压缩包逐项对回课表、时间线和验片结果，生成可独立核对的清单。"""
 import argparse
+from collections import Counter
 import start
 import csv
 from io import StringIO
@@ -10,6 +11,7 @@ import re
 from zipfile import ZipFile
 
 from package import (INDEX, WEB, FILMS, OUT, PRODUCT, NAME, ROOT, STAGES, CACHE, GUIDES,
+                     INFONAME, COVER, web_files, page, info, drill_page, short_page, learner_notes,
                      checked_video, digest, drill_plan, short_plan, case_plan, CASES, film_data,
                      stage_films, voice, HASHES, hash_stream, RELAY, relay_plan, relay_page, overview_page, fieldwork_page, study_page, detail_page, lab_page,
                      page_plan, page_assets, exercise_page, exercise_plan, exercise_assets, detail_plan, detail_assets, screening_files)
@@ -107,6 +109,79 @@ def videos(partial=False):
         assert sum(r['subtitles']for r in group)==caps
     return rows
 
+def srt_milliseconds(stamp):
+    assert re.fullmatch(r'\d\d:[0-5]\d:[0-5]\d,\d{3}',stamp),stamp
+    h,m,s,ms=map(int,re.split('[:,]',stamp))
+    return ((h*60+m)*60+s)*1000+ms
+
+def cue_text(clip,start,line,parts):
+    """精讲 SRT 在每段首句标出教材位置，在步骤起点加上面板的标题和解释。"""
+    if not clip['key'].startswith('explain/'):return line
+    if not start:
+        code=clip['unit']
+        total=parts[code]
+        position=clip['key'].split('/')
+        assert position[1]==code and 2<=len(position)<=3
+        part=int(position[2]) if len(position)==3 else 1
+        assert 1<=part<=total
+        suffix=f'（{part}/{total}）' if total>1 else ''
+        return f"{code}{suffix} {clip['title']} · 第 {clip['page']} 页\n{line}"
+    scene=clip['film']['nodes'][0]
+    last={'at':scene['recap'],'title':'看全景','cause':scene['takeaway']}
+    for step in reversed([*scene['steps'],last]):
+        if step['at']<=start:
+            if start-step['at']<.25:return step['title']+'　'+step['cause']+'\n'+line
+            break
+    return line
+
+def check_captions(html,partial=False):
+    """逐一复查最终播放器、整部字幕和画面帧号。合辑中每段的相对秒数需要加起始帧。"""
+    plan=json.loads(html.decode().split('id="library">',1)[1].split('</script>',1)[0])
+    fps=plan['fps']
+    assert fps==24
+    if not partial:assert len(plan['files'])==230
+    clips=[[] for _ in plan['files']]
+    parts=Counter(c['unit'] for c in plan['clips'] if c['key'].startswith('explain/'))
+    if not partial:assert len(parts)==402 and sum(parts.values())==487
+    for c in plan['clips']:
+        assert 0<=c['index']<len(clips)
+        clips[c['index']].append(c)
+    checked=segments=cues=0
+    for f,group in zip(plan['files'],clips):
+        source=(PRODUCT/f['file'].replace('视频/','字幕/')).with_suffix('.srt').resolve()
+        assert source.is_relative_to(OUT.resolve())
+        if partial and not source.exists():continue
+        blocks=source.read_text(encoding='utf-8-sig').strip().split('\n\n')
+        seen=previous=cursor=0
+        for c in sorted(group,key=lambda q:q['from']):
+            assert c['from']==cursor<c['until'] and c['cues'],c['key']
+            cursor=c['until']
+            for start,end,line in c['cues']:
+                assert seen<len(blocks),(source,c['key'],seen)
+                number,stamp,text=blocks[seen].split('\n',2)
+                lo,hi=map(srt_milliseconds,stamp.split(' --> '))
+                seen+=1
+                where=(source.name,c['key'],number)
+                assert number==str(seen) and previous<=lo<hi<=round(f['frames']*1000/fps),where
+                assert (lo,hi)==tuple(round((c['from']/fps+t)*1000)for t in (start,end)),where
+                assert text==cue_text(c,start,line,parts),where
+                previous=hi
+        assert seen==len(blocks) and cursor==f['frames'],source
+        checked+=1
+        segments+=len(group)
+        cues+=seen
+    if not partial:assert (checked,segments,cues)==(230,2057,24377)
+    print(f'逐句核对 {checked} 部影片的 {segments} 个片段、{cues} 条整部字幕和播放器时间。',flush=True)
+
+def check_playlist(raw,movies):
+    rows=raw.decode('utf-8-sig').splitlines()
+    assert rows[0]=='#EXTM3U' and len(rows)==1+2*len(movies)
+    assert rows[2::2]==list(movies)
+    for tag,(path,movie) in zip(rows[1::2],movies.items()):
+        match=re.fullmatch(r'#EXTINF:(\d+),(.+)',tag)
+        # 原始时长与向上取整的帧数之差小于一帧；播放列表只保留整数秒。
+        assert match and abs(int(match[1])-movie['frames']/24)<=.5+1/24,path
+
 def packages(movies):
     assert movies[0]['path']==NAME+'/视频/00.mp4'
     primary_map={r['path'][-6:-4]:r for r in movies[1:77]}
@@ -142,14 +217,24 @@ def packages(movies):
             mp4={}
             if welcome:assert listing['字幕/00.srt']==movies[0]['subtitle_sha256']
             if kind=='正课':
-                mp4={'视频/'+k+'.mp4':primary_map[k]for k in ids}
+                films=[f for f in FILMS if f['id'] in ids]
+                assert listing['index.html']==digest(page(films)),zfile
+                assert listing[INFONAME]==digest(info(False,films)),zfile
+                assert listing['workbook.pdf']==digest(WEB/'workbook.pdf')
+                assert listing['封面/mark.webp']==digest(COVER)
+                assert all(listing['封面/'+k+'.webp']==digest(WEB/'art'/(k+'.webp')) for k in ids)
+                if welcome:mp4['视频/00.mp4']=movies[0]
+                mp4.update({'视频/'+k+'.mp4':primary_map[k]for k in ids})
+                check_playlist(bundle.read('学习路线.m3u8'),mp4)
                 if welcome:
-                    mp4['视频/00.mp4']=movies[0]
                     assert '视频/00.mp4' in bundle.read('学习路线.m3u8').decode().splitlines()
                     assert 'href="视频/00.mp4"' in bundle.read('index.html').decode()
                 if len(ids)==76:
                     assert 'href="按顺序看全套.html"' in bundle.read('index.html').decode()
-                    for p,v in screening_files(movies).items():assert listing[p]==digest(v)
+                    for k,v in learner_notes('mp4').items():assert listing[k]==digest(v),k
+                    screen=screening_files(movies)
+                    for p,v in screen.items():assert listing[p]==digest(v)
+                    check_captions(screen['按顺序看全套.html'])
                     assert movies[-1]['path']==NAME+'/视频/'+RELAY+'.mp4'
                     mp4['视频/'+RELAY+'.mp4']=movies[-1]
                     assert listing['字幕/'+RELAY+'.srt']==movies[-1]['subtitle_sha256']
@@ -170,20 +255,26 @@ def packages(movies):
                 assert all(listing['字幕/'+k+'.srt']==r['subtitle_sha256'] for k,r in primary_map.items() if k in ids)
                 assert '学习路线.m3u8'in names and 'workbook.pdf'in names
             elif kind=='离线课堂':
-                for p,(_,h)in audio.items():assert listing[p]==h
-                for p in ('explanations.js','explain-art.js','explain.js','mastery.css','mastery.js','checkpoint-stories.js','checkpoints.js','checkpoints.css','checkpoint-art.js'):assert listing[p]==digest(ROOT/'web/route'/p)
-                for p in ('overview.js','overview.css','overview-art.js','overview-data.js'):assert listing[p]==digest(ROOT/'web/route'/p)
-                for p in ('closeups.js','closeups.css','closeup-art.js','closeups-data.js'):assert listing[p]==digest(ROOT/'web/route'/p)
-                for p in ('fieldwork.js','fieldwork.css','fieldwork-data.js','fieldwork-art.js'):assert listing[p]==digest(ROOT/'web/route'/p)
-                for p in ('still.js','still.css','in-film.js','in-film.css','player.js','lab-scenes.js','lab.js','lab-art.js','lab.css','course.js','index.html','remedy.js','mistakes.js','repair-art.js'):assert listing[p]==digest(ROOT/'web/route'/p)
-                for p in ('page-stories.js','page-recall.js','pages.css','pages.js','page-art.js','welcome-art.js','films/00.js','relay.css','relay.js','handoff.js','handoff-art.js'):assert listing[p]==digest(ROOT/'web/route'/p)
-                assert {'concepts.js','cases.js','case-art.js','再问一步.md','workbook.pdf'} <= names
-                assert listing['cases.js']==digest(ROOT/'web/route/cases.js')
+                current=web_files()
+                assert set(current)==set(listing)
+                for name,source in current.items():
+                    h=audio[name][1] if name in audio else digest(source)
+                    assert listing[name]==h,name
                 assert all(listing['字幕/'+k+'.srt']==r['subtitle_sha256']for k,r in primary_map.items())
             else:
                 mp4={Path(r['path']).name:r for r in movies[77:] if r['path'].startswith(NAME+'-'+kind+'/')}
                 assert all(listing[p[:-4]+'.srt']==r['subtitle_sha256']for p,r in mp4.items())
-                assert kind+'.m3u8'in names
+                check_playlist(bundle.read(kind+'.m3u8'),mp4)
+                if kind in ('变式练习','概念辨析','再问一步'):
+                    assert listing['小约.webp']==digest(COVER)
+                    entry=drill_page(drill_plan()) if kind=='变式练习' else short_page(short_plan(cases=kind=='再问一步'))
+                    assert listing['index.html']==digest(entry),zfile
+            # 校对未压缩目录和分发文件。主课和各种配套影片都可单独打开。
+            if kind!='离线课堂' and (not ids or len(ids)==76):
+                base=PRODUCT if ids else OUT/(NAME+'-'+kind)
+                for name,h in listing.items():
+                    if name not in mp4:assert digest(base/name)==h,(base,name)
+                assert (base/HASHES).read_bytes()==bundle.read(HASHES),base
             if kind=='章末解题':
                 assets=exercise_assets(exercise_plan())
                 assert all(listing[k]==digest(v)for k,v in assets.items())

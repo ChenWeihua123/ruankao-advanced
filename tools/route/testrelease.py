@@ -4,13 +4,14 @@ from hashlib import sha256
 from io import StringIO
 from pathlib import Path
 import sys
+import json
 import start
 import tempfile
 import unittest
 from unittest.mock import patch
 
 from package import INDEX, WEB
-from release import tsv, record, MOVIE_KEYS
+from release import tsv, record, MOVIE_KEYS, check_captions, check_playlist
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'validation'))
 import local_media as media
 
@@ -120,6 +121,49 @@ class Shipment(unittest.TestCase):
                 start.check(page,{p for p in items if not p.endswith('workbook.pdf')},mode)
         with self.assertRaises(AssertionError):
             start.build(INDEX,WEB,'library',sizes[:-1])
+
+    def test_playback_files(self):
+        # 合辑内的字幕时间从整部影片起点计，不能误用单题的相对时间。
+        main=self.target/'课堂'
+        (main/'字幕').mkdir(parents=True)
+        title='从目标到验收'
+        extra='分步精讲'
+        (self.target/extra).mkdir()
+        film=main/'字幕'/'01.srt'
+        film.write_text('1\n00:00:00,250 --> 00:00:01,000\n读者在等什么？\n',encoding='utf-8')
+        first='1\n00:00:00,000 --> 00:00:01,000\n9.1.1（1/2） '+title+' · 第 272 页\n先定目标\n'
+        second='2\n00:00:01,125 --> 00:00:02,000\n9.1.1（2/2） 现场确认 · 第 273 页\n再验收\n'
+        third='3\n00:00:02,250 --> 00:00:02,958\n核对记录　按约定检查\n如何判断？\n'
+        source=first+'\n'+second+'\n'+third
+        outside=self.target/extra/'01.srt'
+        outside.write_text(source,encoding='utf-8')
+        planner={'fps':24,'files':[{'file':'视频/01.mp4','frames':24},{'file':'../分步精讲/01.mp4','frames':71}],
+                 'clips':[dict(index=0,key='film/01',cues=[[.25,1,'读者在等什么？']],until=24),
+                          dict(index=1,key='explain/9.1.1',title=title,page=272,unit='9.1.1',cues=[[0,1,'先定目标']],until=27),
+                          dict(index=1,key='explain/9.1.1/2',title='现场确认',page=273,unit='9.1.1',
+                               film={'nodes':[dict(steps=[dict(at=1,title='核对记录',cause='按约定检查')],recap=1.7,takeaway='完成')]},
+                               cues=[[0,.875,'再验收'],[1.125,44/24,'如何判断？']],until=71)]}
+        for c,t in zip(planner['clips'],[0,0,27]):c['from']=t
+        # 用最小的排程做定位测试，正式发布要求影片、片段和学习项全部齐备。
+        def verify():
+            page=('<script id="library">'+json.dumps(planner)+'</script>').encode()
+            with patch('release.PRODUCT',main),patch('release.OUT',self.target),redirect_stdout(StringIO()):
+                check_captions(page,partial=True)
+        verify()
+        for a,b in [('272','273'),('2/2','1/2'),('01,125','00,000'),('02,958','02,960'),('核对记录','查收记录'),('先定目标','去年目标')]:
+            outside.write_text(source.replace(a,b),encoding='utf-8')
+            with self.assertRaises(AssertionError):verify()
+        outside.write_text(source,encoding='utf-8')
+        planner['clips'][-1]['from']+=1
+        with self.assertRaises(AssertionError):verify()
+
+    def test_playlist(self):
+        movies={'视频/00.mp4':{'frames':3817},'视频/01.mp4':{'frames':6356}}
+        source='#EXTM3U\n#EXTINF:159,导学\n视频/00.mp4\n#EXTINF:265,第一集\n视频/01.mp4\n'
+        check_playlist(source.encode(),movies)
+        for a,b in [('159','161'),('视频/00','视频/01'),('265','267'),('#EXTM3U',''),('视频/01','../01')]:
+            with self.assertRaises(AssertionError):
+                check_playlist(source.replace(a,b).encode(),movies)
 
     def test_verified(self):
         path = self.target / self.video[0]
