@@ -17,6 +17,7 @@
 - [本地媒体](local-media.tsv)相对于项目根目录。每行依次是 SHA-256、字节数、原相对路径，包含官方教材的校验信息。
 - [独立课堂音轨](classroom-voice.tsv)相对于 `classroom/`。可用 `python3 -B tools/validation/local_media.py --classroom` 检查已恢复的副本。
 - [项目课音轨](route-voice.tsv)相对于 `web/route/`，按先导片 00 和第 01–76 集独立核对。使用 `python3 -B tools/validation/local_media.py --route`。各阶段压缩包另含相对路径校验表，音视频不进 Git。
+- [项目课成片](route-video.tsv)和[压缩包](route-packages.tsv)中的路径相对于 `exports/`。230 部影片共 9.99 GB，18 个压缩包共 14.77 GB，其中有重复内容。只取 230 部成片时，下载全套视频包和六个短片包即可。
 - [本地制作素材](local-production.tsv)按 `/workspace/scratch` 内的目录、后缀、文件数、逻辑字节汇总。硬链接、试听件和不同版本可能重复计数。
 - [单独导出的离线包和打印稿](local-exports.tsv)以 `/workspace` 为基准记录，适合比对同名文件。
 - [仓库自编讲义](workbooks.tsv)只列出经过核对的 19 份自编打印资料。其他 PDF 默认忽略。保留这 19 份可在无视频的克隆中直接使用打印功能。

@@ -13,6 +13,11 @@ import warnings
 from collections import Counter
 from urllib.parse import unquote
 
+if __package__:
+    from .local_media import export_paths
+else:
+    from local_media import export_paths
+
 ROOT = Path(__file__).resolve().parents[2]
 ALLOWED = {'.js','.cjs','.mjs','.ts','.jsx','.tsx','.css','.html','.md','.srt','.vtt','.svg','.txt',
            '.json','.cards','.jsonl','.py','.ffmeta','.sh','.tsv','.png','.webp','.pdf','.template','.toml','.yaml','.yml'}
@@ -91,6 +96,7 @@ def main():
     paths=dict(indexed())
     required=['.gitignore','README.md','AGENTS.md','Instrucation.md','DEPLOYMENT.md','PROGRESS.md','ROADMAP.md',
               'docs/local-media.tsv','docs/local-production.tsv','docs/classroom-voice.tsv','docs/local-exports.tsv',
+              'docs/route-video.tsv','docs/route-packages.tsv','tools/validation/local_media.py',
               'docs/route-voice.tsv','web/route/workbook.pdf','tools/route/package.py','tools/route/offline.html',
               'tools/route/start.html','tools/route/start.py','tools/route/timetable.cjs','docs/route-timetable.md',
               'tools/route/timetable.py','web/route/timetable.pdf',
@@ -184,6 +190,16 @@ def main():
             if set(route)!=expected or any(s<1 or not re.fullmatch('[0-9a-f]{64}',d) for s,d in route.values()):
                 raise ValueError('项目课音轨清单与先导片及 76 集目录不符')
             local.update({'web/route/'+v:entry for v,entry in route.items()})
+            # 清单来自暂存区，影片仍留在本地。用本次提交的课表独立推导文件名。
+            metadata=blob(proc,paths['web/route/index-data.js']).decode()
+            index=json.loads(metadata.split('=',1)[1].strip().rstrip(';'))
+            for key,bundles in [('docs/route-video.tsv',False),('docs/route-packages.tsv',True)]:
+                rows=manifest(blob(proc,paths[key]))
+                names=export_paths(index,bundles)
+                if (set(rows)!=names or len(set(d for _,d in rows.values()))!=len(names)
+                        or any(s<1 or not re.fullmatch(r'[0-9a-f]{64}',d)for s,d in rows.values())):
+                    raise ValueError('视频或压缩包清单与本版学习路线不符 '+key)
+                local.update({'exports/'+n:entry for n,entry in rows.items()})
             for item in expected:
                 num=PurePosixPath(item).stem
                 for pattern in ['web/route/films/{}.js','web/route/notes/{}.js','web/route/art/{}.webp','信息系统项目管理师/小约的项目课/字幕/{}.srt']:
