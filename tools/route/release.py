@@ -11,7 +11,7 @@ from zipfile import ZipFile
 from package import (FILMS, OUT, PRODUCT, NAME, ROOT, STAGES, CACHE, GUIDES,
                      checked_video, digest, drill_plan, short_plan, case_plan, CASES, film_data,
                      stage_films, voice, HASHES, hash_stream, RELAY, relay_plan, relay_page, study_page, lab_page,
-                     page_plan, page_assets, exercise_page, exercise_plan, exercise_assets)
+                     page_plan, page_assets, exercise_page, exercise_plan, exercise_assets, screening_files)
 
 DOCS=ROOT/'docs'
 VIDEO=DOCS/'route-video.tsv'
@@ -142,6 +142,8 @@ def packages(movies):
                     assert '视频/00.mp4' in bundle.read('学习路线.m3u8').decode().splitlines()
                     assert 'href="视频/00.mp4"' in bundle.read('index.html').decode()
                 if len(ids)==76:
+                    assert 'href="按顺序看全套.html"' in bundle.read('index.html').decode()
+                    for p,v in screening_files(movies).items():assert listing[p]==digest(v)
                     assert movies[-1]['path']==NAME+'/视频/'+RELAY+'.mp4'
                     mp4['视频/'+RELAY+'.mp4']=movies[-1]
                     assert listing['字幕/'+RELAY+'.srt']==movies[-1]['subtitle_sha256']

@@ -835,6 +835,10 @@ async function playTest(){
        const [,id,code]=a.hash.split('/');
        const n=win.RouteHandoff.find(r=>r.key===id);
        assert(n&&n.film.nodes[0].steps.some(s=>s.code===code),a.hash)
+     }else if(a.hash.startsWith('#lab/')){
+       assert(win.RouteLab.rows.some(r=>a.hash==='#lab/'+r.id),a.hash)
+     }else if(a.hash.startsWith('#solve/')){
+       assert(win.RouteChecks.some(r=>a.hash==='#solve/'+r.chapter+'/'+r.part),a.hash)
      }else assert(/^#(film|page|read|term|concept|case|study)\/[a-zA-Z0-9./]+$/.test(a.hash),a.hash)
    }
  }

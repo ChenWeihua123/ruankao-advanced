@@ -98,6 +98,7 @@ def main():
               'tools/route/proof-concepts.cjs','tools/route/shorts.html','tools/route/testshorts.cjs',
               'tools/route/cases.cjs','tools/route/cases.txt','tools/route/cases-video.cjs','tools/route/proof-cases.cjs',
               'tools/route/welcome.py','tools/route/welcome.txt','tools/route/audit_audio.py','web/route/welcome-art.js',
+              'tools/route/screening.cjs','tools/route/screening.html','tools/route/testscreening.cjs',
               'tools/route/testcases.cjs','tools/route/release.py','tools/route/testrelease.py',
               'web/route/case-art.js','web/route/cases.js','信息系统项目管理师/小约的项目课/再问一步.md',
               'web/route/lens-art.js','web/route/lens.js','web/route/lens.css',

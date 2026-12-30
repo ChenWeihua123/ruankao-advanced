@@ -301,6 +301,7 @@ function run(){
    console.log('离线合集中两道课后题的 304 个补讲分支及首尾阶段包已通过。');return
  }
  const html=generated('FILMS'),{w,$,all,v,films,stages,close,key,event}=openPage(html);
+ assert($('a[href="按顺序看全套.html"]'));
  assert($('a[href="贯通练习.html"]'));
  assert($('a[href="按页推演.html"]'));assert($('a[href="动手推演.html"]'));assert($('a[href="章末解题.html"]'));
  if(process.argv.includes('--sequence')){sequenceTest(html);close();console.log('离线连播测试通过');return}
