@@ -1,0 +1,51 @@
+/* 错题补讲用原题所在的浏览器窗口，回去时保留当时的选项和位置。 */
+.fixNote{background:#ecf6ff;border-radius:14px;padding:15px 17px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:13px 0;color:#203d59;font-size:15px;line-height:1.7}
+.fixNote>div{flex:1 1 300px;min-width:0;overflow-wrap:anywhere}
+.fixNote b{color:#184e82}
+.fixNote p,.variant .fixNote p{margin:3px 0 0;font:inherit;color:inherit}
+button.fixWatch,.variant button.fixWatch{display:inline-flex;align-items:center;gap:6px;min-height:42px;border-radius:12px;padding:8px 13px;line-height:1.4;background:#fff;color:#095eae;font-weight:600;font-size:14px;border:1px solid #b2d4ef}
+.fixWatch time{font-size:13px;color:#33597b;font-variant-numeric:tabular-nums}
+button.fixWatch:hover,.variant button.fixWatch:hover{background:#e0f1ff;border-color:#80b5e7;color:#074a87}
+body.fixReading{overflow:hidden}
+#remedy{position:fixed;inset:0;width:min(880px,95vw);width:min(880px,95vw,max(610px,135dvh - 295px));max-width:100%;max-height:94vh;max-height:94dvh;margin:auto;padding:0;overflow:auto;border:0;border-radius:22px;background:white;color:var(--text,#182d44);overscroll-behavior:contain;box-shadow:0 16px 72px #0d233627;z-index:52}
+#remedy::backdrop{background:#0c203d93}
+#remedy .fixHead,#remedy .fixFoot{position:sticky;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;background:white;padding:15px 21px}
+#remedy .fixHead{top:0}
+#remedy .fixHead h2{margin:2px 0 0;font-size:clamp(17px,2.8vw,21px);line-height:1.4}
+#remedy .fixHead small{color:#175d9b;font-weight:600}
+#remedy .fixFoot{bottom:0;border-top:1px solid #dfebf4}
+#remedy .fixFoot small{color:var(--muted,#536a7f)}
+#remedy .fixFoot button{flex:none}
+#remedy button.fixExit{width:42px;height:42px;display:grid;place-items:center;flex:none;color:#244563;background:#eff5fb;border:0;border-radius:50%;padding:0}
+#remedy button.fixExit:hover{background:#dfedfc}
+#remedy .fixStage{padding:0 21px 15px}
+#remedy .lensScreen{scroll-margin-top:90px}
+#remedy .lensScreen canvas:focus-visible{outline-offset:-4px}
+#remedy .lensStops{gap:7px;margin:14px 0 12px}
+#remedy .lensStops button{flex:1 1 auto}
+#remedy .fixRead{padding:0 3px;margin:8px 0}
+#remedy .fixRead summary{color:var(--blue,#115fbf);font-size:15px;padding:8px 0;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:7px}
+#remedy .fixRead[open] summary svg{transform:rotate(180deg)}
+#remedy .fixQuestion{background:#f3f7fc;border-radius:12px;padding:14px 16px;margin:5px 0 15px;color:#143c63}
+#remedy .fixFurther{display:flex;align-items:center;gap:8px;font-size:14px;color:#115da7;padding:12px 15px;background:#f3f8ff;border-radius:14px}
+#remedy .fixFurther span{flex:1}
+#remedy .fixFurther:hover{background:#e4f1ff}
+#remedy .fixStage:has(.inWindow){isolation:auto}
+#remedy:has(.inWindow){width:100vw;max-height:none;height:100dvh;border-radius:0;overflow:hidden}
+@media(max-width:620px){
+ #remedy{border-radius:16px;width:97vw;max-height:97dvh}
+ #remedy .fixHead,#remedy .fixFoot{padding:11px 13px;gap:9px}
+ #remedy .fixFoot small{font-size:12px;line-height:1.47}
+ #remedy .fixStage{padding:0 12px 10px}
+ #remedy .fixFoot .btn{padding:9px 10px}
+ #remedy .lensStops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ #remedy .lensStops button{font-size:13px;min-height:42px;padding:6px;line-height:1.4;white-space:normal}
+ #remedy .fixHead small{font-size:12px}
+ .fixNote{padding:14px}
+}
+@media(max-height:480px) and (orientation:landscape){
+ #remedy{max-height:100dvh}
+ #remedy .fixHead,#remedy .fixFoot{position:static;padding:8px 14px}
+ #remedy .lensScreen{scroll-margin-top:4px}
+ #remedy .lensScreen:not(:fullscreen,.inWindow) .lensCanvas{width:min(100%,(100dvh - 69px)*16/9);margin:auto}
+}

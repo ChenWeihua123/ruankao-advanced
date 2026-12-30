@@ -42,6 +42,113 @@ const run=src=>win.eval(read(src)+'\n//# sourceURL='+src);
 doc.head.append=function(s){const src=new URL(s.src);assert.equal(src.origin,win.location.origin);assert(/^\/route\/((films|notes)\/\d\d|search|read-index)\.js$/.test(src.pathname));run(src.pathname.slice(7));s.onload()};
 const set=(q,val,kind='input')=>{const el=$(q);assert(el);el.value=String(val);trigger(el,kind)};
 const ctrl=name=>'[data-v="'+name+'"]';
+async function repairTest(full=false){
+ const rows=win.RouteMistakes,keys=Object.keys(rows),d='#remedy',opened=d+'[open]';
+ assert.equal(keys.length,581);
+ const answer=(key,i)=>key.startsWith('v/')?all('#changeQuestion .varyOption')[i]:$('[data-quiz="'+key+'"] [data-answer="'+i+'"]');
+ const fix=key=>$('[data-fix="'+key+'"]');
+ const redo=key=>key.startsWith('v/')?$('#changeQuestion [data-retry-variant]'):$('[data-redo="'+key+'"]');
+ const route=k=>({e:'#test/',v:'#change/',u:'#check/'})[k[0]]+k.slice(2);
+ const chosen=full?keys:['e/01','v/01','u/6.2.1','v/23','u/14.6','u/21.2.7','e/76','u/25','u/26.2'];
+ const old=win.localStorage.getItem(saveKey);
+ let episodes=0,clips=0,nowId='';
+ for(const k of chosen){
+   const row=rows[k],at='#film/'+row.id;
+   if(row.id!==nowId){await jump(at);episodes++;nowId=row.id}
+   if(k.startsWith('u/'))click('[data-tab=notes]');
+   else click('[data-tab=test]');
+   if(redo(k))click(redo(k));
+   for(let i=0;i<row.options.length;i++){
+     if(row.answer===i)continue;
+     assert(answer(k,i)&&!answer(k,i).disabled,k);
+     click(answer(k,i));
+     assert.deepEqual(data().answers[k],{pick:i,correct:false});
+     const hint=row.hints[i],opener=fix(k);
+     assert(opener&&opener.closest('.fixNote').textContent.includes(hint.text),k+'/'+i);
+     assert.equal(+opener.dataset.pick,i);
+     const previous=JSON.stringify(data());
+     click(opener);
+     assert($(opened),'补讲没打开 '+k);
+     assert.equal(win.location.hash,at);
+     assert.equal($('#fixTitle').textContent,hint.film.title);
+     assert.equal($(d+' .fixQuestion').textContent,row.question);
+     assert.equal(all(d+' .conceptExplanation').length,4);
+     assert($(d+' .conceptExplanation').textContent.includes(row.options[i]),k);
+     assert(all(d+' .conceptExplanation')[2].textContent.includes(row.options[row.answer]));
+     assert.equal(all(d+' .lensStops button').length,4);
+     assert.equal($(d+' .lensStart').textContent,'暂停');
+     assert($('audio').paused);
+     const link=$(d+' .fixFurther');
+     if(row.related==='-')assert(!link);
+     else{
+       const clip=({p:win.RoutePages,c:win.RouteCases,m:win.RouteConcepts})[row.related[0]][+row.related.slice(1)-1];
+       assert.equal(clip.film.id,row.id);assert(link.textContent.includes(clip.film.title));
+       assert.equal(link.hash,row.related[0]==='p'?'#study/'+clip.page+'/'+clip.code:'#'+(row.related[0]==='m'?'concept':'case')+'/'+clip.key)
+     }
+     click(d+' [data-case-figure]');assert.equal($(d+' .lensStart').textContent,'继续');
+     const slider=$(d+' input[type=range]');
+     assert(Math.abs(+slider.value-hint.film.nodes[0].steps[2].at+.75)<.05);
+     click(d+' [data-lens-step="3"]');assert(+slider.value>hint.film.duration-.2);
+     key('/');assert(!$('#lookup[open]'));
+     if(!clips){
+       key('f');assert($(d+' .inWindow'));key('Escape');assert(!$(d+' .inWindow')&&$(opened));
+       key('ArrowLeft');assert(+slider.value<hint.film.duration-5);
+       click(d+' .fixExit');assert.equal(doc.activeElement,opener);
+       assert(!$(opened));click(opener);
+       key('Escape');assert(!$(opened));click(opener);
+       trigger($(d),'cancel');assert(!$(opened));click(opener)
+     }
+     click(d+' .fixRetry');assert(!$(opened));assert.equal($(d).textContent,'');
+     assert(!doc.body.classList.contains('fixReading')&&!doc.body.classList.contains('lensCinema'));
+     assert(!fix(k)&&!answer(k,i).disabled);assert.equal(doc.activeElement,answer(k,0));
+     assert.equal(JSON.stringify(data()),previous,'未再次提交不得改动上次答案 '+k);
+     assert.equal(errors.length,0);clips++
+   }
+   click(answer(k,row.answer));assert(!fix(k));assert(data().answers[k].correct)
+ }
+ assert.equal(clips,chosen.length*2);
+ // 订正未完成时从错题本再次打开，返回原来那道题，保留答题历史。
+ const examples=['e/01','v/01','u/6.2.1','u/25'];
+ for(const k of examples){
+   await jump(route(k));const row=rows[k],pick=(row.answer+1)%3;
+   click(answer(k,pick));assert(fix(k))
+ }
+ await jump('#mine/wrong');
+ for(const k of examples){
+   const previous=JSON.stringify(data());
+   click(fix(k));assert($(opened));
+   click(d+' .fixRetry');
+   assert.equal(win.location.hash,route(k));await jump(route(k));
+   assert(!answer(k,0).disabled);assert.equal(JSON.stringify(data()),previous);
+   click(answer(k,rows[k].answer));await jump('#mine/wrong');assert(!fix(k))
+ }
+ await jump('#test/01');const row=rows['e/01'],i=(row.answer+1)%3;
+ click(ctrl('toggle'));await wait();assert(!$('audio').paused);
+ click(answer('e/01',i));click(fix('e/01'));assert($('audio').paused&&$(opened));
+ // 没有画布时仍能阅读全部解释并重答，不能误触正课快捷键。
+ click(d+' .fixExit');
+ const getContext=win.HTMLCanvasElement.prototype.getContext;
+ win.HTMLCanvasElement.prototype.getContext=()=>{throw Error('画布不可用')};
+ try{
+   click(fix('e/01'));assert($(opened)&&!$(d+' canvas')&&$(d+' details').open);
+   assert.equal(all(d+' .conceptExplanation').length,4);
+   assert($(d).textContent.includes(row.hints[i].text.slice(0,7)));
+   click(d+' .fixExit')
+ }finally{win.HTMLCanvasElement.prototype.getContext=getContext}
+ const raf=win.requestAnimationFrame,caf=win.cancelAnimationFrame,clock=win.performance.now;
+ let frame,t=0;win.requestAnimationFrame=fn=>{frame=fn;return 5};win.cancelAnimationFrame=()=>{frame=null};win.performance.now=()=>t;
+ try{
+   const before=JSON.stringify(data());click(fix('e/01'));assert(frame);t=90000;frame();
+   assert.equal($(d+' .lensStart').textContent,'重播');assert.equal(JSON.stringify(data()),before);
+   assert($(d+' .fixFoot').textContent.includes('看完了'));
+   click(d+' .lensStart');assert(frame);
+   trigger(win,'pagehide');assert(!$(opened));assert(!frame)
+ }finally{win.requestAnimationFrame=raf;win.cancelAnimationFrame=caf;win.performance.now=clock}
+ click(fix('e/01'));await jump('#route');assert(!$(opened));assert.equal($(d).childNodes.length,0);
+ assert.equal(errors.length,0);
+ if(old)win.localStorage.setItem(saveKey,old);else win.localStorage.removeItem(saveKey);
+ console.log(episodes+' 集，'+clips+' 个错项已检查播放、推演图、全景、回原题重答，另查错题本、退出、无画布和播放完毕')
+}
 async function opening(){
  const index=win.RouteIndex,record=JSON.stringify(data());
  await jump('#route');assert($('.banner a[href="#welcome"]'));
@@ -88,6 +195,105 @@ async function opening(){
  await jump('#route');
  assert.equal(JSON.stringify(data()),record);
  console.log('导学 6 段、20 步、10 个阶段入口，38 条可跳转字幕。先导片和正课位置独立。')
+}
+async function pathTest(full){
+ const {RouteIndex:index,RoutePractice:tasks,RouteTransfer:v}=win;
+ const blank=()=>({version:1,progress:{},answers:{},marks:[],prefs:{},work:{}});
+ const restore=async sample=>{
+   await jump('#mine');
+   const txt=JSON.stringify(sample),file={size:txt.length,text:async()=>txt};
+   win.confirm=()=>true;
+   Object.defineProperty($('#backup'),'files',{value:[file]});trigger($('#backup'),'change');
+   await wait();await wait()
+ };
+ const route=async value=>{
+   await jump('#learn');
+   assert.equal(all('.learnRow').length,10);
+   assert.equal($('.learnFocus .reviewNext a').hash,value);
+   if(value!=='#practice')assert.equal(all('.learnRow[aria-current]').length,1);
+   assert($('a[href="#mine/wrong"]'))
+ };
+ const task=n=>({review:true,checked:[true,true,true],values:tasks[n-1].checks.map(q=>String(q[1])),text:'我的作答 '+n});
+ const next='[data-next-action]';
+ const play=f=>({done:true,pos:f.duration,when:1234});
+ const old=data().version?data():blank();
+ await restore(blank());await jump('#route');
+ assert.equal($('.banner .primary').hash,'#film/01');assert($('.learnStrip a[href="#learn"]'));
+ await route('#film/01');
+ await jump('#film/01');
+ const q=index.films[0].exam;
+ trigger($('audio'),'ended');assert.equal($(next).hash,'#test/01');
+ const go=$('.endPanel [data-v=test]');assert.equal(go.dataset.go,'#test/01');
+ click(go);
+ assert.equal(doc.activeElement.closest('[data-quiz]').dataset.quiz,'e/01');
+ const choose=i=>'[data-quiz="e/01"] [data-answer="'+i+'"]';
+ click(choose((q.answer+1)%3));assert.equal($(next).hash,'#test/01');
+ assert($(next).textContent.includes('订正'));
+ await jump('#route');assert.equal($('.learnStrip .primary').hash,'#test/01');
+ assert.equal($('.banner .primary').hash,'#film/02'); // 影片续播和顺序学习分开
+ await jump('#film/01');click(next);assert(!$(choose(0)).disabled);
+ assert.equal(data().answers['e/01'].correct,false);
+ click(choose(q.answer));assert.equal($(next).hash,'#change/01');
+ click(next);assert(doc.activeElement.classList.contains('varyOption'));
+ click(all('.varyOption')[(v['01'].answer+1)%3]);assert.equal($(next).hash,'#change/01');
+ click(next);assert(!$('.varyOption').disabled);
+ click(all('.varyOption')[v['01'].answer]);assert.equal($(next).hash,'#film/02');
+ await route('#film/02');
+ await jump('#film/72');set('[name=position]',37.1);click('.tap');await wait();assert($('.screen.running'));click('.tap');
+ await jump('#route');assert.equal($('.learnStrip .primary').hash,'#film/02');
+ assert.equal($('.banner .primary').hash,'#film/72');
+ const row=data();row.progress['02']={pos:42.33,done:false};row.last='72';
+ await restore(row);await route('#film/02');
+ await jump('#film/02');assert(Math.abs($('audio').currentTime-42.33)<.1);
+ trigger($('audio'),'ended');assert.equal($(next).hash,'#test/02');
+ click('[data-do="done"]');assert.equal($(next).hash,'#film/02');
+ // 无 Canvas 或 Path2D 的浏览器仍应看到与正片同步的 SVG 与字幕。
+ const c=win.HTMLCanvasElement.prototype.getContext,Path=win.Path2D;
+ try{
+   win.HTMLCanvasElement.prototype.getContext=()=>null;
+   await jump('#film/01');const base=$('.vectorSurface');
+   assert(base&&$('svg [data-layer="ticket"]'));
+   const before=base.innerHTML;set('[name=position]',20.3);assert.notEqual(base.innerHTML,before);
+   assert(!/NaN|undefined|Infinity/.test(base.innerHTML));
+   trigger($('audio'),'ended');assert(!$('.endPanel').hidden);
+   win.HTMLCanvasElement.prototype.getContext=()=>{throw Error('禁用')};
+   await jump('#film/22');assert($('.vectorSurface svg'));
+   win.Path2D=undefined;await jump('#welcome');assert($('.vectorSurface svg'));
+   await jump('#film/75');assert($('.vectorSurface svg'))
+ }finally{win.Path2D=Path;win.HTMLCanvasElement.prototype.getContext=c}
+ // 从空记录独立推进，最早待学项始终来自第一处缺口。选修、随堂题和错题本互不干扰。
+ const sample=blank();sample.answers['u/6.2.1']={pick:(index.units['6.2.1'].quiz[0]+1)%3};
+ sample.progress['76']=play(index.films.at(-1));
+ let checks=0;
+ for(let n=1;n<=10;n++){
+   const group=index.films.filter(f=>f.stage===n);
+   const verify=async dest=>{await restore(sample);await route(dest);checks++};
+   for(const f of group){
+     if(full||f===group[0])await verify('#film/'+f.id);
+     sample.progress[f.id]=play(f);
+     if(full||f===group.at(-1))await verify('#test/'+f.id);
+     sample.answers['e/'+f.id]={pick:f.exam.answer};
+     if(full||f===group.at(-1))await verify('#change/'+f.id);
+     sample.answers['v/'+f.id]={pick:v[f.id].answer}
+   }
+   await verify('#practice/'+n);
+   await jump('#film/'+group.at(-1).id);assert.equal($(next).hash,'#practice/'+n);
+   sample.work[n]=task(n)
+ }
+ await restore(sample);await route('#practice');
+ assert.equal(all('.learnRow.complete').length,10);assert(!$('.learnRow.ongoing'));
+ assert($('.learnFocus a[href="#film/76"]'));assert.equal($('.learnStrip'),null);
+ await jump('#route');assert($('.learnStrip').textContent.includes('主线完成'));
+ await jump('#film/75');assert.equal($(next).hash,'#learn');
+ await jump('#practice/10');assert.equal($('#deskContinue a').hash,'#learn');
+ delete sample.answers['v/16'];await restore(sample);await route('#change/16');
+ await jump('#practice/10');assert.equal($('#deskContinue a').hash,'#change/16');
+ sample.work[1].checked[1]=false;await restore(sample);await route('#practice/1');
+ await jump('#practice/1');assert.equal($('#deskContinue a').hash,'#film/06');
+ click('[name=rubric1]');assert.equal($('#deskContinue a').hash,'#change/16');
+ click('[name=rubric1]');assert.equal($('#deskContinue a').hash,'#film/06');
+ await restore(old);await jump('#route');assert.equal(errors.length,0);
+ console.log('按顺序学通过 '+checks+' 个进度断点、跳集与中断续学、订正、两题、阶段实作、主线完结和 SVG 播放回退。')
 }
 async function reviewChecklist(){
  const index=win.RouteIndex;
@@ -814,6 +1020,8 @@ async function visitAll(){
 }
 (async()=>{
  for(const tag of all('script[src]'))run(tag.getAttribute('src'));
+ if(process.argv.includes('--learn')){await pathTest(process.argv.includes('--full'));return}
+ if(process.argv.includes('--repair')){await repairTest(process.argv.includes('--full'));return}
  if(process.argv.includes('--all-films')){await visitAll();assert.equal(errors.length,0);return}
  if(process.argv.includes('--welcome')){await opening();assert.equal(errors.length,0);return}
  if(process.argv.includes('--pages')){await pageTest(process.argv.includes('--full'));assert.equal(errors.length,0);return}

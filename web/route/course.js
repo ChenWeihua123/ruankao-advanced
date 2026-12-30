@@ -74,7 +74,7 @@ let clipTarget='';
 const sequence=RouteLens.sequence({concepts:window.RouteConcepts,cases:window.RouteCases,book:()=>user,save,esc,icon,clock,
   open:url=>{clipTarget=url;location.hash=url}});
 let user=read();
-const desk=RouteNotebook.init({main,book:()=>user.work,save,icon,btn,esc,join,href,bar,heading,stages:S,films:F,unit,clock,pad});
+const desk=RouteNotebook.init({main,book:()=>user.work,save,icon,btn,esc,join,href,bar,heading,stages:S,films:F,unit,clock,pad,afterWork:pathLink});
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(user))}catch(e){warn()}}
 function toast(t){const b=$('#toast');b.hidden=false;b.textContent=t;clearTimeout(notice);notice=setTimeout(()=>b.hidden=true,2700)}
 const progress=f=>user.progress[f.id]||{pos:0,done:false,when:0};
@@ -115,7 +115,7 @@ function home(selected){
     return '<a class="station'+(s.id===11?' extra':'')+(done?' done':'')+(s.id===n?' active" aria-current="step':'')+'" href="#stage/'+s.id+'"><span class="num">'+(done?icon('check',16):s.id===11?'+':pad(s.id))+'</span><b>'+esc(s.name)+'</b><small>'+g.length+' 集</small></a>'
   })+'</nav></aside>';
   const group=inStage(n),revisit=sheet(n);
-  main.innerHTML=hero+stats()+'<div class="journey">'+rail+'<section id="stage"><div class="stageHeader">'+
+  main.innerHTML=hero+stats()+pathStrip()+'<div class="journey">'+rail+'<section id="stage"><div class="stageHeader">'+
     '<div class="pair"><div class="eyebrow">'+(n>10?'选修 · 大纲补充':'阶段 '+pad(n)+' · '+esc(stage.name))+'</div><span class="hint">'+group.length+' 集 · '+time(group.reduce((r,v)=>r+v.duration,0))+'</span></div>'+
     '<h2>'+esc(stage.prompt)+'</h2><p class="muted">'+esc(stage.goal)+'</p>'+
       '<div class="stageCheck"><span class="muted">已看 '+revisit.watched+' / '+group.length+' 集　·　情境题答对 '+revisit.known+' / '+group.length*2+'</span>'+'<div class="line">'+href('#review/'+n,'复习清单 '+(revisit.ready?'✓':'›'))+lens.stageLink(n)+cases.stageLink(n)+'</div></div></div><div class="list card">'+join(group,episode)+'</div>'+desk.pill(n)+
@@ -324,7 +324,7 @@ function searchRows(){
   box.scrollTop=0
 }
 function search(){
-  if(dialog.open)return;
+  if(dialog.open||remedy.isOpen())return;
   lens.pause();cases.pause();relay.pause();pageStudy.pause();variant?.pause();if(player?.isPlaying())player.pause();
   dialog.innerHTML='<div class="searchField">'+icon('search',23)+'<input type="search" name="q" maxlength="100" autocomplete="off" placeholder="搜术语、讲义、小节或字幕" aria-label="搜索" value="'+esc(lastSearch)+'"><button data-do="close" aria-label="关闭搜索">'+icon('x',23)+'</button></div><div class="results"></div>';
   dialog.showModal();const input=$('input',dialog);input.focus();input.select();
@@ -372,6 +372,30 @@ function example(g){
   return chunk(g.topic+' · '+g.example,para(g.title,'eyebrow')+para(g.limit)+table(g.given.map(([k,unit,n])=>[k,n+' '+unit]))+para(g.q)+chunk('展开推导',join(g.steps,t=>para(t))+table(g.result)+para(g.explain)+para(g.verdict,'keyline')+para(g.check)+para(g.next,'tip')))
 }
 
+const remedy=RouteRemedy.init({dialog:$('#remedy'),icon,join,clock,esc,
+  before:()=>{variant?.pause();if(player?.isPlaying())player.pause()},
+  related:code=>{
+    const [base,rows]=({m:['concept',window.RouteConcepts],c:['case',window.RouteCases],p:['study',window.RoutePages]})[code[0]]||[];
+    const item=rows?.[+code.slice(1)-1];
+    return item&&{title:item.film.title,href:'#'+base+'/'+(code[0]==='p'?item.page+'/'+item.code:item.key)}
+  },
+  retry:key=>{
+    if(!current){location.hash=jumpQuiz(key);return}
+    if(key.startsWith('v/')){
+      const redo=$('#changeQuestion [data-retry-variant]');
+      if(redo){redo.click();$('#changeQuestion').scrollIntoView({block:'center'});return}
+    }else{
+      const redo=all('[data-redo]').find(b=>b.dataset.redo===key);
+      if(redo){
+        redo.click();
+        const section=all('[data-quiz]').find(el=>el.dataset.quiz===key);
+        section?.scrollIntoView({block:'center'});section?.querySelector('[data-answer]')?.focus({preventScroll:true});
+        return
+      }
+    }
+    location.hash=jumpQuiz(key)
+  }
+});
 function singleQuiz(key,q){
   quizList.set(key,q);
   const a=retrying.has(key)?null:user.answers[key],u=unit(q.key),f=filmOf(u.film);
@@ -380,7 +404,7 @@ function singleQuiz(key,q){
     const glyph=status?icon(i===q.answer?'check':'x'):'';
     return '<button data-answer="'+i+'" class="choice'+status+'"'+(a?' disabled':'')+'><span>'+String.fromCharCode(65+i)+'</span><b>'+esc(o)+'</b>'+glyph+'</button>'
   });
-  const conclusion=a?'<div class="explain '+(a.correct?'right':'miss')+'" role="status"><b>'+(a.correct?'答对了':'再想一下，答案是 '+String.fromCharCode(65+q.answer))+'</b>'+para(q.why)+'</div><div class="line">'+
+  const conclusion=a?'<div class="explain '+(a.correct?'right':'miss')+'" role="status"><b>'+(a.correct?'答对了':'再想一下，答案是 '+String.fromCharCode(65+q.answer))+'</b>'+para(q.why)+'</div>'+remedy.entry(key,q,a.pick)+'<div class="line">'+
     '<button class="link" data-redo="'+esc(key)+'">'+icon('rotate-ccw',15)+'再答一次</button>'+
     (key[0]==='u'?href('#review/'+f.stage,'本阶段复习清单'):'')+
     (current?.f.id===u.film?'<button data-seek="'+u.at+'" class="link">'+icon('circle-play')+'回看 '+clock(u.at)+'</button>':href('#unit/'+q.key,'回到第 '+f.id+' 集'))+'</div>':'';
@@ -437,9 +461,12 @@ function showDone(){
   const a=user.answers['e/'+f.id],changed=user.answers['v/'+f.id];
   const score=(a?.correct?1:0)+(changed?.correct?1:0);
   $('.quizState').innerHTML=a||changed?'<span class="micro">'+score+'/2</span>':'';
-  const nav=$('#afterAnswers'),n=next(f.id),end=n?.stage!==f.stage;
-  const onward=end?(f.stage===11?btn('#mine','回到学习记录','notebook-pen','sm'):btn('#practice/'+f.stage,'做阶段实作','clipboard-check','sm primary')):btn(address(n),'下一集 · '+n.id,'skip-forward','sm primary');
-  nav.innerHTML='<div class="pair">'+href('#review/'+f.stage,'查看本阶段复习清单')+(a&&changed?onward:'')+'</div>';
+  const nav=$('#afterAnswers'),step=episodeAction(f);
+  const [url,action,glyph]=step;
+  const link='<a class="btn sm primary" data-next-action href="'+esc(url)+'">'+icon(glyph,17)+esc(action)+'</a>';
+  nav.innerHTML='<div class="pair">'+href('#review/'+f.stage,'本阶段清单')+href('#learn','按顺序学')+link+'</div>';
+  const end=$('#movie [data-v="test"]');
+  if(end){end.innerHTML=icon(glyph,17)+esc(action);end.dataset.go=url}
 }
 function togglePanel(k,seek=false){
   if(k!=='test')variant?.pause();
@@ -525,14 +552,15 @@ function lessonView(f,film,notes,at,go,pg,quizFocus,variantFocus=false,readingFo
     (n?'<p class="eyebrow">'+(f.id==='75'?'大纲补充':'接下来')+'</p><div class="list card">'+episode(n)+'</div>':btn('#mine','回顾学习记录','trophy','primary'))+'</aside>';
   main.innerHTML=trail+'<div class="filmTitle"><h1><span class="num">'+f.id+'</span>'+esc(f.title)+'</h1><p class="muted">'+esc(f.question)+'</p></div>'+
     workspace+'<div class="under">'+reading+after+'</div>';
-  c.cues=all('#transcript .cue');c.parts=all('#clipList>.part,#clipList>.endclip');showDone();updateMarks();
+  c.cues=all('#transcript .cue');c.parts=all('#clipList>.part,#clipList>.endclip');updateMarks();
   player=RoutePlayer.build({film,box:$('#movie'),prefs:user.prefs,icon,onTick:tick,onFinish:finish,onPref:setPref,onMarker:addMark,initial:start,auto:go});
+  showDone();
   const extra=document.createElement('a'),clips=sequence.report(f.id);
   extra.className='clipEnd';extra.setAttribute('href',clips.url);
   extra.textContent=(clips.done===clips.size?'重看':'看')+'配套短片 · '+clips.size+' 段';
   $('#movie .endPanel').append(extra);
   const q=window.RouteTransfer[f.id],vk='v/'+f.id;
-  variant=RouteVariant.attach($('#changeQuestion'),{q,pick:user.answers[vk]?.pick,retry:variantFocus,
+  variant=RouteVariant.attach($('#changeQuestion'),{q,pick:user.answers[vk]?.pick,retry:variantFocus,correction:pick=>remedy.entry(vk,q,pick),
     onPick:pick=>{user.answers[vk]={pick,correct:pick===q.answer};save();showDone()},
     onBack:()=>{player.seek(unit(q.key).at,true);$('#movie').scrollIntoView({block:'start'})},
     onPlay:()=>{if(player?.isPlaying())player.pause()}
@@ -580,6 +608,86 @@ function sheet(n){
 function suggested(){
   return S.find(s=>s.id<=10&&!sheet(s.id).ready)?.id||10
 }
+// 顺序学习只看主线。选修、随堂题和短片仍可独立复习，均不改动建议顺序。
+function pathState(){
+  const steps=S.filter(s=>s.id<=10).map(stage=>({stage,...sheet(stage.id)}));
+  const first=steps.find(row=>!row.ready),done=!first;
+  const n=first?.stage.id||10,next=first?.step||['#learn','回顾全程','trophy'];
+  const [where,copy,glyph]=next;
+  const pending=first?.group.find(r=>!r.ready);
+  const name=done?'主线已完成':pending?pending.f.title:RoutePractice[n-1].title;
+  const sum=fn=>steps.reduce((a,row)=>a+fn(row),0);
+  const watched=sum(r=>r.watched),correct=sum(r=>r.known),written=sum(r=>Number(r.written));
+  return {steps,done,n,where,copy:where.startsWith('#practice/')?'完成阶段 '+pad(n)+' 实作':copy,
+    name,glyph,watched,correct,written}
+}
+function pathStrip(){
+  const p=pathState(),picked=p.watched||p.correct||p.written||user.last||Object.keys(user.answers).length;
+  const title=p.done?'主线完成 · 75 集、150 道情境题、10 份实作':picked?
+    '阶段 '+pad(p.n)+' · '+p.name:'每集看完做两道题，每阶段完成一份实作';
+  const link=p.done?btn('#practice','查看实作手册','notebook-pen','sm soft'):
+    picked?btn(p.where,p.copy,p.glyph,'sm primary'):'';
+  return '<nav class="learnStrip" aria-label="按顺序学"><div><a href="#learn">'+icon('list-checks',19)+'按顺序学'+icon('chevron-right',15)+'</a>'+
+    '<span>'+esc(title)+'</span></div>'+link+'</nav>'
+}
+function pathPage(){
+  const {steps,done,n,where,copy,glyph,name,watched,correct,written}=pathState();
+  const meter=(t,have,total)=>'<div><span>'+t+'</span><b class="num">'+have+' / '+total+'</b>'+bar(have,total)+'</div>';
+  const doneAction=btn('#practice','查看实作手册','notebook-pen','sm primary')+btn('#film/76','选学第 76 集','play','sm');
+  main.innerHTML='<nav class="line crumbs" aria-label="位置">'+href('#route','学习路线')+icon('chevron-right',16)+'<span>按顺序学</span></nav>'+
+    heading('按顺序学','从第 01 集学到第 75 集。看完一集，答对“本集一问”和“换个条件”，每阶段再完成一份实作。你可以随时跳到其他章节。')+
+    '<section class="card reviewOverview learnFocus"><p class="eyebrow">'+(done?'三馆项目 · 主线已完成':'下一步 · 阶段 '+pad(n))+'</p>'+
+    '<h2>'+esc(done?'再回到三馆，你会用什么证据判断项目成功？':name)+'</h2>'+
+    '<div class="meters">'+meter('主线视频',watched,story.length)+meter('答对情境题',correct,story.length*2)+meter('完成实作',written,steps.length)+'</div>'+
+    '<div class="reviewNext"><p>'+(done?'可回顾十份实作，试着独立复盘一次。':'按顺序从最早缺的一步继续。随堂题、短片和第 76 集供选学。')+'</p><div class="line">'+
+    (done?doneAction:btn(where,copy,glyph,'primary sm'))+'</div></div></section>'+
+    '<ol class="learnRows">'+join(steps,r=>{
+      const s=r.stage,g=r.group,a=g[0].f,b=g.at(-1).f;
+      return '<li class="card learnRow'+(r.ready?' complete':!done&&n===s.id?' ongoing':'')+'"'+(!done&&n===s.id?' aria-current="step"':'')+'>'+
+        '<span class="num">'+(r.ready?icon('check',18):pad(s.id))+'</span><div class="learnStory"><h2><a href="#stage/'+s.id+'">'+esc(s.name)+'</a></h2>'+
+        '<p>第 '+a.id+'–'+b.id+' 集 · '+esc(s.prompt)+'</p></div><div class="learnNumbers">'+
+        '<span>已看 '+r.watched+'/'+g.length+'</span><span>答对 '+r.known+'/'+g.length*2+'</span><span>'+(r.written?'实作已完成':'待做实作')+'</span></div>'+
+        '<div class="line">'+(r.ready?btn('#review/'+s.id,'复习本阶段','list-checks','sm'):
+          btn(...r.step,'sm soft')+href('#review/'+s.id,'清单'))+'</div></li>'
+    })+'</ol><div class="line learnLinks">'+href('#mine/wrong','错题复习')+href('#relay','贯通 49 个过程')+href('#pages','按页推演')+href('#about','学习指南')+'</div>'
+}
+// 在本集内处理两道题，跨集浏览保留上一集、下一集和回看，不强制重走已学内容。
+function episodeAction(f){
+  const s=learning(f),key=s.nextQuestion;
+  if(!s.watched)return [address(f),(touched(f)?'继续看':'观看')+'第 '+f.id+' 集','play'];
+  if(key)return [jumpQuiz(key),(user.answers[key]?'订正':'做')+(key[0]==='e'?'本集一问':'换个条件'),'circle-help'];
+  if(f.stage===11)return ['#mine','回到学习记录','notebook-pen'];
+  const b=next(f.id),up=b?.stage===f.stage?learning(b):null;
+  if(up&&!up.ready){
+    return up.watched?[jumpQuiz(up.nextQuestion),'第 '+b.id+' 集 · '+(up.nextQuestion[0]==='e'?'本集一问':'换个条件'),'circle-help']:
+      [address(b),'下一集 · '+b.id,'skip-forward']
+  }
+  const here=sheet(f.stage);
+  if(!here.ready)return here.step;
+  const p=pathState();
+  return p.done?['#learn','回顾全程','trophy']:[p.where,p.copy,p.glyph]
+}
+function goEpisodeAction(url){
+  if(!current)return;
+  const f=current.f;
+  if(url===address(f)){
+    $('#movie').scrollIntoView({block:'start'});
+    player?.play();return
+  }
+  if(url!=='#test/'+f.id&&url!=='#change/'+f.id){location.hash=url;return}
+  if(player?.isPlaying())player.pause();
+  variant?.pause();togglePanel('test');
+  const first=url.startsWith('#test/');
+  const retry=first?$('[data-redo="e/'+f.id+'"]'):$('#changeQuestion [data-retry-variant]');
+  if(retry)retry.click();
+  const block=first?$('[data-quiz="e/'+f.id+'"]'):$('#changeQuestion');
+  block.scrollIntoView({block:'center'});
+  $('button:not(:disabled)',block)?.focus({preventScroll:true})
+}
+function pathLink(){
+  const p=pathState();
+  return btn(p.where,p.copy,p.glyph,'primary')
+}
 function review(n){
   if(!Number.isInteger(n)||n<1||n>S.length)n=suggested();
   const stage=S[n-1],{group,watched,written,ready,step,known,passed,available}=sheet(n);
@@ -617,8 +725,8 @@ function wrongCards(){
     const isFilm=key.startsWith('e/'),isVariant=key.startsWith('v/'),code=key.slice(2),f=filmOf(isFilm||isVariant?code:unit(code).film);
     const q=isVariant?window.RouteTransfer[code]:isFilm?f.exam:window.RouteNotes?.[f.id]?.find(n=>n.code===code)?.test;
     if(!q)return '';
-    const a=jumpQuiz(key);
-    return '<div class="card pad"><div class="boxhead"><b class="eyebrow">第 '+f.id+' 集 · '+esc(isVariant?'换个条件 · '+f.title:isFilm?f.title:label(code))+'</b>'+href(a,'再练一次')+'</div>'+para(q.question)+para(q.why,'tip')+'</div>'
+    const a=jumpQuiz(key);quizList.set(key,q);
+    return '<div class="card pad"><div class="boxhead"><b class="eyebrow">第 '+f.id+' 集 · '+esc(isVariant?'换个条件 · '+f.title:isFilm?f.title:label(code))+'</b>'+href(a,'再练一次')+'</div>'+para(q.question)+para(q.why,'tip')+remedy.entry(key,q,user.answers[key].pick)+'</div>'
   });
   return '<section class="stack">'+(blocks.join('')||empty('暂时没有错题','答错的题会出现在这里，再答正确后自动移出。',btn(address(focusFilm()),'继续学习','play','soft')))+'</section>'
 }
@@ -629,7 +737,7 @@ function mine(tab){
   const active=choices.find(x=>x[0]===tab)?.[0]||'history';
   main.innerHTML=heading('学习记录','数据保存在当前浏览器。更换设备前可导出记录，备份中包含正课与短片进度、时间标记、笔记、实作与答题结果。')+
     '<div class="card pad summary"><div class="boxhead"><div><h2>主线已学 '+count(story)+' / '+story.length+' 集</h2><p class="muted">共答 '+allAnswered+' 题，已答对 '+(allAnswered-mistakes.length)+' 题</p></div><div class="line">'+
-    btn('#review','复习清单','list-checks','sm soft')+'<button class="btn sm" data-do="export">'+icon('file-down',17)+'导出</button><button class="btn sm" data-do="import">'+icon('file-up',17)+'导入</button><input type="file" id="backup" accept=".json,application/json" hidden>'+
+    btn('#learn','按顺序学','route','sm soft')+btn('#review','复习清单','list-checks','sm soft')+'<button class="btn sm" data-do="export">'+icon('file-down',17)+'导出</button><button class="btn sm" data-do="import">'+icon('file-up',17)+'导入</button><input type="file" id="backup" accept=".json,application/json" hidden>'+
     btn(address(focusFilm()),rows.length?'继续学习':'开始学习','play','primary sm')+'</div></div>'+bar(count(story),story.length)+'</div>'+
     '<div class="workLink">'+icon('clipboard-check',20)+href('#practice','我的阶段实作 · 已完成 '+RouteNotebook.count(user.work)+' / 10 份')+'</div>'+sequence.record()+relay.record()+pageStudy.record()+
     '<nav class="seg mineNav" aria-label="记录分类">'+join(choices,([k,t,n])=>'<a href="#mine/'+k+'" '+(k===active?'aria-current="page"':'')+'>'+t+' <span class="num">'+n+'</span></a>')+'</nav><section id="record"></section>';
@@ -709,7 +817,8 @@ function about(){
   '<div class="card pad copy guide"><h2>先看结果，再追到每个决定</h2>'+
   para('三馆给了团队 12 周，要把平均等候时间从 20 分钟降到 5 分钟以内。第 01 集先看项目成败，接着倒推谁来负责、系统怎样建、钱和时间怎样用。最后回到同一条队伍，核查承诺是否兑现。')+
   '<div class="line">'+btn('#film/01','从第 01 集开始','play','primary')+btn('#welcome','看先导片 · 02:39','circle-play','soft')+btn('#stage/10','看毕业推演所在阶段','flag')+'</div>'+
-  '<h2>看一集，做一个决定</h2><ol class="numbered"><li>先读片头的问题，试着给出自己的判断。</li><li>跟着小约移动，观察每一步的动作。镜头拉远时，尝试用自己的话把箭头连起来。</li><li>答完“本集一问”，接着做下方的“换个条件”。第二题会改变一个关键条件。提交后用三步字幕动画复盘，点“看全景”可以直接看结论。两道题都会记入学习记录。</li><li>有疑问就回看片段，展开随课讲义，继续做对应的情境题和随堂题。</li><li>学到第 75 集，独立复盘项目。第 76 集补充职业道德与专业英语。</li></ol>'+
+  '<h2>从断点继续，或按顺序补齐</h2>'+para('“继续第几集”回到上次没看完的视频。“按顺序学”从最早没完成的一步开始，带你看一集、答两题，再做阶段实作。跳到后面查资料不影响前面留下的位置。')+btn('#learn','按顺序学','list-checks','soft')+
+  '<h2>看一集，做一个决定</h2><ol class="numbered"><li>先读片头的问题，试着给出自己的判断。</li><li>跟着小约移动，观察每一步的动作。镜头拉远时，尝试用自己的话把箭头连起来。</li><li>答完“本集一问”，接着做下方的“换个条件”。第二题会改变一个关键条件。提交后用三步字幕动画复盘，点“看全景”可以直接看结论。两道题都会记入学习记录。</li><li>答错时点“看错题补讲”，小约会按你选择的那一项带你重新查证。点“回原题再答”，提交新答案才更改记录。</li><li>有疑问就回看片段，展开随课讲义，继续做对应的情境题和随堂题。</li><li>学到第 75 集，独立复盘项目。第 76 集补充职业道德与专业英语。</li></ol>'+
   '<h2>一个阶段，一份实作</h2>'+para('看完每阶段后，用另一组数据写下你的决定。先独立计算，再对照参考文稿自评。选错或算错时，点解析下方的时间即可回看对应镜头。十份记录可以合并导出，方便复盘。')+
   '<div class="line">'+btn('#practice','打开三馆实作手册','clipboard-check','soft')+'<a class="btn" href="workbook.pdf" download="小约的项目课-学习手册.pdf">'+icon('file-down')+'下载学习手册 PDF</a>'+'</div>'+
   '<h2>跟着正课看短片</h2>'+para('点“看配套短片”，先辨析本集的易混概念，再看新条件下的推演。打开“连播本集短片”后，播放会停在本集最后一段。点“做本集两道题”检验理解。看完一段会自动打勾，也可以自己标记或撤销。“复习清单”能找到还没看的部分。')+
@@ -729,7 +838,7 @@ function about(){
   '<p class="muted">图标来自 <a class="link" href="LUCIDE-LICENSE.txt">Lucide</a>。</p></div>'
 }
 function cleanup(){
-  lens.destroy();cases.destroy();relay.destroy();pageStudy.destroy();
+  remedy.close(false);lens.destroy();cases.destroy();relay.destroy();pageStudy.destroy();
   variant?.destroy();variant=null;
   if(player){rememberPosition(player.position(),true);player.destroy()}
   current=null;player=null;quizList.clear();retrying.clear();if(dialog.open)dialog.close()
@@ -791,6 +900,7 @@ async function route(){
       book(r==='chapter'?+v:0,r==='book'&&Number.isInteger(+v)&&+v>=1&&+v<=730?+v:0,mode);
       title=libraryModes.find(([k])=>k===mode)[1]
     }else if(r==='mine'){mine(v);title='学习记录'}
+    else if(r==='learn'){pathPage();title='按顺序学'}
     else if(r==='review'){review(+v);title='复习清单'}
     else if(r==='practice'){desk.page(+v);title='阶段实作'}
     else if(r==='about'){about();title='学习指南'}
@@ -809,10 +919,15 @@ document.addEventListener('click',e=>{
   if(a&&a.getAttribute('href').startsWith('#')&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){
     if(dialog.open)dialog.close();
     if(a.hash==='#main'){e.preventDefault();main.focus();return}
+    if(current&&a.hasAttribute('data-next-action')){e.preventDefault();goEpisodeAction(a.hash);return}
     if(a.hash===location.hash){e.preventDefault();route()}return
   }
   if(!b)return;
   const d=b.dataset;
+  if(d.fix){
+    const q=quizList.get(d.fix)||(d.fix.startsWith('v/')?window.RouteTransfer[d.fix.slice(2)]:null);
+    remedy.show(b,q,user.answers[d.fix]?.pick);return
+  }
   if(d.do==='find')search();
   if(d.do==='close')dialog.close();
   if(d.search){const input=$('input',dialog);input.value=d.search;searchRows();input.focus()}
@@ -852,15 +967,15 @@ document.addEventListener('change',e=>{
   if(el.name==='follow'&&current){current.follow=el.checked;if(el.checked)follow(current.cues[current.activeCue],$('#transcript'),true)}
   if(el.id==='backup'){restore(el.files[0]);el.value=''}
 });
-document.addEventListener('episode-test',()=>{if(current)togglePanel('test',true)});
+document.addEventListener('episode-test',()=>{if(current)goEpisodeAction(episodeAction(current.f)[0])});
 document.addEventListener('keydown',e=>{
-  if(e.key==='/'&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.target.closest?.('input,select,textarea,[contenteditable]')&&!dialog.open){e.preventDefault();search()}
+  if(e.key==='/'&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.target.closest?.('input,select,textarea,[contenteditable]')&&!dialog.open&&!remedy.isOpen()){e.preventDefault();search()}
 });
 dialog.addEventListener('click',e=>{
   if(e.target===dialog){const rect=dialog.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)dialog.close()}
 });
 window.addEventListener('hashchange',route);
-window.addEventListener('pagehide',()=>{lens.pause();cases.pause();relay.pause();pageStudy.pause();variant?.pause();if(player)rememberPosition(player.position(),true)});
+window.addEventListener('pagehide',()=>{remedy.close(false);lens.pause();cases.pause();relay.pause();pageStudy.pause();variant?.pause();if(player)rememberPosition(player.position(),true)});
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 route();
 })();

@@ -27,6 +27,8 @@ TERMS=json.loads((WEB/'terms.js').read_text(encoding='utf-8').split('=',1)[1].st
 assert len(TERMS)==537
 TRANSFER=json.loads((WEB/'transfer.js').read_text(encoding='utf-8').split('=',1)[1].strip().rstrip(';'))
 assert set(TRANSFER)=={f['id']for f in FILMS}
+REMEDIES=json.loads((WEB/'mistakes.js').read_text(encoding='utf-8').split('=',1)[1].strip().rstrip(';'))
+assert len(REMEDIES)==581 and sum(bool(v)for q in REMEDIES.values()for v in q['hints'])==1162
 STAGES=INDEX['stages']
 CASES=json.loads((WEB/'cases.js').read_text(encoding='utf-8').split('=',1)[1].strip().rstrip(';'))
 assert len(CASES)==191
@@ -123,7 +125,7 @@ def film_data(k):
     return json.loads(full[full.index('={')+1:].strip().rstrip(';'))
 
 def validate_web(data):
-    assert {'page-stories.js','pages.js','pages.css','page-art.js','handoff.js','handoff-art.js','relay.js','relay.css','welcome-art.js','films/00.js','course.css','index.html','index-data.js','search.js','movie.js','practice.js','player.js','notebook.js','variant.js','variant.css','transfer.js','lens.js','concepts.js','lens-art.js','cases.js','case-art.js','lens.css','workbook.pdf','terms.js','read-index.js','brand.svg'}<=set(data)
+    assert {'remedy.css','remedy.js','mistakes.js','repair-art.js','page-stories.js','pages.js','pages.css','page-art.js','handoff.js','handoff-art.js','relay.js','relay.css','welcome-art.js','films/00.js','course.css','index.html','index-data.js','search.js','movie.js','practice.js','player.js','notebook.js','variant.js','variant.css','transfer.js','lens.js','concepts.js','lens-art.js','cases.js','case-art.js','lens.css','workbook.pdf','terms.js','read-index.js','brand.svg'}<=set(data)
     assert set(re.findall(r'(?:href|src)="([^"#:]+)"',(WEB/'index.html').read_text(encoding='utf-8')))<=set(data)
     for k,(size,h)in voice().items():
         assert data[k].stat().st_size==size and digest(data[k])==h,k
@@ -192,6 +194,8 @@ def info(online,films):
         text+='本包另含 2 分 39 秒先导片。第一次来，可点首页的“先看导学”，从片里的难题跳到对应正课。\n'
         text+="""
 用现代浏览器打开 index.html。音轨、动画、随课讲义和练习都在包内，无须登录。
+首页“按顺序学”从主线最早尚未完成的视频、课后题或阶段实作继续。也可以按兴趣跳集。
+581 道选择题都能按选错的选项查看补讲。可从“学习记录 → 错题复习”回到原题再答。
 从第 01 集开始。每一阶段结束后进入“三馆实作”，先答题再对照参考解法。第 75 集结束主线，第 76 集为选修。
 短片可从本集下方的“概念辨析”、术语表或全站检索打开。189 段无声动画均含字幕，选看不改变正课进度。
 “学习记录”会尝试保存到当前浏览器。不同设备、网页地址或本地目录的记录彼此独立，请主动导出和导入。
@@ -211,6 +215,7 @@ def info(online,films):
 “再问一步”用新例子演示计算和决策。选片后先看推演，再回答一题，展开参考答案核对。第 01–74 集均有配套短片。
 检索时可输入具体知识点、术语缩写、小节编号或字幕。术语辨析文字会标出关联镜头的时间。
 在 index.html 的“本集一问”下还有“换个条件”。提交后播放三步字幕动画，也可点选步骤、全景或文字解释。独立 MP4 中不含这些互动内容。
+两种题型答错时，点击“看错题补讲”可看针对所选答案的三步演示，点“回原题再答”重新练习。
 workbook.pdf 是 44 页的 A4 学习手册。可勾选并另存，也可打印。手册中的二维码和蓝色课堂链接需要联网及相应的访问权限。
 第 22 集开头与第 66 集 01:06 附近为倒计时练习，请跟随画面和字幕独立作答。普通话合成语音有时读音不准，术语请核对文字。
 课程依据已有的第 4 版教学目录组织，训练题和项目数据用于练习。涉及法规标准及考试要求，请核对当前适用的官方原文。
@@ -312,13 +317,19 @@ def page(films):
     cases=[q for q in CASES if q['film']['id']in selected]
     assert {q['film']['id']for q in cases}==selected-{'75','76'}
     assert all(q['origin']==UNITS[q['code']]['at']and q['film']['id']==UNITS[q['code']]['film']for q in cases)
-    content=dict(films=[timeline(f)for f in films],stages=[s for s in STAGES if s['id']in ids],concepts=concepts,cases=cases)
+    fixes={k:r for k,r in REMEDIES.items()if k[0]in 'ev'and r['id']in selected}
+    assert len(fixes)==2*len(films)
+    for f in films:
+        for pre,q in [('e/',f['exam']),('v/',TRANSFER[f['id']])]:
+            assert all(fixes[pre+f['id']][k]==q[k]for k in ['question','options','answer'])
+    content=dict(films=[timeline(f)for f in films],stages=[s for s in STAGES if s['id']in ids],concepts=concepts,cases=cases,fixes=fixes)
     assert sorted(w for q in concepts for w in q['refs'])==sorted(t['id']for f in content['films']for t in f['terms'])
     raw=json.dumps(content,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('&','\\u0026')
     template=Path(__file__).with_name('offline.html').read_text(encoding='utf-8')
     assert template.count('__LIBRARY__')==1
     # 一个文件兼容离线浏览和无脚本播放器。交互版复用主课的同一套动画组件。
     for token,name in [('__VARY_CSS__','variant.css'),('__PAINT__','movie.js'),('__VARIANT__','variant.js'),
+                       ('__REPAIRS__','remedy.js'),('__REPAIR_CSS__','remedy.css'),('__REPAIR_ART__','repair-art.js'),('__PAGE_ART__','page-art.js'),
                        ('__ART__','lens-art.js'),('__CASE_ART__','case-art.js'),('__LENS__','lens.js'),('__LENS_CSS__','lens.css'),('__ICONS__','icons.js')]:
         code=(WEB/name).read_text(encoding='utf-8')
         if name=='icons.js':

@@ -8,7 +8,7 @@ const node=(name,cls='',text='')=>{
   return e
 };
 const button=(text,cls='')=>{const e=node('button',cls,text);e.type='button';return e};
-function attach(root,{q,pick,onPick,onBack,onPlay,retry=false}){
+function attach(root,{q,pick,onPick,onBack,onPlay,correction,retry=false}){
   const {film}=q,n=film.nodes[0],steps=n.steps,end=film.duration;
   const stops=steps.map(s=>s.at).concat(n.recap);
   const reduce=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -90,13 +90,14 @@ function attach(root,{q,pick,onPick,onBack,onPlay,retry=false}){
     if(!done)return;
     const msg=node('p','varyOutcome'+(correct?' isOK':''),(correct?'答对了。':'再看看变化的条件。正确选项是 '+String.fromCharCode(65+q.answer)+'。')+q.why);
     msg.tabIndex=-1;msg.setAttribute('role','status');detail.append(msg);
+    if(!correct&&correction)msg.insertAdjacentHTML('afterend',correction(pick));
     const screen=node('div','varyPlayer');
     detail.append(screen);
     if(typeof window.TicketMovie?.painter==='function'&&typeof window.Path2D==='function'){
       canvas=node('canvas','varyCanvas');
       canvas.width=1280;canvas.height=720;canvas.setAttribute('role','img');
       canvas.setAttribute('aria-label',n.title+'。字幕动画，逐步解释见下方文字。');
-      const ctx=canvas.getContext('2d',{alpha:false});
+      let ctx;try{ctx=canvas.getContext('2d',{alpha:false})}catch{}
       if(ctx)painter=TicketMovie.painter(ctx,window.Path2D)
     }
     if(painter){
@@ -128,6 +129,7 @@ function attach(root,{q,pick,onPick,onBack,onPlay,retry=false}){
     note.open=!painter||reduce;
     const actions=node('div','varyLinks'),back=button('回看原讲解'),again=button('再试一次');
     back.onclick=()=>{stop();onBack()};
+    again.dataset.retryVariant='';
     again.onclick=()=>{pick=null;display();options[0].focus()};
     actions.append(back,again);
     detail.append(note,actions);

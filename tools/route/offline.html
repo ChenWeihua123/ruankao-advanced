@@ -136,6 +136,17 @@ footer p+p{margin-top:6px}
 #termItems a{display:inline-block;margin:5px 0;font-size:14px;font-weight:600}
 __VARY_CSS__
 __LENS_CSS__
+__REPAIR_CSS__
+#remedy{--muted:var(--dim)}
+#remedy .lensStops{display:flex;flex-wrap:wrap}
+#remedy .lensExpand{padding:0}
+#remedy .fixRead summary::after{display:none}
+#remedy .conceptExplanation button{background:none;border:0;padding:4px 0}
+#remedy .fixFoot .btn{display:inline-flex;align-items:center;gap:6px}
+#remedy .lensStart{font-size:14px}
+#remedy button.fixExit{margin:0}
+#quiz .fixNote p{margin:0;font-weight:400;color:inherit}
+@media(max-width:620px){#remedy .lensStops{display:grid}}
 #screening{padding-block:24px;outline:0;--muted:var(--dim);--teal:var(--green);--ice:var(--bg)}
 #screening h1{margin-block:10px}
 #screening .lensCap b{color:#b3dcff}
@@ -219,6 +230,7 @@ __LENS_CSS__
  <input type="search" id="query" placeholder="试试 10.7.2、关键路径或一句字幕" aria-label="查找片名、小节号、术语或字幕" autocomplete="off">
  <p id="status" role="status"></p><div id="results"></div>
 </dialog>
+<dialog id="remedy" aria-labelledby="fixTitle"></dialog>
 <noscript>请打开“视频”目录，按集号播放 MP4。</noscript>
 <script id="data" type="application/json">__LIBRARY__</script>
 <script>
@@ -226,8 +238,11 @@ __PAINT__
 __VARIANT__
 __ART__
 __CASE_ART__
+__PAGE_ART__
+__REPAIR_ART__
 __ICONS__
 __LENS__
+__REPAIRS__
 'use strict';
 (function(){
 'use strict';
@@ -236,7 +251,8 @@ const $=s=>document.querySelector(s), el=(tag,cl='',txt='')=>{
  if(cl)node.className=cl;
  node.textContent=txt;return node
 };
-const {films,stages,concepts,cases:questions}=JSON.parse($('#data').textContent);
+const {films,stages,concepts,cases:questions,fixes}=JSON.parse($('#data').textContent);
+window.RouteMistakes=fixes;
 const player=$('video'),menu=$('#courses'),nav=$('#select'),subtitleList=$('#subtitleList'),dialog=$('#dialog');
 const ids=new Map(films.map((f,i)=>[f.id,i]));
 const stagesById=new Map(stages.map(s=>[s.id,s]));
@@ -272,6 +288,19 @@ state.clips=sequence.read(state.clips);
 const clipOpts={sequence,main:$('#lensPage'),icon,btn,esc,join,href,clock,pad,stages:allStages,films:allFilms,searchText:norm};
 const lens=RouteLens.init({...clipOpts,rows:concepts,terms:words});
 const cases=RouteLens.init({...clipOpts,rows:questions,cases:true});
+const remedy=RouteRemedy.init({dialog:$('#remedy'),esc,join,icon,clock,
+ before:()=>{player.pause();variant?.pause()},
+ related:code=>{
+   const [base,rows]=({m:['concept',concepts],c:['case',questions]})[code[0]]||[];
+   const row=rows?.find(item=>+item.key===+code.slice(1));
+   return row&&{href:'#'+base+'/'+row.key,title:row.film.title}
+ },
+ retry:k=>{
+   const variant=k.startsWith('v/');
+   $(variant?'#changeQuestion [data-retry-variant]':'#retry').click();
+   $(variant?'#changeQuestion':'#quiz').scrollIntoView({block:'center'})
+ }
+});
 function closeLens(){
  if(screening.hidden)return;
  lens.destroy();cases.destroy();screening.hidden=true;library.hidden=false;
@@ -378,6 +407,7 @@ function exercise(f){
        v.onclick=null;v.setAttribute('aria-disabled','true')
     }
     explain.append(el('div','',(right?'答对了。':'参考选项为 '+String.fromCharCode(65+t.answer)+'。')+t.why));
+    if(!right)explain.insertAdjacentHTML('beforeend',remedy.entry('e/'+f.id,t,j));
     if(codes.has(t.key)){
       const a=el('a','','回看 '+t.key+' 的讲解　→');a.href='#unit/'+t.key;explain.append(a)
     }
@@ -452,6 +482,7 @@ function attempt(){
 }
 function go(id,at,play=false,focus=false){
  if(!ids.has(id))return;
+ remedy.close(false);
  const revisit=!screening.hidden&&current?.id===id&&at==null;
  closeLens();
  if(location.hash)try{history.replaceState(null,'',location.href.split('#')[0])}catch(_){}
@@ -492,6 +523,7 @@ function go(id,at,play=false,focus=false){
 function change(f,retry=false){
  variant?.destroy();
  variant=RouteVariant.attach($('#changeQuestion'),{q:f.variant,pick:state.transfers[f.id],retry,
+    correction:pick=>remedy.entry('v/'+f.id,f.variant,pick),
     onPick:pick=>{state.transfers[f.id]=pick;persist()},
     onPlay:()=>{if(!player.paused)player.pause()},
     onBack:()=>{const point=codes.get(f.variant.key);if(point)go(...point,true,true)}
@@ -506,6 +538,7 @@ function destination(hash){
  return null
 }
 function route(start=false){
+ remedy.close(false);
  if(openLens(location.hash))return;
  closeLens();
  const target=destination(location.hash);
@@ -531,6 +564,11 @@ $('#prev').onclick=()=>toFilm(index-1);$('#next').onclick=()=>toFilm(index+1);
 window.addEventListener('hashchange',()=>route(false));
 document.addEventListener('click',e=>{
  if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+ const fix=e.target.closest('[data-fix]');
+ if(fix&&current){
+   const isV=fix.dataset.fix.startsWith('v/');
+   remedy.show(fix,isV?current.variant:current.exam,isV?state.transfers[current.id]:+fix.dataset.pick);return
+ }
  const a=e.target.closest('a');if(!a)return;
  const href=a.getAttribute('href');if(!href?.startsWith('#'))return;
  if(openLens(href)){e.preventDefault();return}
@@ -544,7 +582,7 @@ document.addEventListener('click',e=>{
 player.addEventListener('timeupdate',()=>{marker();remember()});
 player.addEventListener('pause',()=>remember(true));
 player.addEventListener('play',()=>{variant?.pause();$('#playNote').textContent=memory?'':'进度仅本次有效'});
-window.addEventListener('pagehide',()=>{lens.pause();cases.pause();variant?.pause();remember(true)});
+window.addEventListener('pagehide',()=>{remedy.close(false);lens.pause();cases.pause();variant?.pause();remember(true)});
 player.addEventListener('ended',()=>{
  if(!current)return;
  state.hits[current.id]=true;state.positions[current.id]=0;state.last=current.id;persist();stageNav(current.stage);
@@ -588,7 +626,7 @@ function search(){
 $('#find').onclick=()=>{lens.pause();cases.pause();variant?.pause();dialog.showModal();query.focus();query.select();search()};
 $('#close').onclick=()=>dialog.close();query.oninput=search;
 document.addEventListener('keydown',e=>{
- if(e.key==='/'&&!dialog.open&&!e.target.closest?.('input,textarea,select,[contenteditable]')){e.preventDefault();$('#find').click()}
+ if(e.key==='/'&&!dialog.open&&!remedy.isOpen()&&!e.target.closest?.('input,textarea,select,[contenteditable]')){e.preventDefault();$('#find').click()}
 });
 route(true);
 })();

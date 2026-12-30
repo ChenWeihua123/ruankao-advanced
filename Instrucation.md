@@ -9,6 +9,8 @@
 | 用途 | 文件或入口 | 内容 |
 | --- | --- | --- |
 | 在线顺序学习 | [项目课](https://zhixu-pm-route.lattercroft2.chatgpt.site/) | [先导片](https://zhixu-pm-route.lattercroft2.chatgpt.site/#welcome)、75 集主线、1 集选修、实作和可导出的个人进度 |
+| [按顺序学](https://zhixu-pm-route.lattercroft2.chatgpt.site/#learn) | 网页或离线课堂的首页 | 从最早缺少的正课、课后两题或阶段实作继续。直接点“继续第几集”可续播 |
+| [错题复习](https://zhixu-pm-route.lattercroft2.chatgpt.site/#mine/wrong) | 581 道选择题，每个错项各有一段补讲 | 先看所选答案的问题，跟着条件推导，再回原题重答。影片包内的课后两题也有补讲 |
 | 离线课堂 | `exports/小约的项目课-离线课堂.zip` | 全部解压后打开 `index.html`，动画、练习和语音均可在本地运行 |
 | 已导出的影片 | `exports/小约的项目课/视频/` | 先导片为 `00.mp4`，再按集号查找 `01.mp4` 至 `76.mp4`。字幕在[字幕目录](信息系统项目管理师/小约的项目课/字幕/) |
 | 按阶段取用 | `exports/分阶段视频/` | 10 个独立压缩包，先导片随第一阶段、选修随第十阶段提供 |
@@ -17,6 +19,7 @@
 | 概念辨析 | `exports/小约的项目课-概念辨析.zip` | 189 段无声字幕短片合为十部影片，可按术语、编号、算式定位。离线课堂也含全部短片 |
 | 再问一步 | `exports/小约的项目课-再问一步.zip` | 191 段推演合为十部无声字幕影片。可按问题、教材编号与印刷页定位，逐段试答并核对 |
 | 按页推演 | [788 段动画](https://zhixu-pm-route.lattercroft2.chatgpt.site/#pages) | 第 4 版正文逐页配题，按需选看。离线课堂直接进入，全套视频包中打开 `按页推演.html`。使用浏览器实时播放 |
+| 按页推演视频 | `exports/小约的项目课-按页推演.zip` | 74 部无声 MP4 和同名 SRT。书中页码和正课回看位置在“页码与时间.tsv”中，打开本包 `index.html` 可从问题选播 |
 | 49 个过程贯通练习 | [一笔超时预约](https://zhixu-pm-route.lattercroft2.chatgpt.site/#relay) | 可在离线课堂逐段做决定，或解压全套视频包打开 `贯通练习.html` 及其中的 MP4 |
 | 打印和勾选 | [44 页 PDF](web/route/workbook.pdf) | 试题和解答分开，带片内时间、二维码和课堂链接 |
 

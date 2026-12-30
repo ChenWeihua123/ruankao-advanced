@@ -35,6 +35,45 @@ function openPage(html,hash='',existing=null,local=false){
  w.eval(all('script').at(-1).textContent);
  return {w,d,$,all,v,errors,films,stages,close:()=>{assert.deepEqual(errors,[]);w.close()},key,event}
 }
+function corrections(page,complete=false){
+ const {w,d,$,all,v,key,films}=page;
+ assert.equal(Object.keys(w.RouteMistakes).length,films.length*2);
+ assert.equal(all('#remedy').length,1);
+ const count=complete?films.length:1;
+ for(let i=0;i<count;i++){
+   if(i)$('#next').click();
+   const f=films[i];
+   for(const [base,q,options]of [['e/',f.exam,'#choices button'],['v/',f.variant,'.varyOption']]){
+     const k=base+f.id;
+     for(const j of [0,1,2]){
+       if(j===q.answer)continue;
+       const picked=w.RouteMistakes[k].hints[j];
+       assert(picked);all(options)[j].click();
+       assert($('.fixNote').textContent.includes(picked.text));v.play();
+       const t=v.currentTime;
+       const b=$('[data-fix="'+k+'"]');
+       assert.equal(+b.dataset.pick,j);
+       b.click();assert(v.paused);
+       assert($('#remedy').open);assert.equal($('#fixTitle').textContent,picked.film.title);
+       assert.equal($('#remedy .fixQuestion').textContent,q.question);
+       const more=$('#remedy .fixFurther');
+       if(more){
+         const [type,id]=more.hash.slice(1).split('/');
+         const table=JSON.parse($('#data').textContent)[type==='concept'?'concepts':'cases'];
+         assert(table.some(r=>r.key===id&&r.film.id===f.id))
+       }
+       $('#remedy [data-case-figure]').click();
+       assert.equal($('#remedy .lensStart').textContent,'继续');
+       const previous=w.localStorage.getItem(key);
+       $('#remedy .fixRetry').click();
+       assert(!$('#remedy').open);assert.equal(v.currentTime,t);
+       assert(!$('.fixNote'));assert.equal(w.localStorage.getItem(key),previous);
+       assert.equal(d.activeElement,all(options)[0])
+     }
+     all(options)[q.answer].click();assert(!$('.fixNote'))
+   }
+ }
+}
 function sequenceTest(html){
  const t=openPage(html,'#film/01/19'),{w,d,$,all,v,key,films}=t;
  const links=['#concept/001','#concept/002','#case/001','#case/002'];
@@ -215,6 +254,12 @@ function pageTest(){
  console.log('单文件按页推演通过。按页、章、集找题，正课锚点、三步动画、解释、观看记录与受限存储正常。')
 }
 function run(){
+ if(process.argv.includes('--repairs')){
+   for(const id of ['FILMS','stage_films(1)','stage_films(10)']){
+     const page=openPage(generated(id));corrections(page,id==='FILMS');page.close()
+   }
+   console.log('离线合集中两道课后题的 304 个补讲分支及首尾阶段包已通过。');return
+ }
  const html=generated('FILMS'),{w,$,all,v,films,stages,close,key,event}=openPage(html);
  assert($('a[href="贯通练习.html"]'));
  assert($('a[href="按页推演.html"]'));
@@ -308,6 +353,7 @@ function run(){
   assert.equal(stages.length,i<10?1:2);
   assert.equal($('#name').textContent,'第 '+films[0].id+' 集　'+films[0].title);
   assert($('#prev').disabled);
+  corrections(subset);
   $('header a[href="#concepts"]').click();
   assert.equal(subset.all('#conceptStage option').length,stages.length+1);
   const micro=subset.all('#lensPage .conceptRow');
@@ -328,6 +374,6 @@ function run(){
  assert.deepEqual(merged,films.map(f=>f.id));assert.deepEqual(segments,Array.from({length:189},(_,i)=>"#concept/"+String(i+1).padStart(3,"0")));
  console.log('本地影片目录通过 76 集、509 个章节、9,039 条字幕、189 段辨析、191 段追问、537 个术语与十个阶段包的路由、选集、答题、续看和检索检查。')
 }
-if(!process.argv.includes('--pages'))relayTest();
-if(!process.argv.includes('--relay'))pageTest();
+if(!process.argv.includes('--pages')&&!process.argv.includes('--repairs'))relayTest();
+if(!process.argv.includes('--relay')&&!process.argv.includes('--repairs'))pageTest();
 if(!process.argv.includes('--relay')&&!process.argv.includes('--pages'))run();

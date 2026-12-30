@@ -24,6 +24,12 @@
 
 第 4 版的 24 章含 144 节、398 个三级子节。有子节的节按子节计，没有子节的节按整节计，共 402 个正文学习项。另计 24 组章末习题、3 项大纲补充、导入和毕业推演 4 段，共 433 段。每集再有一个结尾全景，MP4 内共 509 个章节标记。索引中的页码均为正文印刷页码。课程是讲解、举例与演练，材料不含教材扫描页。
 
+## 顺序学习
+
+首页保留直接续看，另可从 [按顺序学](../../web/route/index.html#learn) 查看当前进度。每集分为观看、本集一问、换个条件，每个阶段再做一份实作。未观看、两题中的第一项未完成、实作未完成依次给出建议。选修、随堂题、短片单独记录。仅在提交新答案后更新正确性，导入时按当前题库重新验证。
+
+`node tools/route/testweb.cjs --learn --full` 逐个验证 235 个断点，另查跳集、旧记录恢复、看完后订正与完成。没有 Canvas 或 Path2D 的播放器会按同一条时间线逐帧绘制 SVG。
+
 ## 使用已有发布数据
 
 下面的命令都从仓库根目录执行。静态课堂不依赖 Node.js。开发和测试需要 Node.js 20 以上、npm、Python 3.11 以上，影片生产还需要带 libx264 的 FFmpeg、ffprobe、Noto Sans CJK Regular 和 Bold。制作字体时使用 Python 的 fonttools，脚本读取 Debian 系统字体目录。
@@ -128,6 +134,24 @@ python3 -B tools/route/package.py cases --check
 
 [独立复算](testcases.cjs)覆盖现金流、赶工、挣值、运输、指派、资源分配和决策等例题。第四版第 639 页现金流题同时标注参考选项 A 与根据表中数值求得的约 25.79%。独立短片的练习与说明随离线目录提供，纯 MP4 不记录答题结果。
 
+## 错题补讲
+
+76 道本集一问、76 道换条件练习和 429 道随堂题一共有 581 题。每题有两个错项，分别对应一段动画。答错后先解释这次误选，再让学员回到题设核对一个条件，看图推导之后才把正确判断带回原题。每段 23–37 秒，重答才改变答题记录。574 题另有同集的概念、案例或按页推演可继续看。
+
+[错项对照](mistakes.txt)按题号和选项全文匹配个人选择，[分镜](repair.txt)分别定义两种误区、查证动作、判断、结论和图解数据，[查证与结论](challenge.txt)写明先查什么、如何推导。更改选项或答案后要重新核对这三处。执行 `node tools/route/mistakes.cjs` 生成 `web/route/mistakes.js`，同时验证关联短片属于同一集。
+
+[图解](../../web/route/repair-art.js)与主课使用相同角色和运镜。短片按实际错项即时绘制，无声、带字幕和逐步文字。离线课堂收录全部分支，MP4 合集和分阶段的 `index.html` 只嵌入各自所含课后两题的补讲，供直接解压播放。另列的 MP4、时长和集数不含这些交互短片。
+
+```bash
+node tools/route/testmistakes.cjs
+node tools/route/proof-repairs.cjs --check
+node tools/route/proof-repairs.cjs e/01 e/01:1 v/60 u/21.2.7
+node tools/route/testweb.cjs --repair --full
+node tools/route/testoffline.cjs --repairs
+```
+
+按题号选取分镜，后缀 `:1` 选第二个错项。测试会查错项、正确选项、字幕时序、数值画面、同集回看和本地记录。`--full` 会打开所有分支，默认网页测试抽查首尾及中间场景。
+
 ## 按页推演
 
 第 4 版正文的 788 道页内问题中，每道都有对应的提问、三个连续动作与一个全景。按课序合计 785,194 帧、9 小时 5 分 16 秒。网页与离线课堂均实时绘制，完整视频包单独提供 `按页推演.html`。动画可选择在同一集内连播。页码和小节号合并为稳定的定位键，用于进度、讲义、讲解及检索跳转。单段查看、跟着原顺序继续和复习某一章都可从目录进入。
@@ -219,6 +243,7 @@ node tools/route/concepts.cjs
 node tools/route/cases.cjs
 node tools/route/handoff.cjs
 node tools/route/pages.cjs
+node tools/route/mistakes.cjs
 node tools/route/assets.cjs
 node tools/route/guide.cjs
 npm --prefix tools run test:route

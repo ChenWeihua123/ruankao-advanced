@@ -26,7 +26,16 @@ function build({film,box,prefs,icon,onTick,onFinish,onPref,onMarker,initial=0,au
   function safe(s){return String(s).replace(/[<>&"]/g,'')}
   const find=s=>$(s,box),v=k=>find('[data-v="'+k+'"]');
   const video=find('.screen'),canvas=find('canvas'),tap=find('.tap'),audio=find('audio'),seek=find('input'),rate=find('select');
-  const ctx=canvas.getContext('2d',{alpha:false}),paint=TicketMovie.painter(ctx,Path2D,false,welcome?window.RouteWelcomeArt:null);
+  // 没有 Canvas 或 Path2D 时仍用原分镜逐帧画 SVG，并保持同一条音频和字幕时间线。
+  let ctx=null;
+  if(typeof window.Path2D==='function')try{ctx=canvas.getContext('2d',{alpha:false})}catch{}
+  const paint=TicketMovie.painter(ctx,window.Path2D,false,welcome?window.RouteWelcomeArt:null);
+  const surface=ctx?canvas:document.createElement('div');
+  if(!ctx){
+    surface.className='vectorSurface';surface.setAttribute('role','img');
+    surface.setAttribute('aria-label',canvas.getAttribute('aria-label'));
+    canvas.replaceWith(surface)
+  }
   const signal=new AbortController();
   const bind=(el,ev,fn)=>el.addEventListener(ev,fn,{signal:signal.signal});
   let playing=false,wants=auto,lost=false,dragging=false,dragPlay=false,raf=0,ignore=false,ended=false;
@@ -63,9 +72,10 @@ function build({film,box,prefs,icon,onTick,onFinish,onPref,onMarker,initial=0,au
     pos=clamp(pos,0,d);
     const cf=Math.floor(pos*24);
     if(force||lastPaint!==cf){
-      const compact=canvas.clientWidth>0&&canvas.clientWidth<600;
+      const compact=surface.clientWidth>0&&surface.clientWidth<600;
       find('.currentCaption').hidden=!compact||!captions;
-      paint.draw(film,pos,{captions:captions&&!compact,quality:1,paused:!playing||dragging});
+      const frame=paint.draw(film,pos,{captions:captions&&!compact,quality:1,paused:!playing||dragging});
+      if(!ctx)surface.innerHTML=frame;
       lastPaint=cf;
     }
     const ts=Math.floor(pos*4),cc=cue(pos);
@@ -111,7 +121,7 @@ function build({film,box,prefs,icon,onTick,onFinish,onPref,onMarker,initial=0,au
       }
     }
     if(stale||op!==serial||!wants)return;
-    playing=true;origin=performance.now();base=pos;refresh();
+    playing=true;origin=performance.now();base=pos;refresh();draw(true);
     cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)
   }
   function fallback(){
@@ -194,7 +204,7 @@ function build({film,box,prefs,icon,onTick,onFinish,onPref,onMarker,initial=0,au
     if(e.key==='Escape'&&video.classList.contains('expanded'))full()
   });
   const observer=window.ResizeObserver?new ResizeObserver(()=>{if(!stale)draw(true)}):null;
-  observer?.observe(canvas);
+  observer?.observe(surface);
   audio.muted=!!prefs.muted;setRate(speed);refresh();draw(true);load();
   if(auto)start();
   return {play:start,pause,seek:seekTo,position:()=>pos,isPlaying:()=>playing,redraw:()=>draw(true),destroy(){

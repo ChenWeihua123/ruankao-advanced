@@ -96,10 +96,11 @@ function player({main,icon,esc,join,clock}){
   }
   function mount({r,art,complete,target,auto=false}){
     const f=r.film,n=f.nodes[0];
-    const rail=$('.lensQueue'),item=$('[aria-current]',rail);
+    const rail=$('.lensQueue'),item=rail?.querySelector('[aria-current]');
     if(rail&&item&&rail.scrollHeight>rail.clientHeight)rail.scrollTop+=item.getBoundingClientRect().top-rail.getBoundingClientRect().top-.4*rail.clientHeight;
-    const box=$('.lensScreen'),canvas=$('canvas',box),ctx=canvas.getContext('2d',{alpha:false});
-    const painter=ctx&&typeof window.Path2D==='function'?TicketMovie.painter(ctx,window.Path2D,false,art):null;
+    const box=$('.lensScreen'),canvas=$('canvas',box);
+    let ctx;try{ctx=canvas.getContext('2d',{alpha:false})}catch{}
+    const painter=ctx&&typeof window.Path2D==='function'&&window.TicketMovie?.painter?TicketMovie.painter(ctx,window.Path2D,false,art):null;
     const controls=$('.lensControls'),start=$('.lensStart'),range=$('input',controls),label=$('time',controls),speed=$('select',controls);
     const cap=$('.lensCap'),capHead=$('b',cap),capLine=$('span',cap),expand=$('.lensExpand');
     const nav=all('.lensStops button'),paragraphs=all('.conceptExplanation');
@@ -180,8 +181,10 @@ function player({main,icon,esc,join,clock}){
       else local(true)
     }
     function keydown(e){
-      if(e.key==='Escape'&&box.classList.contains('inWindow')&&!document.querySelector('dialog[open]')){local(false);e.preventDefault();return}
-      if(e.metaKey||e.altKey||e.ctrlKey||e.defaultPrevented||e.target.closest?.('button,input,select,textarea,summary,a,[contenteditable]')||document.querySelector('dialog[open]'))return;
+      const dialog=document.querySelector('dialog[open]');
+      if(dialog&&!dialog.contains(box))return;
+      if(e.key==='Escape'&&box.classList.contains('inWindow')){local(false);e.preventDefault();return}
+      if(e.metaKey||e.altKey||e.ctrlKey||e.defaultPrevented||e.target.closest?.('button,input,select,textarea,summary,a,[contenteditable]'))return;
       switch(e.key.toLowerCase()){
         case ' ':case 'k':toggle();break;
         case 'arrowleft':seek(now-5,playing);break;

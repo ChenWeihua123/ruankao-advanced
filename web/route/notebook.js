@@ -53,7 +53,7 @@ function documentText(book,base){
   }
   return md.join('\n');
 }
-function init({main,book,save,icon,btn,esc,join,href,bar,heading,stages,films,unit,clock,pad,toast}){
+function init({main,book,save,icon,btn,esc,join,href,bar,heading,stages,films,unit,clock,pad,afterWork}){
   const pieces=n=>films.filter(f=>f.stage===n);
   const progress=n=>book()[n]||blank();
   const url=n=>'#practice/'+n;
@@ -102,13 +102,19 @@ function init({main,book,save,icon,btn,esc,join,href,bar,heading,stages,films,un
       '<div id="deskReview" hidden><h3 tabindex="-1" id="feedback" role="status"></h3><h2>对照参考文稿</h2><p>'+esc(t.model)+'</p><p class="muted">逐条对照自己的记录，勾选已写清的部分。文字由你自评。</p>'+
       '<div class="rubric">'+join(t.rubric,(s,i)=>'<label><input type="checkbox" name="rubric'+i+'" '+(r.checked[i]?'checked':'')+'><span>'+esc(s)+'</span></label>')+'</div>'+
       '<details><summary>'+esc(t.transfer)+'</summary><p>'+esc(t.note)+'</p></details><div class="line">'+btn('#practice','全部实作','notebook-pen')+'<button type="button" class="btn" id="downloadDesk">'+icon('download')+'导出手册</button></div></div></form></div>'+
-      '<nav class="stageNext" aria-label="下一步">'+btn('#review/'+n,'查看复习清单','list-checks')+btn('#film/'+pad(next),n===10?'选学 · 职业判断与英语':'进入第 '+pad(next)+' 集','arrow-right','primary')+'</nav>';
+      '<nav class="stageNext" aria-label="下一步">'+btn('#review/'+n,'查看复习清单','list-checks')+'<span id="deskContinue"></span></nav>';
     const query=s=>main.querySelector(s),form=query('.workForm');
+    let previous;
     const setProgress=()=>{
       const ok=done(t,r),filled=r.values.filter(v=>v?.trim()).length;
       query('#deskState').textContent=ok?'本阶段实作已完成':'已作答 '+filled+' / '+t.checks.length+' 题';
       query('#deskNote').textContent=ok?'已保存到三馆实作手册。':!r.review?'做完判断，写一段说明，再展开解法。':'核对正确答案，补全说明后逐项自评。';
       query('.deskProgress').classList.toggle('complete',ok);
+      if(previous!==ok){
+        query('#deskContinue').innerHTML=ok&&afterWork?afterWork():
+          btn('#film/'+pad(next),n===10?'选学 · 职业判断与英语':'进入第 '+pad(next)+' 集','arrow-right','primary');
+        previous=ok
+      }
       if(r.review)query('#feedback').textContent='答对 '+t.checks.filter((q,i)=>passes(q,r.values[i])).length+' / '+t.checks.length+' 题 · 要点自评 '+r.checked.filter(Boolean).length+' / 3';
     };
     const feedback=()=>{

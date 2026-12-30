@@ -156,7 +156,7 @@ function summary(rows){
   const withProps=rows.map(r=>r.film.nodes[0].steps.filter(s=>s.drawing).length);
   return {questions:rows.length,actions:rows.length*3,visuals:withProps.filter(n=>n>0).length,props:withProps.reduce((a,b)=>a+b,0),frames,seconds:frames/fps,cues:rows.reduce((n,r)=>n+r.film.subs.length,0)}
 }
-module.exports={records,scene,props,compile,summary,cues,split,visible,screen,fps,source,target};
+module.exports={records,scene,props,compile,summary,cues,split,visible,screen,fps,source,target,tag};
 if(require.main===module){
   const data=records(),opts=process.argv.slice(2);
   if(opts[0]==='outline'){
