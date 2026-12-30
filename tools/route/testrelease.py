@@ -4,6 +4,7 @@ from hashlib import sha256
 from io import StringIO
 from pathlib import Path
 import sys
+import start
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -95,6 +96,22 @@ class Shipment(unittest.TestCase):
         self.assertIn('符号链接', self.command('--route-packages', '--source', self.source, '--copy')[1])
         with self.assertRaises(ValueError):
             media.checked_path(self.target, '../escape.mp4')
+
+    def test_entry(self):
+        files={'index.html','workbook.pdf'}
+        video=files|{'动手推演.html','按顺序看全套.html','分步精讲.html','按页推演.html','章末解题.html','贯通练习.html','全套影片时间表.tsv'}
+        library={start.TITLE+'/'+v for v in video}|{start.CHECKSUM}|set(self.packs)
+        sizes=[{'path':p,'bytes':123456789}for p in self.packs]
+        for mode,items,count in [('web',files,211),('video',video,189),('library',library,209)]:
+            page=start.build(INDEX,WEB,mode,sizes if mode=='library' else None)
+            self.assertEqual(start.check(page,items,mode),count)
+            for broken in ['<script></script>','<a href="../index.html">','<a href="#absent">']:
+                with self.assertRaises(AssertionError):
+                    start.check(page+broken.encode('utf-8'),items,mode)
+            with self.assertRaises(AssertionError):
+                start.check(page,{p for p in items if not p.endswith('workbook.pdf')},mode)
+        with self.assertRaises(AssertionError):
+            start.build(INDEX,WEB,'library',sizes[:-1])
 
     def test_verified(self):
         path = self.target / self.video[0]

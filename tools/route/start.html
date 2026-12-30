@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7fafc">
+<title>小约的项目课 · __KIND__</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.75 "Noto Sans CJK SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#202e49;background:#f7fafc;scroll-padding-top:22px}
+body,h1,h2,h3,p,ol,ul{margin:0}
+body{padding:0 24px 50px}
+main,body>header,footer{max-width:1120px;margin:auto}
+a{text-decoration:none;color:#115ca6}
+a:hover,a:focus-visible{text-decoration:underline;text-underline-offset:.2em}
+a:focus-visible,summary:focus-visible{outline:3px solid #1165ae;outline-offset:3px;border-radius:4px}
+ul,ol{padding:0;list-style:none}
+img{display:block;max-width:100%;height:auto}
+nav,.row,body>header,.actions,.meta,.pages,.download,.task{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px}
+body>header{justify-content:space-between;padding:22px 0;font-size:14px}
+.brand{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:650}
+.brand img{width:32px}
+.brand span{color:#52677f;border-left:1px solid #cbd9e5;padding-left:12px;margin-left:4px;font-weight:500}
+.cover{display:grid;align-items:center;grid-template-columns:1fr 1.02fr;overflow:hidden;border-radius:26px;background:#def1fa}
+.copy{padding:36px 0 36px 38px;position:relative}
+.scene{width:100%;aspect-ratio:16/9;align-self:center}
+.kicker{color:#226193;font-weight:700;letter-spacing:.08em;font-size:14px}
+h1{font-size:clamp(35px,4.5vw,54px);letter-spacing:-.035em;line-height:1.3;margin:8px 0 13px}
+.intro{font-size:17px;max-width:26em}
+.actions{margin-top:22px;font-weight:600;gap:12px 18px;font-size:15px}
+.primary{border-radius:13px;background:#1267b5;color:white;padding:12px 19px;display:inline-flex;gap:9px;align-items:center}
+.primary::before{content:"";width:0;height:0;border:6px solid transparent;border-left:10px solid white;border-right-width:0}
+.primary:hover{background:#0c559a}
+aside{padding:22px 24px;border:1px solid #dce6ef;background:white;border-radius:18px;margin-top:16px}
+aside h2{margin-bottom:6px;font-size:18px}
+aside p,.desc,.lesson small,.meta,.hint,.summary,footer,.byline{font-size:14px;color:#4e6179}
+aside p+p{margin-top:5px}
+aside .row{margin-top:9px;font-size:14px;font-weight:600}
+h2{font-size:25px;line-height:1.5}
+.section{margin-top:40px}
+.desc{font-size:15px;margin:5px 0 18px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+.stage{background:white;border:1px solid #dce6ef;border-radius:19px;display:flex;flex-direction:column;overflow:hidden}
+.stage .row{justify-content:space-between;align-items:flex-start;flex-wrap:nowrap;gap:12px}
+.stage .row>div{padding:19px 0 0 22px}
+.stage .row img{width:32%;min-width:118px;max-width:172px;border-bottom-left-radius:18px}
+.meta{font-size:13px;line-height:1.6;gap:4px 12px}
+.meta b{color:#165f9c}
+h3{margin:4px 0 3px;font-size:19px;line-height:1.5}
+.goal{margin:10px 22px 14px;font-size:15px;flex:1;line-height:1.7}
+.task{justify-content:space-between;gap:4px 12px;margin:0 20px 14px;padding:10px 12px;line-height:1.7;font-size:14px;background:#edf8f3;border-radius:12px}
+.task a{color:#176658;font-weight:650}
+.task a:last-child{font-size:13px}
+.task a:only-child{font-size:14px}
+details{border-top:1px solid #e4ebf1}
+summary{padding:12px 22px;cursor:pointer;color:#195e9f;font-size:14px;font-weight:620}
+summary:hover{background:#f1f7fc}
+summary:focus-visible{outline-offset:-4px}
+.lessons{padding:0 21px 11px}
+.lesson{display:grid;grid-template-columns:26px 1fr auto;gap:9px;align-items:center;padding:10px 0;font-size:14px;line-height:1.65;border-top:1px solid #ebf0f6}
+.lesson b,.lesson time{font-variant-numeric:tabular-nums;font-size:13px;color:#526882;font-weight:500}
+.lesson small{display:block;font-size:13px;margin-top:2px}
+.plus{margin-top:16px;display:flex;gap:10px 20px;flex-wrap:wrap;justify-content:space-between;background:#fff5d9;padding:17px 20px;border-radius:15px;font-size:15px}
+.chapters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.chapters li{background:white;border:1px solid #dce6ef;padding:13px 16px;border-radius:13px}
+.chapters b,.chapters strong{font-size:15px}
+.chapters b{margin-right:9px;color:#176658;font-variant-numeric:tabular-nums}
+.pages{font-size:14px;gap:6px 15px;margin-top:5px}
+.byline{display:block;font-size:13px}
+.download{justify-content:space-between;flex-wrap:nowrap;padding:11px 18px;gap:6px 20px}
+.download+.download{border-top:1px solid #e3ebf2}
+.download span{min-width:0}
+.download small{color:#526882;font-size:14px;display:block}
+.download strong{display:inline-block;font-size:14px;white-space:nowrap}
+.packages{border-radius:16px;border:1px solid #dce6ef;background:#fff;overflow:hidden}
+.packages details{margin-top:7px}
+footer{border-top:1px solid #dce6ef;padding:20px 0;margin-top:32px}
+footer p+p{margin-top:8px}
+@media(max-width:920px){
+ .chapters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .copy{padding:25px 4px 25px 24px}
+ .actions{gap:10px 13px}
+ .intro{font-size:16px}
+ .stage .row img{width:28%}
+ .stage .row>div{padding:16px 0 0 17px}
+ .goal{margin:10px 17px 14px}.task{margin:0 16px 13px}
+ .stage h3{font-size:17px}
+}
+@media(max-width:750px){
+ .cover,.cards{grid-template-columns:1fr}
+ .scene{order:-1}
+ .cover{border-radius:20px}
+ .copy{padding:20px 22px 25px}
+ .intro{max-width:32em}
+ .stage .row img{width:32%}
+ body>header{padding:16px 0;gap:8px 20px}
+ body{padding:0 14px 38px}
+ .section{margin-top:30px}
+ h2{font-size:22px}
+ nav{gap:16px}
+ .download{align-items:flex-start;padding:12px 15px;font-size:15px}
+ .download small{font-size:13px}
+ aside{padding:18px}
+}
+@media(max-width:540px){
+ .chapters{grid-template-columns:1fr}
+ .chapters li{padding:11px 15px}
+ .pages{gap:6px 18px}
+ .stage .row img{min-width:96px}
+ .actions{font-size:14px}
+ .actions .primary{padding:11px 14px}
+ .copy{padding:17px}
+ .intro{font-size:15px}
+ .goal,.plus{font-size:14px}
+ .download{gap:6px 9px}
+ .meta{gap:3px 8px}
+}
+@media print{
+ body{background:white;padding:0}
+ nav,.actions,aside,.scene,.stage .row img,details,#packs,footer a,.pages,.plus .row{display:none}
+ .cover,.copy{display:block;padding:0;background:none}
+ .intro{max-width:none}
+ h1{font-size:25pt}
+ .section{margin-top:17px}
+ .stage,.chapters li,.plus{break-inside:avoid}
+ .task{padding:0}
+ .chapters{grid-template-columns:repeat(3,1fr)}
+ .cards{grid-template-columns:repeat(2,1fr)}
+ a{color:inherit}
+}
+</style>
+</head>
+<body id="top">
+<header><div class="brand"><img src="__BRAND__" width="32" height="32" alt="">知序 <span>__KIND__</span></div>
+<nav aria-label="快速前往"><a href="#route">十个阶段</a><a href="#book">按章复习</a>__PACK_LINK__</nav></header>
+<main>
+<section class="cover">
+ <div class="copy"><p class="kicker">信息系统项目管理师 · 第 4 版</p>
+ <h1>小约的项目课</h1>
+ <p class="intro">三家图书馆共用一套预约系统，取书还要排队 20 分钟。给你 12 周，怎么把平均等候时间降到 5 分钟以内？</p>
+ <div class="actions">__ACTIONS__</div></div>
+ <img class="scene" src="__BANNER__" width="1536" height="864" alt="蓝色预约单小约在图书馆和送书车前挥手">
+</section>
+<aside>__FIRST__</aside>
+<section class="section" id="route">
+ <h2>沿着项目走完十个阶段</h2>
+ <p class="desc">先看第 01–75 集，正课共 __DURATION__。点阶段名从本阶段第一集开始。每集先猜结果，片尾再说出理由。学完一个阶段，交一份自己的判断。</p>
+ <ol class="cards">__STAGES__</ol>
+ __EXTRA__
+</section>
+<section class="section" id="book">
+ <h2>按教材 24 章复习</h2>
+ <p class="desc">同一章的知识可能分散在几集。先找想补的部分，学完标出的最后一集再做全章练习。先自己答，遇到不同结论再看解题过程。</p>
+ <ol class="chapters">__CHAPTERS__</ol>
+</section>
+__PACKS__
+</main>
+<footer>
+ <p>第 22 集开头和第 66 集 01:06 附近是倒计时练习，跟着画面和字幕先试算或判断。正课采用普通话合成语音，个别读音请对照字幕。配套短片用无声动画和字幕演示。</p>
+ <p>课程按《信息系统项目管理师教程》第 4 版编排。项目数据用于练习，法规、标准和考试要求请以适用的官方原文为准。保留解压后的目录结构，手册中的在线课堂链接和二维码需要联网及相应权限。</p>
+ <p><a href="#top">回到顶部 ↑</a></p>
+</footer>
+</body>
+</html>

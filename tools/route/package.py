@@ -1,5 +1,6 @@
 """生成无需服务器的离线课堂，以及配有片内检索和播放列表的 MP4 包。"""
 import argparse
+import start
 import csv
 from hashlib import sha256
 from io import StringIO
@@ -191,6 +192,7 @@ def info(online,films):
     text='小约的项目课   /   信息系统项目管理师   /   第 4 版学习路线\n\n'
     text+=f'本包包含第 {a} 至 {b} 集，共 {len(films)} 集。请将整个压缩包解压到本地文件夹，保持相对位置。\n'
     if films==FILMS:
+        text+='第一次学习，请打开 从这里开始.html。按十个阶段选择正课，或按教材章号回看精讲、逐页推演和解题。\n'
         text+='主线每集配一道可改条件的“动手推演”。先选答案，再看小约按条件演示。答完两组不同条件，可以比较两次结果。\n'
         if not online:
             text+='要依次学完全部影片，请打开 按顺序看全套.html。先导片、正课和 49 个过程练习由本包内的 MP4 播放，其余短片内置动画。\n'
@@ -247,6 +249,8 @@ def web_files():
     files.update(srt_files(FILMS))
     files['字幕/00.srt']=GUIDES/'字幕/00.srt'
     files[INFONAME]=info(True,FILMS)
+    files[start.ENTRY]=start.build(INDEX,WEB,'web')
+    start.check(files[start.ENTRY],files,'web')
     return files
 
 def timeline(f):
@@ -485,6 +489,8 @@ def projection(films):
         content['分步精讲.html']=detail_page()
         content['动手推演.html']=lab_page()
         content['章末解题.html']=exercise_page()
+        content[start.ENTRY]=start.build(INDEX,WEB,'video')
+        start.check(content[start.ENTRY],content,'video')
     return content
 
 def write_folder(content,check=False,folder=PRODUCT):

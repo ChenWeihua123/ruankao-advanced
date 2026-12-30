@@ -1,5 +1,6 @@
 """把交付用视频与压缩包逐项对回课表、时间线和验片结果，生成可独立核对的清单。"""
 import argparse
+import start
 import csv
 from io import StringIO
 import json
@@ -8,7 +9,7 @@ from pathlib import Path
 import re
 from zipfile import ZipFile
 
-from package import (FILMS, OUT, PRODUCT, NAME, ROOT, STAGES, CACHE, GUIDES,
+from package import (INDEX, WEB, FILMS, OUT, PRODUCT, NAME, ROOT, STAGES, CACHE, GUIDES,
                      checked_video, digest, drill_plan, short_plan, case_plan, CASES, film_data,
                      stage_films, voice, HASHES, hash_stream, RELAY, relay_plan, relay_page, study_page, detail_page, lab_page,
                      page_plan, page_assets, exercise_page, exercise_plan, exercise_assets, detail_plan, detail_assets, screening_files)
@@ -133,6 +134,11 @@ def packages(movies):
             for name,h in listing.items():
                 with bundle.open(name)as stream:
                     assert hash_stream(stream)==h,(zfile,name)
+            if len(ids)==76:
+                mode='web' if kind=='离线课堂' else 'video'
+                entry=start.build(INDEX,WEB,mode)
+                assert listing[start.ENTRY]==digest(entry)
+                start.check(entry,names,mode)
             mp4={}
             if welcome:assert listing['字幕/00.srt']==movies[0]['subtitle_sha256']
             if kind=='正课':
@@ -224,7 +230,9 @@ def main():
     archives=packages(content)
     reports=[(VIDEO,tsv(MOVIE_KEYS,content)),(PACKAGES,tsv(ZIP_KEYS,archives))]
     checks=''.join(f'{r["sha256"]}  {r["path"]}\n' for r in content+archives)
-    for name,src in reports+[(OUT/'交付校验码.sha256',checks)]:save(name,src,args.check)
+    entry=start.build(INDEX,WEB,'library',archives)
+    start.check(entry,{start.CHECKSUM}|{p.relative_to(OUT).as_posix() for p in OUT.rglob('*')if p.is_file()},'library')
+    for name,src in reports+[(OUT/start.CHECKSUM,checks),(OUT/start.ENTRY,entry.decode())]:save(name,src,args.check)
     print('核对了',len(content),'个视频和',len(archives),'个压缩包')
     print('画面',sum(r['frames']for r in content),'帧，检查',sum(r['compared']for r in content),'个时间点，字幕',sum(r['subtitles']for r in content),'条。')
 

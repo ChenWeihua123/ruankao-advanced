@@ -92,6 +92,7 @@ def main():
     required=['.gitignore','README.md','AGENTS.md','Instrucation.md','DEPLOYMENT.md','PROGRESS.md','ROADMAP.md',
               'docs/local-media.tsv','docs/local-production.tsv','docs/classroom-voice.tsv','docs/local-exports.tsv',
               'docs/route-voice.tsv','web/route/workbook.pdf','tools/route/package.py','tools/route/offline.html',
+              'tools/route/start.html','tools/route/start.py',
               'tools/route/README.md','tools/route/checkbook.py','tools/route/terms.cjs','tools/route/terms.txt',
               'tools/route/transfer.cjs','tools/route/changes.txt','tools/route/verify.cjs','tools/route/guide.cjs',
               'tools/route/concepts.cjs','tools/route/concepts.txt','tools/route/silent.cjs','tools/route/shorts.cjs',
