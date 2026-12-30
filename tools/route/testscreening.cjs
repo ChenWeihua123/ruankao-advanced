@@ -148,6 +148,39 @@ function control(){
  act('#todo');assert.equal(w.location.hash,'#concept/001');
  seek(212);const backup=read();close();return backup
 }
+async function delayedMedia(){
+ const {w,$,v,trigger,act,seek,go,tick,read,close}=open();
+ let cancel;
+ const regular=v.play;
+ v.play=function(){
+   regular.call(this);
+   return new Promise((resolve,reject)=>{cancel=reject})
+ };
+ act('#play');v.play=regular;
+ // 连续拖动会使浏览器取消上一轮的 play()，旧 Promise 会在新一轮开始后才报错。
+ seek(180);cancel(new w.DOMException('canceled','AbortError'));await Promise.resolve();
+ assert.equal($('#play').textContent,'暂停');tick(.5);assert.equal(+$('#seek').value,192);
+ v.pause();assert.equal($('#play').textContent,'继续');assert.equal(read().pos,192);
+ act('#play');tick(.5);assert.equal(+$('#seek').value,204);act('#play');
+ go('film/01');act('#auto');act('#useFiles');
+ v.load=function(){this.sec=0;this.r=0};
+ act('#play');tick(1200);assert.equal(w.location.hash,'#concept/001');
+ assert.equal($('#play').textContent,'载入中');
+ Object.defineProperty(w.document,'hidden',{value:true,configurable:true});
+ trigger(w.document,'visibilitychange');
+ v.r=1;trigger(v,'loadedmetadata');
+ assert(v.paused);assert.equal($('#play').textContent,'播放');
+ Object.defineProperty(w.document,'hidden',{value:false,configurable:true});
+ trigger(w.document,'visibilitychange');assert(v.paused);
+ act('#play');tick(2);assert.equal(+$('#seek').value,48);act('#play');
+ go('film/04');seek(576);assert.equal($('#play').textContent,'载入中');
+ v.r=1;trigger(v,'loadedmetadata');assert.equal(v.currentTime,24);assert(v.paused);
+ act('#play');tick(1200);assert.equal($('#play').textContent,'载入中');
+ seek(123);trigger(v,'error');assert.equal($('#play').textContent,'继续');assert.equal(read().pos,123);
+ assert(!$('#mode').textContent.includes('MP4'));
+ act('#play');tick(.5);assert.equal(+$('#seek').value,135);
+ close()
+}
 async function records(start){
  const {w,$,v,go,read,tick,act,close}=open({start,missing:s=>s.startsWith('../')});
  assert.equal(w.location.hash,'#'+start.key);assert.equal(+$('#seek').value,start.pos);
@@ -252,6 +285,8 @@ function drawing(full){
  if(process.argv.includes('--all-video')){sequence(true);return}
  if(process.argv.includes('--all-drawing')){drawing(true);return}
  if(process.argv.includes('--restricted')){restricted();console.log('本地存储受限通过。');return}
+ await delayedMedia();console.log('异步加载、切到后台、系统暂停和连续拖动通过。');
+ if(process.argv.includes('--delayed'))return;
  const sample=control();console.log('放映控制、判断暂停和连播通过。');
  await records(sample);console.log('放映记录通过。');
  restricted();console.log('本地存储受限通过。');sequence(false);drawing(false);

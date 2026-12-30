@@ -244,6 +244,7 @@ const tell=(s='',problem=false)=>{$('#msg').textContent=s;$('#msg').classList.to
 const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/\s/g,'');
 let current,ix=0,mode='video',pos=0,job=0,token=0,stamp=0,oldCue=-2,lastSave=0;
 let playing=false,held=false,answered=false,ready=false,ended=false,moving=false;
+let playAttempt=0,queuePlay=false;
 let graphics=null,lastPaint=-1,lastTranscript=null,searchCache=null,baseNote='';
 let seen=new Set(),resume=null;
 function validate(s){
@@ -458,7 +459,7 @@ function state(){
  $('#sound').setAttribute('aria-pressed',String(video.muted));
 }
 function stop(){
- playing=false;
+ playAttempt++;queuePlay=false;playing=false;
  cancelAnimationFrame(job);
  if(!video.paused)video.pause();
  lastPaint=-1;
@@ -537,9 +538,10 @@ function play(){
  if(mode==='video'){
    video.playbackRate=speed();
    setVideo();
-   const promise=video.play();
+   // 快速拖动会中止之前的播放请求。只处理当前请求的结果。
+   const attempt=++playAttempt,promise=video.play();
    promise?.catch(error=>{
-     if(active!==token||mode!=='video'||!playing)return;
+     if(active!==token||attempt!==playAttempt||mode!=='video'||!playing)return;
      if(error.name==='NotSupportedError'){fallback();return}
      pause();tell('浏览器暂停了播放。请点击“播放”或“继续”。',true)
    })
@@ -582,19 +584,19 @@ function load(automatic){
  video.hidden=true;canvas.hidden=true;readout.hidden=true;
  graphics=null;lastPaint=-1;oldCue=-2;moving=false;baseNote='';
  if(c.film&&!$('#useFiles').checked){fallback(automatic);return}
- mode='loading';ready=false;state();tell('正在载入影片…');
+ mode='loading';ready=false;queuePlay=automatic;state();tell('正在载入影片…');
  const valid=()=>active===token&&video.getAttribute('src')===src;
- video.onerror=()=>{if(valid())fallback(mode==='loading'?automatic:playing)};
+ video.onerror=()=>{if(valid())fallback(mode==='loading'?queuePlay:playing)};
  video.onseeked=()=>{if(!valid())return;moving=false;if(mode==='video'){video.hidden=false;paint()}};
  video.onended=()=>{if(valid()&&playing&&!moving)advance(length(c))};
  const attach=()=>{
    if(!valid()||mode!=='loading')return;
-   const seconds=video.duration;
-   if(Number.isFinite(seconds)&&Math.abs(seconds-files[c.index].frames/fps)>.35){fallback(automatic);return}
+   const seconds=video.duration,resume=queuePlay;queuePlay=false;
+   if(Number.isFinite(seconds)&&Math.abs(seconds-files[c.index].frames/fps)>.35){fallback(resume);return}
    mode='video';ready=true;video.playbackRate=speed();
    setVideo();video.hidden=moving;
    paint();state();tell('');
-   if(automatic)play()
+   if(resume)play()
  };
  if(video.getAttribute('src')===src&&video.readyState>=1&&!video.error)attach();
  else{
@@ -664,7 +666,11 @@ document.addEventListener('keydown',e=>{
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();seek(pos+(e.key==='ArrowLeft'?-5:5)*fps)}
 });
 document.addEventListener('fullscreenchange',()=>{$('#expand').textContent=document.fullscreenElement?'退出全屏':'全屏'});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)pause()});
+// 包括系统媒体键与音频中断。忽略程序切片留下的延迟 pause 事件和自然片尾。
+video.addEventListener('pause',()=>{
+ if(mode==='video'&&playing&&video.paused&&!video.ended&&!video.error)pause()
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(queuePlay||playing))pause()});
 window.addEventListener('hashchange',navigate);
 window.addEventListener('pagehide',()=>{pause();save(true)});
 if(resume&&(!location.hash||location.hash==='#'+resume.key))select(positions.get(resume.key),resume.pos);else navigate()
