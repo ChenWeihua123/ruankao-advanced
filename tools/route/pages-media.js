@@ -29,7 +29,7 @@ function player(api){
     const stops=all('.lensStops button'),paragraphs=all('.conceptExplanation');
     const rail=$('.lensQueue'),active=rail?.querySelector('[aria-current]');
     if(active&&rail.scrollHeight>rail.clientHeight)rail.scrollTop+=active.getBoundingClientRect().top-rail.getBoundingClientRect().top-.4*rail.clientHeight;
-    let raf=0,requested=false,finished=false,now=0,current=-2,pending=0,disposed=false;
+    let still,raf=0,requested=false,finished=false,now=0,current=-2,pending=0,disposed=false;
     const draw=(t,force=false)=>{
       now=Math.max(0,Math.min(t,length));
       const i=now>=n.recap?n.steps.length:n.steps.findLastIndex(s=>s.at<=now+.0001);
@@ -84,13 +84,14 @@ function player(api){
       draw(at,true)
     }
     const play=()=>{
-      if(disposed||requested)return;
+      if(disposed||requested||still?.isOpen())return;
       if(finished||now>=length-.06){finished=false;pending=0;draw(0)}
       requested=true;align();draw(now);
       video.play()?.catch(()=>{if(!disposed&&video.paused)stop()});
       cancelAnimationFrame(raf);tick()
     };
     const seek=(t,go=false)=>{
+      if(still?.isOpen())return;
       stop();finished=false;pending=Math.min(length,Math.max(0,t));draw(pending,true);align();
       if(go)play()
     };
@@ -115,6 +116,7 @@ function player(api){
       else local(true)
     };
     function key(e){
+      if(still?.isOpen())return;
       if(e.key==='Escape'&&frame.classList.contains('inWindow')){local(false);e.preventDefault();return}
       if(e.ctrlKey||e.altKey||e.metaKey||e.defaultPrevented||e.target.closest?.('input,select,button,a,textarea,summary,[contenteditable]'))return;
       switch(e.key.toLowerCase()){
@@ -122,6 +124,7 @@ function player(api){
         case 'arrowright':seek(now+5,requested&&now+5<length);break;
         case 'arrowleft':seek(now-5,requested);break;
         case 'f':fullscreen();break;
+        case 'v':if(!still)return;still.open();break;
         default:return
       }
       e.preventDefault()
@@ -143,6 +146,9 @@ function player(api){
     startBtn.onclick=video.onclick=toggle;expand.onclick=fullscreen;
     range.oninput=()=>seek(+range.value);speed.value=String(rate);
     speed.onchange=()=>{rate=+speed.value||1;video.playbackRate=rate};
+    // 读图用当前小题的局部时刻。只有 seek 才把它换算成整集的 MP4 时刻。
+    still=window.RouteStill?.shortPlayer({film:f,screen:frame,art:config.art,icon,clock,
+      pause:stop,seek,position:()=>now});
     const listeners=[];
     function on(el,name,fn){el.addEventListener(name,fn);listeners.push(()=>el.removeEventListener(name,fn))}
     on(video,'loadedmetadata',align);on(video,'canplay',align);
@@ -152,7 +158,7 @@ function player(api){
     on(document,'keydown',key);on(document,'fullscreenchange',screen);
     const observer=window.ResizeObserver?new ResizeObserver(resize):null;observer?.observe(video);
     dispose=()=>{
-      disposed=true;observer?.disconnect();listeners.forEach(unbind=>unbind());stop();
+      disposed=true;still?.destroy();observer?.disconnect();listeners.forEach(unbind=>unbind());stop();
       video.removeAttribute('src');video.load();document.body.classList.remove('lensCinema');
       if(document.fullscreenElement===frame)document.exitFullscreen()?.catch(()=>{})
     };

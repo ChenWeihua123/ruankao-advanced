@@ -21,6 +21,48 @@
   .stillOpen .stillShort{display:inline}
   @media(max-width:450px){.bar .total{display:none}}
 }
+
+/* 短片在普通课页、窄栏推演和错题框里宽度不同，按播放器的可用宽度收起文字。 */
+.lensControls{container:shortTools / inline-size}
+.lensControls .clipStill{border:0;margin:0;padding:6px 10px}
+.lensControls .lensExpand{padding:0}
+.card>.clipStill,.varyPlayer>.clipStill{margin:8px 10px}
+.varyControls{container:varyTools / inline-size}
+.variant .varyControls .clipStill{display:inline-flex;gap:5px;align-items:center;justify-content:center;flex:none}
+@container varyTools (max-width:470px){
+  .varyControls .clipStill .icon,.varyControls .clipStill .stillLong{display:none}
+  .varyControls .clipStill .stillShort{display:inline}
+}
+@container varyTools (max-width:340px){
+  .variant .varyControls input{flex:1 0 100%;width:100%;order:-1}
+  .variant .varyControls time{flex:1;text-align:center}
+}
+@container shortTools (max-width:580px){
+  .lensControls .clipStill{font-size:13px;padding:6px}
+  .clipStill .icon,.clipStill .stillLong{display:none}
+  .clipStill .stillShort{display:inline}
+  .lensControls input{width:15%;min-width:48px}
+}
+@container shortTools (max-width:440px){
+  .lensControls input{flex:1 0 100%;width:100%;order:-1}
+  .lensControls time{flex:1;text-align:center;font-size:12px}
+  .lensControls .lensStart{font-size:13px;padding:6px 9px}
+  .lensControls select{padding:5px 2px}
+}
+@container shortTools (max-width:304px){
+  .lensControls time{display:none}
+  .lensControls select{margin-left:auto}
+}
+@media(max-width:460px){
+  .lensScreen .lensControls{gap:4px 7px;display:flex}
+  .lensScreen .lensControls input{flex:1 0 100%;width:100%;order:-1}
+  .lensScreen .lensControls time{flex:1}
+}
+@supports not (container-type:inline-size){
+  .lensControls .clipStill{font-size:13px;padding:6px}
+  .clipStill .icon,.clipStill .stillLong{display:none}
+  .clipStill .stillShort{display:inline}
+}
 .stillDialog{position:fixed;inset:0;z-index:1300;overflow:hidden;overscroll-behavior:contain;flex-direction:column;width:min(1280px,96vw);height:min(760px,94vh);height:min(760px,94dvh);margin:auto;padding:0;max-width:100%;max-height:100%;border:none;border-radius:22px;box-shadow:0 15px 60px #06192b33;color:var(--text);background:white;cursor:default;overflow-wrap:anywhere}
 .stillDialog[open]{display:flex}
 .stillDialog:not([open]){display:none}

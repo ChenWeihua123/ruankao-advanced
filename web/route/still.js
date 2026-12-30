@@ -6,21 +6,23 @@ const relations={flow:'先后顺序',join:'多项汇合',fork:'从同一点分�
 const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const list=(xs,fn)=>xs.map(fn).join('');
 function plan(film){
-  const rows=[{at:0,kind:'title',title:film.title,why:film.question}];
+  // 部分推演从第一个动作直接开始，最后的全景就是结尾，不能额外造出零时长的镜头。
+  const rows=film.nodes[0].at>0?[{at:0,kind:'title',title:film.title,why:film.question}]:[];
   for(const node of film.nodes){
     node.steps.forEach((s,i)=>rows.push({at:i?s.at:node.at,node,kind:'step',title:s.title,why:s.cause,step:s,number:i+1}));
     rows.push({at:node.recap,node,kind:'recap',title:node.title,why:node.takeaway});
     for(const panel of node.panels)rows.push({at:panel.at,node,kind:panel.kind,title:panel.title,why:panel.why,panel});
   }
   const node=film.summary;
-  rows.push({at:node.at,kind:'summary',node,title:node.title,why:node.takeaway});
+  if(node.at<film.duration)rows.push({at:node.at,kind:'summary',node,title:node.title,why:node.takeaway});
   // 全部字幕都在各镜的半开区间内。进入小节时，第一次动作之前还有一段镜头平移。
   let cue=0;
   for(const [i,row]of rows.entries()){
     const {at,kind,panel}=row,end=rows[i+1]?.at??film.duration;
     row.end=end;row.cues=[];
     while(cue<film.subs.length&&film.subs[cue][0]<end)row.cues.push(film.subs[cue++]);
-    const fraction=kind==='recap'||kind==='summary'?.91:kind==='step'?.62:.8;
+    const fraction=kind==='recap'||kind==='summary' ? .91
+      : row.step?.drawing ? .88 : kind==='step' ? .62 : .8;
     row.frame=kind==='goal'?(at+panel.solve)/2:at+(end-at)*fraction;
   }
   return rows
@@ -54,11 +56,13 @@ function notes(row){
 function verdict(p){
   return '<ol>'+list(p.working,t=>'<li>'+esc(t)+'</li>')+'</ol><p>'+list(p.items.slice(2),t=>'<span>'+esc(t)+'</span>')+'</p><b>'+esc(p.answer)+'</b>'
 }
-function build({film,screen,icon,clock,pause,seek,position,bind}){
+let serial=0;
+function build({film,screen,icon,clock,pause,seek,position,bind,art,readOnly=false,focusAfter=()=>screen}){
+  const titleId=screen.matches('.screen')?'stillTitle':'clipTitle'+(++serial);
   const rows=plan(film),id=film.id;
   const dialog=document.createElement('dialog');
   dialog.className='stillDialog';
-  dialog.setAttribute('aria-labelledby','stillTitle');
+  dialog.setAttribute('aria-labelledby',titleId);
   const button=(cmd,body,extra='')=>'<button type="button" data-still="'+cmd+'" '+extra+'>'+body+'</button>';
   const label=r=>r.kind==='step'?'第 '+r.number+' 步':names[r.kind];
   const choice=(r,i)=>'<option value="'+i+'">'+clock(r.at)+'　'+label(r)+' · '+esc(r.title)+'</option>';
@@ -68,12 +72,14 @@ function build({film,screen,icon,clock,pause,seek,position,bind}){
     '<div class="stillPane" tabindex="0" role="group" aria-label="暂停画面，放大后可以滑动或用方向键移动"></div>'+
     '<div class="stillTools"><time></time><span class="stillTip">放大后可拖动</span>'+
       list([1,2,3,4],k=>button(k,k===1?'全图':k+'×','aria-label="'+(k===1?'查看全图':'放大到 '+k+' 倍')+'" aria-pressed="'+(k===1)+'"'))+'</div>'+
-    '</div><div class="stillRead" tabindex="0"><p class="stillMeta"></p><h2 tabindex="-1" id="stillTitle" aria-live="polite"></h2>'+
+    '</div><div class="stillRead" tabindex="0"><p class="stillMeta"></p><h2 tabindex="-1" id="'+titleId+'" aria-live="polite"></h2>'+
     '<p class="stillWhy"></p><div class="stillNotes"></div><div class="stillMarks"></div><div class="stillLines"></div></div></div>'+
     '<div class="stillFoot">'+button('prev',icon('chevron-left',17)+'上一步')+button('play',icon('play',16)+'<span></span>','class="btn primary"')+button('next','下一步'+icon('chevron-right',17))+'</div>';
   screen.append(dialog);
+  const heading=dialog.querySelector('h2');
   const find=s=>dialog.querySelector(s),key=k=>find('[data-still="'+k+'"]');
   const pane=find('.stillPane'),read=find('.stillRead'),select=find('select'),back=key('back');
+  if(readOnly)key('play').remove();
   const isOpen=()=>dialog.hasAttribute('open');
   const focus=el=>el?.focus({preventScroll:true});
   let index=0,origin=0,frame=0,scale=1,pen,drag=null,playFrom=0;
@@ -92,7 +98,7 @@ function build({film,screen,icon,clock,pause,seek,position,bind}){
     const penTime=Math.min(row.end-.001,Math.max(row.at,t));
     pane.innerHTML=pen.draw(film,penTime,{paused:true,captions:false});
     find('.stillTools time').textContent=clock(penTime);
-    key('play').querySelector('span').textContent=cue<0?'从这步播放':'从这句播放';
+    if(!readOnly)key('play').querySelector('span').textContent=cue<0?'从这步播放':'从这句播放';
     dialog.querySelectorAll('[data-cue]').forEach(el=>el.setAttribute('aria-pressed',String(+el.dataset.cue===cue)));
     // 算式、英文邮件等画在物件上的标注也可在窄屏上放大阅读。
     const words=[...pane.querySelectorAll('text')].map(el=>el.textContent.trim());
@@ -113,10 +119,10 @@ function build({film,screen,icon,clock,pause,seek,position,bind}){
     if(i<0||i>=rows.length)return;
     const row=rows[index=i],node=row.node;
     select.value=String(i);
-    const code=id!=='00'&&/^\d/.test(node?.code)?node.code+' · ':'';
+    const code=id!=='00'&&/^\d+(?:\.\d+)*$/.test(node?.code)?node.code+' · ':'';
     const part=node&&row.kind!=='summary'&&row.kind!=='recap'?node.title+' · ':'';
     find('.stillMeta').textContent=(i+1)+' / '+rows.length+'　'+code+part+label(row);
-    find('#stillTitle').textContent=row.title;
+    heading.textContent=row.title;
     find('.stillWhy').textContent=row.why;
     find('.stillNotes').innerHTML=notes(row);
     find('.stillMarks').replaceChildren();
@@ -135,23 +141,24 @@ function build({film,screen,icon,clock,pause,seek,position,bind}){
     paint(t??row.frame);
     zoom(1);
     read.scrollTop=find('.stillBody').scrollTop=0;
-    if(document.activeElement?.disabled)focus(find('#stillTitle'));
+    if(document.activeElement?.disabled)focus(heading);
   }
   function open(){
-    if(document.querySelector('dialog[open]'))return;
+    // 错题补讲本身就在对话框中。允许在它里面读图，保留原先的答题状态。
+    if([...document.querySelectorAll('dialog[open]')].some(el=>!el.contains(screen)))return;
     pause();origin=position();drag=null;
-    pen??=TicketMovie.painter(null,null,false,id==='00'?window.RouteWelcomeArt:null);
-    back.querySelector('span').textContent='返回 '+clock(origin);
-    back.title='回到暂停处，保留原进度';
+    pen??=TicketMovie.painter(null,null,false,art??(id==='00'?window.RouteWelcomeArt:null));
+    back.querySelector('span').textContent=readOnly?'返回讲解':'返回 '+clock(origin);
+    back.title=readOnly?'返回文字讲解':'回到暂停处，保留原进度';
     if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');
-    show(rows.findLastIndex(r=>r.at<=origin),origin);focus(find('#stillTitle'))
+    show(rows.findLastIndex(r=>r.at<=origin),origin);focus(heading)
   }
   function close(restore=true){
     if(!isOpen())return;
     drag=null;
     if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open');
     pane.replaceChildren();
-    if(restore)focus(screen)
+    if(restore)focus(focusAfter())
   }
   bind(select,'change',()=>show(+select.value));
   bind(dialog,'cancel',e=>{e.preventDefault();close()});
@@ -161,7 +168,7 @@ function build({film,screen,icon,clock,pause,seek,position,bind}){
     const k=el.dataset.still;
     if(k==='back')close();
     if(k==='prev'||k==='next')show(index+(k==='prev'?-1:1));
-    if(k==='play'){close();seek(playFrom,true)}
+    if(k==='play'&&!readOnly){close();seek(playFrom,true)}
     if(k==='cue'){
       const j=+el.dataset.cue,[a,b]=rows[index].cues[j];
       paint((a+b)/2,j);
@@ -171,6 +178,7 @@ function build({film,screen,icon,clock,pause,seek,position,bind}){
     if(/^[1-4]$/.test(k))zoom(+k)
   });
   bind(dialog,'keydown',e=>{
+    e.stopPropagation();
     if(e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey)return;
     if(e.key==='Escape'){
       if(e.target===select&&typeof dialog.showModal==='function')return;
@@ -178,7 +186,7 @@ function build({film,screen,icon,clock,pause,seek,position,bind}){
     }
     if(e.target!==select&&(e.target!==pane||scale===1)&&['ArrowLeft','ArrowRight'].includes(e.key)){
       e.preventDefault();show(index+(e.key==='ArrowLeft'?-1:1));
-      if(!dialog.contains(document.activeElement))focus(find('#stillTitle'))
+      if(!dialog.contains(document.activeElement))focus(heading)
     }
     if(e.key==='Tab'&&typeof dialog.showModal!=='function'){
       const els=[...dialog.querySelectorAll('select,button:not(:disabled),summary,[tabindex="0"]')].filter(el=>el.matches('summary')||!el.closest('details:not([open])'));
@@ -198,5 +206,31 @@ function build({film,screen,icon,clock,pause,seek,position,bind}){
   for(const evt of ['pointerup','pointercancel','lostpointercapture'])bind(pane,evt,()=>{drag=null});
   return {open,close,isOpen}
 }
-window.RouteStill={plan,chain,notes,verdict,build};
+function shortPlayer({film,screen,art,icon,clock,pause,seek,position,readOnly=false}){
+  // 短片可能位于正课的答题框里，也可能由同一播放器从 Canvas 切换到 MP4。
+  // 读图只取当前片段自己的局部时间。首次点开时再建立镜头列表、矢量图和键盘焦点。
+  const openButton=document.createElement('button');
+  openButton.className='stillOpen clipStill';
+  openButton.type='button';
+  openButton.setAttribute('aria-haspopup','dialog');
+  openButton.setAttribute('aria-label',readOnly?'逐步看图':'看清这一步，暂停并逐步看图');
+  openButton.title=readOnly?'逐步看图':'看清这一步 (V)';
+  openButton.innerHTML=icon('search',16)+'<span class="stillLong">逐步看图</span><span class="stillShort">看图</span>';
+  const expand=screen.querySelector('.lensExpand');
+  if(expand)expand.before(openButton);
+  else (screen.querySelector('.varyControls')||screen).append(openButton);
+  const bindings=new AbortController();
+  let reader;
+  function open(){
+    reader??=build({film,screen,art,icon,clock,pause,seek,position,readOnly,
+      focusAfter:()=>screen.querySelector('.lensCanvas')||openButton,
+      bind:(el,event,fn)=>el.addEventListener(event,fn,{signal:bindings.signal})});
+    reader.open()
+  }
+  openButton.onclick=open;
+  return {open,isOpen:()=>!!reader?.isOpen(),destroy(){
+    reader?.close(false);bindings.abort();openButton.remove();screen.querySelector('.stillDialog')?.remove();reader=null;
+  }}
+}
+window.RouteStill={plan,chain,notes,verdict,build,shortPlayer};
 })();

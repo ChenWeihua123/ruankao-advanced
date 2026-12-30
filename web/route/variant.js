@@ -8,7 +8,7 @@ const node=(name,cls='',text='')=>{
   return e
 };
 const button=(text,cls='')=>{const e=node('button',cls,text);e.type='button';return e};
-function attach(root,{q,pick,onPick,onBack,onPlay,correction,retry=false}){
+function attach(root,{q,pick,onPick,onBack,onPlay,icon,correction,retry=false}){
   const {film}=q,n=film.nodes[0],steps=n.steps,end=film.duration;
   const stops=steps.map(s=>s.at).concat(n.recap);
   const reduce=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -23,7 +23,7 @@ function attach(root,{q,pick,onPick,onBack,onPlay,correction,retry=false}){
   });
   answers.append(...options);section.append(lead,title,answers,detail);root.replaceChildren(section);
   let running=false,position=0,ref=0,painter=null,clock=0,active=-1,frame=-1;
-  let play,range,timer,buttons,canvas,caption;
+  let play,range,timer,buttons,canvas,caption,still;
   const showButton=()=>{
     if(!play)return;
     play.textContent=running?'暂停':position>=end-.001?'重播动画':position>0?'继续播放':'播放动画';
@@ -68,16 +68,17 @@ function attach(root,{q,pick,onPick,onBack,onPlay,correction,retry=false}){
     ref=requestAnimationFrame(animate)
   }
   function start(alreadyPaused=false){
-    if(!painter||running)return;
+    if(!painter||running||still?.isOpen())return;
     if(!alreadyPaused)onPlay();
     if(position>=end-.001)position=0;
     running=true;showButton();clock=performance.now()-position*1000;animate()
   }
   function seek(t){
+    if(still?.isOpen())return;
     stop();position=t;paint(true);showButton()
   }
   function display(newAnswer=false){
-    stop();painter=null;position=0;frame=-1;active=-1;detail.replaceChildren();
+    still?.destroy();still=null;stop();painter=null;position=0;frame=-1;active=-1;detail.replaceChildren();
     const done=Number.isInteger(pick),correct=pick===q.answer;
     for(const [i,b]of options.entries()){
       b.disabled=done;
@@ -120,6 +121,16 @@ function attach(root,{q,pick,onPick,onBack,onPlay,correction,retry=false}){
       screen.append(node('p','varyRead','字幕动画 · 可暂停或点选步骤'),canvas,caption,controls,nav);
       paint(true);showButton();
     }
+    // 交卷前不生成步骤、字幕或停读图，以免提前泄露解法。
+    if(window.TicketMovie?.painter&&icon){
+      still=window.RouteStill?.shortPlayer({film,screen,clock:fmt,icon,
+        pause:()=>{stop();onPlay()},seek:t=>{seek(t);start(true)},position:()=>position,readOnly:!painter});
+      screen.onkeydown=e=>{
+        if(still&&!e.defaultPrevented&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&e.key.toLowerCase()==='v'){
+          e.preventDefault();still.open()
+        }
+      }
+    }
     const note=node('details','varyText'),list=node('ol');
     note.append(node('summary','','逐步看解释'),list);
     steps.forEach((s,i)=>{
@@ -151,7 +162,7 @@ function attach(root,{q,pick,onPick,onBack,onPlay,correction,retry=false}){
   document.addEventListener('visibilitychange',onHidden);
   if(retry||!Number.isInteger(pick)||!q.options[pick])pick=null;
   display();
-  return {pause:stop,destroy(){stop();observer?.disconnect();window.removeEventListener('resize',onResize);document.removeEventListener('visibilitychange',onHidden);painter=null;root.replaceChildren()}}
+  return {pause:stop,destroy(){still?.destroy();stop();observer?.disconnect();window.removeEventListener('resize',onResize);document.removeEventListener('visibilitychange',onHidden);painter=null;root.replaceChildren()}}
 }
 window.RouteVariant={attach};
 })();

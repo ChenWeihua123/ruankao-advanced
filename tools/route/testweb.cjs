@@ -42,6 +42,78 @@ const run=src=>win.eval(read(src)+'\n//# sourceURL='+src);
 doc.head.append=function(s){const src=new URL(s.src);assert.equal(src.origin,win.location.origin);assert(/^\/route\/((films|notes)\/\d\d|search|read-index)\.js$/.test(src.pathname));run(src.pathname.slice(7));s.onload()};
 const set=(q,val,kind='input')=>{const el=$(q);assert(el);el.value=String(val);trigger(el,kind)};
 const ctrl=name=>'[data-v="'+name+'"]';
+async function clipStillTest(){
+ const previous={path:win.Path2D,raf:win.requestAnimationFrame,caf:win.cancelAnimationFrame,now:win.performance.now};
+ const active=()=>$('.lensScreen .stillDialog[open]');
+ const tap=k=>click('.lensScreen [data-still="'+k+'"]');
+ const keyOn=(el,key)=>el.dispatchEvent(new win.KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));
+ const current=()=>+$('.lensControls input').value;
+ const movie=()=>$('.lensStart').getAttribute('aria-pressed')==='true';
+ let frame,time=0,checked=0;
+ win.performance.now=()=>time;win.requestAnimationFrame=fn=>{frame=fn;return 5};win.cancelAnimationFrame=()=>{frame=null};
+ const checks=[
+   ['#zoom/623',win.RouteCloseups.find(r=>r.slug==='623')],
+   ['#zoom/239-8.1.3',win.RouteCloseups.find(r=>r.slug==='239-8.1.3')],
+   ['#study/322/10.7.2',win.RoutePages.find(r=>r.page===322&&r.code==='10.7.2')],
+   ['#case/188/3',win.RouteCases.find(r=>r.key==='188')],
+   ['#concept/144/220',win.RouteConcepts.find(r=>r.key==='144')],
+   ['#solve/21/3',win.RouteChecks.find(r=>r.chapter===21&&r.part===3)],
+   ['#explain/21.2.2/2',win.RouteExplanations.find(r=>r.key==='21.2.2/2')],
+   ['#tour/2',win.RouteTours[1]],
+   ['#relay/11/8.5',win.RouteHandoff.at(-1)],
+   ['#fieldwork/01',win.RouteFieldCourse.rows[0],()=>{
+     click('.fwTest input[name=choice0][value="0"]');click('.fwTest input[name=choice1][value="1"]');click('.fwTest button[type=submit]')
+   }],
+   ['#lab/23',win.RouteLab.build(win.RouteLab.rows[22],win.RouteLab.rows[22].initial,win.RouteIndex),()=>click('.labPick')]
+ ];
+ try{
+  for(const [hash,r,prepare]of checks){
+    assert(r?.film,hash);await jump(hash);prepare?.();
+    assert.equal(all('.clipStill').length,1,hash);
+    const plan=win.RouteStill.plan(r.film),pick=plan.find(q=>q.step?.drawing)||plan.find(q=>q.step);
+    const i=plan.indexOf(pick),frameAt=pick.at+.54;
+    set('.lensControls input',frameAt);assert(!movie());
+    click('.lensStart');assert(movie());assert(frame);
+    const saved=win.localStorage.getItem(saveKey);
+    if(++checked%2)click('.clipStill');else key('v');
+    const dialog=active();assert(dialog,hash);assert(!frame&&!movie());
+    assert.equal(doc.activeElement,dialog.querySelector('h2'));
+    assert.equal(dialog.getAttribute('aria-labelledby'),doc.activeElement.id);
+    assert.equal(doc.activeElement.textContent,pick.title);
+    assert.equal(all('.stillHead option').length,plan.length);
+    assert.equal(+$('.stillHead select').value,i);
+    tap(4);assert.equal($('.stillPane').style.getPropertyValue('--still-width'),'400%');
+    set('.stillHead select',plan.length-1,'change');assert($('[data-still=next]').disabled);
+    assert($('.stillChain').textContent.includes(win.RouteStill.chain(r.film.nodes[0])));
+    key(' ');key('k');key('f');key('/');assert(!movie()&&!$('#lookup').open&&active());
+    tap('back');assert(!active());assert.equal(doc.activeElement,$('.lensCanvas'));
+    assert(Math.abs(current()-frameAt)<.01);assert(!movie());
+    assert.equal(win.localStorage.getItem(saveKey),saved);
+    key('f');key('v');assert($('.lensScreen.inWindow .stillDialog[open]'));
+    keyOn(doc.activeElement,'Escape');assert(!active()&&$('.lensScreen.inWindow'));key('Escape');assert(!$('.lensScreen.inWindow'));
+    key('V');assert(active());assert.equal(all('.stillDialog').length,1);
+    set('.stillHead select',i,'change');
+    if(hash==='#zoom/623')assert($('.stillPane [data-layer^="closeup-623-"]'));
+    const last=pick.cues.at(-1);
+    assert(last);assert.equal(all('.stillLines [data-cue]').length,pick.cues.length);
+    click(all('.stillLines [data-cue]').at(-1));assert(current()===frameAt);
+    assert($('.stillLines [aria-pressed=true]').textContent.includes(last[2]));
+    tap('play');assert(movie()&&frame&&!active());assert(Math.abs(current()-last[0])<.01,hash);
+    assert.equal(win.localStorage.getItem(saveKey),saved);
+    click('.clipStill');assert(active());assert(!movie());assert(!frame);
+  }
+  await jump('#pages');assert(!$('.stillDialog')&&!$('.clipStill'));
+  key('v');assert(!$('.stillDialog'));
+  win.Path2D=undefined;await jump('#zoom/623');assert(!$('.lensCanvas'));
+  click('.clipStill');assert($('.stillDialog[open] .stillPane svg'));
+  assert(!$('.stillDialog [data-still="play"]'));click('[data-still=next]');
+  assert($('.stillPane [data-layer^="closeup-623-"]'));click('[data-still=back]');
+  assert.equal(doc.activeElement,$('.clipStill'));await jump('#mine');key('v');assert(!$('.stillDialog'));
+  console.log('短片看图核对 '+checked+' 个入口，保持原进度、图文定位、分句播放、全屏返回、路由切换和无 Canvas 停读通过。')
+ }finally{
+   win.Path2D=previous.path;win.requestAnimationFrame=previous.raf;win.cancelAnimationFrame=previous.caf;win.performance.now=previous.now
+ }
+}
 async function stillTest(full=false){
  const orig={raf:win.requestAnimationFrame,caf:win.cancelAnimationFrame,dialog:win.HTMLDialogElement.prototype.showModal,path:win.Path2D};
  const audio=()=>$('audio'),open=()=>$('.stillDialog[open]'),tap=cmd=>click('[data-still="'+cmd+'"]');
@@ -198,6 +270,12 @@ async function inFilmTest(full=false){
    assert($('.duringQuiz .miss'));click(option(p.q.answer));assert(!data().answers[k].correct);
    click(at('watch'));assert($('.duringWatching .lensScreen'));assert(audio().paused);
    assert.equal($('.duringQuiz .lensStart').getAttribute('aria-pressed'),'true');
+   click('.duringQuiz .clipStill');assert.equal(all('dialog[open]').length,2);
+   assert($('.duringWatching .stillPane svg')&&audio().paused&&!frame);
+   const title=$('.duringWatching .stillRead h2');
+   title.dispatchEvent(new win.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
+   assert($('.duringWatching[open]')&&!$('.stillDialog[open]'));assert.equal(data().answers[k].pick,wrong);
+   click('.duringQuiz .clipStill');click('.duringWatching [data-still=play]');assert(audio().paused&&frame);
    frame(t+=120000);assert.equal($('.duringQuiz .lensStart').textContent,'重播');
    click(at('back'));assert($('.duringQuiz .miss'));click(at('watch'));click(at('redo'));assertPaused(p);
    assert(!$('.duringQuiz .miss'));assert.equal(data().answers[k].pick,wrong);
@@ -963,6 +1041,10 @@ async function repairTest(full=false){
  await jump('#test/01');const row=rows['e/01'],i=(row.answer+1)%3;
  click(ctrl('toggle'));await wait();assert(!$('audio').paused);
  click(answer('e/01',i));click(fix('e/01'));assert($('audio').paused&&$(opened));
+ click(d+' .clipStill');assert($(d+' .stillDialog[open] .stillPane svg'));assert.equal(all('dialog[open]').length,2);
+ click(d+' [data-still=next]');assert.equal($(d+' .stillRead h2').textContent,row.hints[i].film.nodes[0].steps[1].title);
+ $(d+' .stillRead h2').dispatchEvent(new win.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
+ assert($(opened)&&!$(d+' .stillDialog[open]')&&$('audio').paused);assert.equal(data().answers['e/01'].pick,i);
  // 没有画布时仍能阅读全部解释并重答，不能误触正课快捷键。
  click(d+' .fixExit');
  const getContext=win.HTMLCanvasElement.prototype.getContext;
@@ -1254,9 +1336,15 @@ async function playTest(){
  click('[data-redo="e/01"]');assert(!$('[data-quiz="e/01"] .right'));assert(data().answers['e/01'].correct);
  click('[data-quiz="e/01"] [data-answer="'+q.answer+'"]');assert($('.right'));
  const z=win.RouteTransfer['01'];
+ assert(!$('.variant .clipStill')&&!$('.variant .stillDialog'));
  click(all('.varyOption')[(z.answer+1)%3]);
  assert.equal(data().answers['v/01'].correct,false);
  assert($('.isMistake')&&$('.varyCanvas')&&$('.varyPlay'));
+ click('.variant .clipStill');assert($('.varyPlayer .stillDialog[open]')&&$('audio').paused);
+ assert.equal($('.varyPlay').getAttribute('aria-pressed'),'false');assert.equal(all('.variant .stillHead option').length,4);
+ click('.variant [data-still=next]');assert.equal($('.variant .stillRead h2').textContent,z.film.nodes[0].steps[1].title);
+ click('.variant [data-cue]');click('.variant [data-still=play]');assert.equal($('.varyPlay').getAttribute('aria-pressed'),'true');
+ assert(Math.abs(+$('.varyControls input').value-z.film.subs[1][0])<.05);assert(!$('.stillDialog[open]')&&$('audio').paused);
  assert.equal($('.isAnswer b').textContent,String.fromCharCode(z.answer+65)+' ✓');
  let mobileWidth=329;
  Object.defineProperty($('.varyCanvas'),'clientWidth',{get:()=>mobileWidth});
@@ -2308,6 +2396,7 @@ async function visitAll(){
  if(process.argv.includes('--repair')){await repairTest(process.argv.includes('--full'));return}
  if(process.argv.includes('--all-films')){await visitAll();assert.equal(errors.length,0);return}
  if(process.argv.includes('--welcome')){await opening();assert.equal(errors.length,0);return}
+ if(process.argv.includes('--clip-still')){await clipStillTest();assert.equal(errors.length,0);return}
  if(process.argv.includes('--still')){await stillTest(process.argv.includes('--full'));assert.equal(errors.length,0);return}
  if(process.argv.includes('--in-film')){await inFilmTest(process.argv.includes('--full'));assert.equal(errors.length,0);return}
  if(process.argv.includes('--zoom')){await zoomTest(process.argv.includes('--full'));assert.equal(errors.length,0);return}

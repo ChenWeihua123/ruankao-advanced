@@ -120,6 +120,10 @@ function lenses(html){
  assert.equal(JSON.parse(w.localStorage.getItem(key)).positions['55'],9.3);
  assert(!$('#screening').hidden);assert($('main').hidden);
  assert.equal($('.lensStops [aria-pressed=true]').textContent,'PV');
+ const pos=+$('.lensControls input').value;
+ $('.lensScreen .clipStill').click();assert($('.lensScreen .stillDialog[open] .stillPane svg'));
+ $('.lensScreen [data-still="next"]').click();assert.equal(+$('.lensControls input').value,pos);
+ $('.lensScreen [data-still="back"]').click();assert.equal(v.currentTime,9.3);
  $('.lensStart').click();assert.equal($('.lensStart').getAttribute('aria-pressed'),'true');
  $('#returnFilm').click();assert($('#screening').hidden);assert(!$('.lensStart'));assert.equal(v.currentTime,9.3);
  jump().click();assert.equal(w.location.hash,'#concept/144/220');$('.lensMove .primary').click();assert.equal(w.location.hash,'');assert.equal(v.currentTime,9.3);assert(!$('#screening canvas'));
@@ -522,7 +526,12 @@ function run(){
   }
   const z=f.variant;
   assert.equal($('.variant h3').textContent,z.question);assert.equal(all('.varyOption').length,3);
-  all('.varyOption')[z.answer].click();assert($('.variant .isAnswer'));assert($('.varyCanvas'));
+  assert(!$('.variant .clipStill'));all('.varyOption')[z.answer].click();assert($('.variant .isAnswer'));assert($('.varyCanvas'));
+  if(f.id==='01'){
+    $('.variant .clipStill').click();assert($('.stillDialog[open] .stillPane svg'));assert(v.paused);
+    $('.variant [data-still="next"]').click();assert.equal($('.stillRead h2').textContent,z.film.nodes[0].steps[1].title);
+    $('[data-still="play"]').click();assert.equal($('.varyPlay').getAttribute('aria-pressed'),'true')
+  }
   all('.varySteps button')[3].click();assert.equal(all('.varySteps button')[3].getAttribute('aria-pressed'),'true');
   assert.equal(JSON.parse(w.localStorage.getItem(key)).transfers[f.id],z.answer);
   $('.varyLinks button').click();assert.equal(v.currentTime,f.parts.find(p=>p.c===z.key).t);

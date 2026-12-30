@@ -604,7 +604,7 @@ function lessonView(f,film,notes,at,go,pg,quizFocus,variantFocus=false,readingFo
   extra.textContent=(clips.done===clips.size?'重看':'看')+'配套短片 · '+clips.size+' 段';
   $('#movie .endPanel').append(extra);
   const q=window.RouteTransfer[f.id],vk='v/'+f.id;
-  variant=RouteVariant.attach($('#changeQuestion'),{q,pick:user.answers[vk]?.pick,retry:variantFocus,correction:pick=>remedy.entry(vk,q,pick),
+  variant=RouteVariant.attach($('#changeQuestion'),{q,icon,pick:user.answers[vk]?.pick,retry:variantFocus,correction:pick=>remedy.entry(vk,q,pick),
     onPick:pick=>{user.answers[vk]={pick,correct:pick===q.answer};save();showDone()},
     onBack:()=>{player.seek(unit(q.key).at,true);$('#movie').scrollIntoView({block:'start'})},
     onPlay:()=>{if(player?.isPlaying())player.pause()}
@@ -869,7 +869,7 @@ function about(){
   '<h2>想把全书细节一项项学完？</h2><p>'+href('#mastery','全书精学')+'把正课、随堂题、短片、动手推演、章末解题和阶段实作按先后次序排好。看完一段，用精学栏继续。可选 15、30、45 或 60 分钟，按计划开始后，最后一步会提示你回想。途中离开可从“全书精学”继续本次计划。答错后可先看补讲再试一次。点“稍后学”只会跳过本次，清单仍会保留未完成项。</p>'+
   para('在“全书精学”里打开“连播到练习前”，同组的概念辨析、再问一步、按页推演和分步精讲会依次播放。本组连播会沿用当前倍速。每段结束留 3 秒，可以点“先停在这里”。展开追问的参考答案或回想题的思路，片尾就会等你。遇到随堂题、章末题或本次计划终点就停。手动标记看完不会自动跳转。')+
   '<h2>从断点继续，或按顺序补齐</h2>'+para('“继续第几集”回到上次没看完的视频。“按顺序学”从最早没完成的一步开始，带你看一集、答两题，再做阶段实作。跳到后面查资料不影响前面留下的位置。')+btn('#learn','按顺序学','list-checks','soft')+
-  '<h2>看一集，做一个决定</h2><ol class="numbered"><li>先读片头的问题，试着给出自己的判断。</li><li>跟着小约移动，观察每一步的动作。镜头拉远时，尝试用自己的话把箭头连起来。</li><li>图表看不清时，点播放器里的“看清这一步”（小屏显示“看图”），暂停放大或逐步翻看。点字幕可以查看对应画面。点“返回”保留暂停位置，点“从这步播放”或“从这句播放”才会跳转。</li><li>需要停下来练习时，打开“边看边练”。每个有随堂题的小节讲完后，正课会暂停。可以作答，也可以稍后再练。默认关闭。</li><li>答完“本集一问”，接着做下方的“换个条件”。第二题会改变一个关键条件。提交后用三步字幕动画复盘，点“看全景”可以直接看结论。两道题都会记入学习记录。</li><li>答错时点“看错题补讲”，小约会按你选择的那一项带你重新查证。点“回原题再答”，提交新答案才更改记录。</li><li>有疑问就回看片段，展开随课讲义，继续做对应的情境题和随堂题。</li><li>学到第 75 集，独立复盘项目。第 76 集补充职业道德与专业英语。</li></ol>'+
+  '<h2>看一集，做一个决定</h2><ol class="numbered"><li>先读片头的问题，试着给出自己的判断。</li><li>跟着小约移动，观察每一步的动作。镜头拉远时，尝试用自己的话把箭头连起来。</li><li>图表看不清时，点正课的“看清这一步”或配套短片的“逐步看图”（窄屏显示“看图”），最多放大到 4 倍。点字幕可以查看对应画面。点“返回”保留暂停位置，点“从这步播放”或“从这句播放”才会跳转。</li><li>需要停下来练习时，打开“边看边练”。每个有随堂题的小节讲完后，正课会暂停。可以作答，也可以稍后再练。默认关闭。</li><li>答完“本集一问”，接着做下方的“换个条件”。第二题会改变一个关键条件。提交后用三步字幕动画复盘，点“看全景”可以直接看结论。两道题都会记入学习记录。</li><li>答错时点“看错题补讲”，小约会按你选择的那一项带你重新查证。点“回原题再答”，提交新答案才更改记录。</li><li>有疑问就回看片段，展开随课讲义，继续做对应的情境题和随堂题。</li><li>学到第 75 集，独立复盘项目。第 76 集补充职业道德与专业英语。</li></ol>'+
   '<h2>换一个项目检验自己</h2><p>第 75 集之后，选做'+href('#fieldwork','书车结业推演')+'。从两座远郊站点出发，给三馆提交扩线建议。每站先回答两问，再看三步动画，最后换个条件重想。初答和最近一次提交分开记录，答错可回看对应的正课。</p>'+
   '<h2>一个阶段，一份实作</h2>'+para('看完每阶段后，用另一组数据写下你的决定。先独立计算，再对照参考文稿自评。选错或算错时，点解析下方的时间即可回看对应镜头。十份记录可以合并导出，方便复盘。')+
   '<div class="line">'+btn('#practice','打开三馆实作手册','clipboard-check','soft')+'<a class="btn" href="workbook.pdf" download="小约的项目课-学习手册.pdf">'+icon('file-down')+'下载学习手册 PDF</a>'+'</div>'+

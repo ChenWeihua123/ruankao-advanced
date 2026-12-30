@@ -81,6 +81,33 @@ function routeTest(){
     assert.equal($('.clipToggle').getAttribute('aria-pressed'),'false');
     assert.equal($('.lensQueue [aria-current]').hash,dest);
     assert.equal(all('.lensStops button').length,n.steps.length+1);
+    if(seen<2||full||seen%23===0){
+      const plan=w.RouteStill.plan(r.film),i=plan.findIndex(b=>b.step?.drawing);
+      const spot=i<0?plan.find(b=>b.step):plan[i];
+      $('.lensStart').click();assert(!v.paused);
+      const button=$('.lensControls .clipStill');
+      assert(button&&button.getAttribute('aria-haspopup')==='dialog');button.click();
+      const dialog=$('.stillDialog[open]');assert(dialog&&v.paused&&$('.stillPane svg'));
+      assert.equal(all('.stillHead option').length,plan.length);
+      const select=$('.stillHead select');
+      select.value=String(plan.indexOf(spot));select.dispatchEvent(event('change'));
+      assert.equal($('.stillRead h2').textContent,spot.title);
+      assert.equal($('.stillFocus').textContent,spot.step.label);
+      const cue=spot.cues.at(-1);
+      all('.stillLines button').at(-1).click();
+      assert($('.stillLines [aria-pressed=true]').textContent.includes(cue[2]));
+      assert.equal(v.currentTime,offset);
+      $('[data-still="4"]').click();
+      assert.equal($('.stillPane').style.getPropertyValue('--still-width'),'400%');
+      $('[data-still="play"]').click();
+      assert(!v.paused&&!$('.stillDialog[open]'));
+      assert(Math.abs(v.currentTime-(offset+cue[0]))<1e-5,dest);
+      assert.equal($('.clipToggle').getAttribute('aria-pressed'),'false');
+      d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'v'}));
+      assert($('.stillDialog[open]')&&v.paused);
+      $('[data-still="back"]').click();assert(v.paused&&d.activeElement===v);
+      assert(Math.abs(v.currentTime-(offset+cue[0]))<1e-5,dest)
+    }
     for(const [i,step]of n.steps.entries()){
       all('.lensStops button')[i].click();steps++;
       assert.equal(v.currentTime,offset+(step.at+.34));
@@ -174,13 +201,18 @@ function restricted(){
   assert(v.loaded&&v.paused);assert.equal(v.currentTime,0);
   $('.lensStops button').click();v.ready=true;v.dispatchEvent(event('loadedmetadata'));
   assert.equal(v.currentTime,times.get(r)+(r.film.nodes[0].steps[0].at+.34));
+  $('.clipStill').click();assert($('.stillDialog[open] .stillPane svg'));
   v.dispatchEvent(event('error'));
+  assert(!$('.stillDialog'));assert($('.clipStill'));
   assert(!$('video'));assert($('canvas'));assert($('.view').textContent.includes('已切换到随包动画'));
   $('.lensStops button').click();assert.equal($('.conceptExplanation.current b').textContent,r.film.nodes[0].steps[0].title);
   $('.clipToggle').click();go(details?'#details/chapter/21':exercises?'#exercises/21':'#pages/p/639');assert($('.clipSeen'));
   go(rows[details?15:exercises?203:787]);assert($('video'));
   w.Path2D=undefined;$('video').dispatchEvent(event('error'));assert($(exercises?'.solveScript':'.studyScript').open);
   assert($('.view').textContent.includes('当前设备无法绘制动画'));
+  $('.clipStill').click();assert($('.stillDialog[open] .stillPane svg'));
+  assert(!$('.stillFoot [data-still="play"]'));$('[data-still="next"]').click();
+  assert($('.stillRead h2').textContent);$('[data-still="back"]').click();assert(!$('.stillDialog[open]'));
   d.dispatchEvent(event('visibilitychange'));close();
   console.log('延迟加载、缺少 MP4 时切换动画、不支持绘图时显示讲解及本地存储受限均通过。')
 }

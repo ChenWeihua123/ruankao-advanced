@@ -105,6 +105,7 @@ function player({main,icon,esc,join,clock}){
     const cap=$('.lensCap'),capHead=$('b',cap),capLine=$('span',cap),expand=$('.lensExpand');
     const nav=all('.lensStops button'),paragraphs=all('.conceptExplanation');
     const end=f.duration;
+    let still;
     let frame=-1,now=0,playing=false,stamp=0,raf=0,active=-2,wide=false;
     function state(){
       start.textContent=playing?'暂停':now>=end-.001?'重播':now>0?'继续':'播放';
@@ -151,11 +152,12 @@ function player({main,icon,esc,join,clock}){
       raf=requestAnimationFrame(tick)
     }
     function play(){
-      if(!painter||playing)return;
+      if(!painter||playing||still?.isOpen())return;
       if(now>=end-.001)now=0;
       playing=true;stamp=performance.now();state();paint(true);tick()
     }
     function seek(t,go=false){
+      if(still?.isOpen())return;
       pause();now=Math.min(end,Math.max(0,t));paint(true);state();
       if(go)play()
     }
@@ -182,26 +184,37 @@ function player({main,icon,esc,join,clock}){
     }
     function keydown(e){
       const dialog=document.querySelector('dialog[open]');
-      if(dialog&&!dialog.contains(box))return;
+      if(still?.isOpen()||dialog&&!dialog.contains(box))return;
       if(e.key==='Escape'&&box.classList.contains('inWindow')){local(false);e.preventDefault();return}
       if(e.metaKey||e.altKey||e.ctrlKey||e.defaultPrevented||e.target.closest?.('button,input,select,textarea,summary,a,[contenteditable]'))return;
+      if(!painter&&e.key.toLowerCase()!=='v')return;
       switch(e.key.toLowerCase()){
         case ' ':case 'k':toggle();break;
         case 'arrowleft':seek(now-5,playing);break;
         case 'arrowright':seek(now+5,playing);break;
         case 'f':fullscreen();break;
+        case 'v':if(!still)return;still.open();break;
         default:return
       }
       e.preventDefault()
     }
+    const readFrame=()=>window.TicketMovie?.painter&&window.RouteStill?.shortPlayer({
+      film:f,art,screen:box,icon,clock,pause,seek,position:()=>now,readOnly:!painter
+    });
     if(!painter){
       box.replaceChildren();box.className='card pad';box.textContent='当前设备无法绘制动画。下方可以阅读全部步骤和讲解。';
       $('.lensStops').hidden=true;
       all('.conceptExplanation button').forEach(el=>el.disabled=true);
+      still=readFrame();
+      if(still){
+        document.addEventListener('keydown',keydown);
+        dispose=()=>{still.destroy();document.removeEventListener('keydown',keydown)}
+      }
       return n.title
     }
     for(const el of all('[data-lens-step]'))el.onclick=()=>navigate(+el.dataset.lensStep);
     for(const el of all('[data-case-figure]'))el.onclick=()=>navigate(+el.dataset.caseFigure,true);
+    still=readFrame();
     canvas.onclick=toggle;start.onclick=toggle;
     range.oninput=()=>seek(+range.value);
     expand.onclick=fullscreen;speed.onchange=()=>{rate=+speed.value||1};
@@ -210,7 +223,7 @@ function player({main,icon,esc,join,clock}){
     const ro=typeof ResizeObserver==='function'?new ResizeObserver(resize):null;ro?.observe(canvas);
     stop=pause;
     dispose=()=>{
-      pause();ro?.disconnect();window.removeEventListener('resize',resize);
+      still?.destroy();pause();ro?.disconnect();window.removeEventListener('resize',resize);
       document.removeEventListener('visibilitychange',hide);document.removeEventListener('keydown',keydown);
       document.removeEventListener('fullscreenchange',wideView);document.body.classList.remove('lensCinema');
       if(document.fullscreenElement===box)document.exitFullscreen()?.catch(()=>{})

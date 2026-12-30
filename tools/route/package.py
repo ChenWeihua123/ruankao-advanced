@@ -197,6 +197,7 @@ def info(online,films):
     a,b=films[0]['id'],films[-1]['id']
     text='小约的项目课   /   信息系统项目管理师   /   第 4 版学习路线\n\n'
     text+=f'本包包含第 {a} 至 {b} 集，共 {len(films)} 集。请将整个压缩包解压到本地文件夹，保持相对位置。\n'
+    text+='配套动画里的算式和关系图可以点“逐步看图”放大。点字幕对照画面，点返回保留暂停位置。\n'
     if films==FILMS:
         text+='第一次学习，请打开 从这里开始.html。按十个阶段选择正课，或按教材章号回看精讲、逐页推演和解题。\n'
         text+='每个阶段可先看一段无声导览，跟着一条取书提醒做决定。带着问题看正课，自己试答后再展开思路。\n'
@@ -298,6 +299,7 @@ def relay_plan(published=False):
 def standalone(filename,assets):
     template=Path(__file__).with_name(filename).read_text(encoding='utf-8')
     for token,name in [('__THEME__','course.css'),('__PLAYER_CSS__','lens.css'),('__PLAYER__','lens.js'),
+                       ('__STILL__','still.js'),('__STILL_CSS__','still.css'),
                        ('__ICONS__','icons.js'),('__MOVIE__','movie.js'),*assets]:
         text=(WEB/name).read_text(encoding='utf-8')
         if name=='icons.js':
@@ -422,6 +424,7 @@ def page(films):
     # 一个文件兼容离线浏览和无脚本播放器。交互版复用主课的同一套动画组件。
     for token,name in [('__VARY_CSS__','variant.css'),('__PAINT__','movie.js'),('__VARIANT__','variant.js'),
                        ('__REPAIRS__','remedy.js'),('__REPAIR_CSS__','remedy.css'),('__REPAIR_ART__','repair-art.js'),('__PAGE_ART__','page-art.js'),
+                       ('__STILL__','still.js'),('__STILL_CSS__','still.css'),
                        ('__ART__','lens-art.js'),('__CASE_ART__','case-art.js'),('__LENS__','lens.js'),('__LENS_CSS__','lens.css'),('__ICONS__','icons.js')]:
         code=(WEB/name).read_text(encoding='utf-8')
         if name=='icons.js':
@@ -799,7 +802,7 @@ def detail_assets(rows):
     note=['小约的项目课 / 分步精讲','',
           '24 部无声字幕 MP4，按第 4 版小节顺序讲解 402 个正文学习项，含 487 段精讲、1,700 步和 487 个全景。',
           '解压后打开 index.html。选章、按正课集数复习，或直接搜术语、算式和小节编号。',
-          '点某一步可以跳到对应位置。建议先暂停自己推一次，再对照图解、完整文字和结论。联网回看正课需要访问权限。',
+          '点“逐步看图”可放大和逐句定位。先暂停自己推一次，再对照图解、完整文字和结论。联网回看正课需要访问权限。',
           '也可以直接打开 MP4 或按“分步精讲.m3u8”连续播放。每段在影片中有独立的章节标记，画内已有字幕，另附同名 SRT。',
           '“小节与时间.tsv”整理每一步和全景在影片中的位置，以分、秒、毫秒表示。','']
     playlist=['#EXTM3U'];tab=StringIO()
@@ -878,6 +881,7 @@ def exercise_assets(rows):
           '解压后打开 index.html。选章或输入印刷页码、知识点，打开片段后可核对对应题号、教材选项与解题思路。',
           '课堂题干以新场景改写，题号依第 4 版教材，答题时请对照书中原题。回看正课需联网并有相应权限。',
           '也可直接打开同目录的 MP4 和“章末解题.m3u8”。画面已含字幕，另附同名 SRT 供检索。',
+          '点播放器里的“逐步看图”，放大图表，按步骤或字幕定位。点返回保留原来的暂停位置。',
           '第 4 章选项重复、第 10 章估算分布、第 21 章内部收益率的差异均已在核对栏中说明。',
           '“题号与时间.tsv”可按教材题号查找片内时间。时间为分、秒、毫秒。','']
     playlist=['#EXTM3U'];tab=StringIO()
@@ -955,6 +959,7 @@ def page_assets(rows):
           '先看正课，遇到难点再按页查找。第 75 集是毕业推演，第 76 集为大纲选修。',
           '全部解压后打开 index.html，可按页码、关键词、集数、阶段和教材章序查找 788 个问题。',
           '点“合书回想”，在对应页的另一道题里说出理由，再展开“核对思路”。点“还想再练”可单独标记，之后勾选同名筛选项。',
+          '按页推演和细看均可点“逐步看图”，暂停放大，或从指定步骤与字幕继续播放。',
           '每道题先自己回答，再跟着小约走三步，看最后的全景。连播仅限本集，回看正课的链接需要联网和相应权限。',
           '可以直接打开 MP4，或用播放器打开“按页推演.m3u8”。同名 SRT 供检索，如字幕重叠可关闭外部字幕。',
           '如果想从教材第 1 页开始查找，请用下方的页码表，或查看“页码与时间.tsv”。',
