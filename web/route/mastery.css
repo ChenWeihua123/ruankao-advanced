@@ -1,0 +1,126 @@
+/* 从影片进入精学进度时，沿用播放器的可见宽度。 */
+.deepCall,.deepResume,.deepHead,.deepHead label,.deepSummary,.deepGroup summary,.deepStep,.deepBar,.deepActions,.deepStatus,.deepHome,.stepMeta,.deepNow{display:flex;align-items:center}
+.deepCall{gap:12px;background:#e8f3ff;color:#24496d;padding:16px 21px;margin:18px 0;border-radius:15px;font-size:14px}
+.deepCall b,.deepCall .icon{color:var(--blue)}
+.deepCall:hover,.deepStep:hover{background:#e4f2ff}
+.deepCall span{flex:1}
+.deepResume{gap:20px;padding:26px 30px;justify-content:space-between}
+.deepResume>div{max-width:810px;flex:1}
+.deepResume h2{font-size:21px;margin:8px 0;line-height:1.6}
+.deepResume .slim{margin-top:12px}
+.deepHelp{font-size:14px;line-height:1.85;margin:15px 0 30px}
+.deepHelp summary{color:var(--blue);cursor:pointer;width:fit-content}
+.deepHelp p{margin:7px 0;max-width:82ch}
+.deepHead,.deepSummary{justify-content:space-between;gap:12px}
+.deepHead{margin:16px 0 7px;flex-wrap:wrap}
+.deepHead h2{font-size:22px}
+.deepHead label{gap:10px;font-size:14px;color:var(--muted);flex-wrap:wrap;max-width:100%}
+.deepHead select{max-width:100%;font-size:15px;background:#fff;padding:8px 12px;color:var(--text);border:1px solid var(--line);border-radius:10px}
+.deepGroups{display:grid;gap:15px;margin-top:18px;grid-template-columns:minmax(0,1fr)}
+.deepGroup{padding:19px 25px 12px}
+.deepGroup.is-chapter{background:#f2faf7;border-color:#cfe8dd}
+.deepGroup.is-practice,.deepGroup.is-relay{background:#f0f7ff;border-color:#d5e6fb}
+.deepSummary .btn{flex:none}
+.deepSummary h3{font-size:17px;font-weight:670;line-height:1.65}
+.deepSummary p{font-size:14px;line-height:1.7;color:var(--muted);margin-top:4px}
+.deepGroup summary{list-style:none;gap:7px;color:var(--blue);font-size:14px;padding:9px 0;cursor:pointer;width:fit-content}
+.deepGroup summary::-webkit-details-marker{display:none}
+.deepGroup details[open] summary .icon{transform:rotate(180deg)}
+.deepGroup.complete summary{color:var(--teal)}
+.deepGroup li+li{border-top:1px solid var(--line)}
+.deepStep{gap:17px;padding:11px 12px;border-radius:10px}
+.deepStep[aria-current]{background:var(--soft)}
+.stepNum{flex:none;color:var(--blue);width:32px;height:32px;background:#f0f6ff;border-radius:50%;display:grid;place-content:center;font-size:14px}
+.stepName{flex:1}
+.stepName b,.stepName small{display:block}
+.stepName b{font-size:15px;line-height:1.6;font-weight:600}
+.stepMeta,.stepName small{font-size:13px;color:var(--muted)}
+.stepMeta{gap:6px;flex:none}
+.deepStep.complete .stepNum{background:var(--ice);color:var(--teal)}
+.deepStep.complete .stepMeta{color:var(--teal)}
+.deepBar{position:sticky;top:6px;margin:-10px 0 18px;z-index:35;gap:12px 19px;background:#fff;border:1px solid #d4e4f2;border-radius:14px;padding:10px 16px;box-shadow:0 3px 14px #25486b0f;font-size:14px;line-height:1.45}
+.deepHome,.deepActions,.deepStatus,.deepNow{gap:7px}
+.deepBar.finished{border-color:#abdccc;background:#f6fffc}
+.deepHome{color:var(--blue);font-weight:680}
+.deepHome:hover{text-decoration:underline}
+.deepNow{flex:1;color:var(--muted);min-width:0}
+.deepNow b{color:var(--text)}
+.deepActions{gap:16px}
+.deepStatus{color:var(--teal)}
+.deepBar .btn{white-space:normal}
+#main[data-guided] :is(.clipLine label,.autobar label,.clipNext,.clipEnd,.clipMissed,.labActions a[href="#learn"],.labMove,.switch>a,.relayQuiz a.btn,.deskProgress~.stageNext){display:none}
+#main[data-guided] :is(#movie,#reading,.quiz,.lesson,#changeQuestion,.lensScreen,.labReveal,.labInputs,fieldset,.labQuestion,.relayQuiz){scroll-margin-top:89px}
+#main[data-guided] .deskCase{top:85px}
+#main[data-guided=quiz] #afterAnswers [data-next-action]:not([href^="#focus/"],[href="#mastery"]){display:none}
+@media(max-width:920px){
+ .deepNow{display:block}
+ .deepNow b{display:block}
+ .deepSummary,.deepResume{align-items:flex-start}
+ .deepResume{flex-direction:column;padding:20px}
+ .deepResume h2{font-size:19px}
+ .deepActions{gap:10px}
+ .deepBar{font-size:13px;gap:10px;padding:9px 13px}
+}
+@media(max-width:705px){
+ .deepBar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"home now state" "buttons buttons buttons";gap:6px 11px;padding:8px 10px;margin:-7px 0 12px;top:4px}
+ .deepHome{grid-area:home;gap:4px}
+ .deepNow{grid-area:now;display:flex;gap:8px;justify-content:flex-end}
+ .deepNow b{max-width:14em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .deepNow span{white-space:nowrap}
+ .deepStatus{grid-area:state;gap:3px}
+ .deepActions{grid-area:buttons}
+ .deepActions .btn{width:100%;min-height:35px;padding:6px}
+ .deepActions .link{flex:none;padding:4px}
+ .deepResume,.deepGroup{padding:15px}
+ .deepGroup{padding-bottom:8px}
+ .deepHelp{margin-bottom:22px}
+ .deepHead h2{font-size:19px}
+ .deepHead label{gap:6px}
+ .deepHead select{font-size:14px}
+ .deepStep{gap:10px;padding:11px 6px}
+ .stepNum{width:26px;height:26px;font-size:13px}
+ .deepSummary h3,.deepResume h2{font-size:16px}
+ .stepName b{font-size:14px}
+ .stepMeta{font-size:12px;max-width:6em;text-align:right}
+ .stepMeta svg{display:none}
+ #main[data-guided] :is(#movie,#reading,.quiz,.lesson,#changeQuestion,.lensScreen,.labReveal,.labInputs,fieldset,.labQuestion,.relayQuiz){scroll-margin-top:103px}
+}
+@media(max-width:485px){
+ .deepNow b{display:none}
+ .deepHome .icon{display:none}
+ .deepStatus:empty{display:none}
+ .deepHead label{display:block;width:100%}
+ .deepHead select{display:block;width:100%;margin-top:6px}
+ .deepSummary{gap:9px}
+ .deepSummary .btn{padding:6px 9px}
+ .deepSummary .btn svg{display:none}
+ .deepCall{padding:14px;gap:8px}
+}
+@media(max-height:440px) and (orientation:landscape){.deepBar{position:static}}
+.deepHelp+.deepMap{margin-top:-17px}
+.deepMap ol{list-style:none;padding:0;display:grid;gap:8px;margin:14px 0}
+.deepChapter{display:grid;grid-template-columns:minmax(188px,1.8fr) minmax(460px,4fr) auto;align-items:center;gap:10px;padding:12px 16px;background:#fff;border:1px solid var(--line);border-radius:14px}
+.deepChapter small{display:block;color:var(--muted);font-size:13px}
+.deepChapter>.btn{justify-self:end}
+.deepCounts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;text-align:center;line-height:1.5;font-size:13px}
+.deepCounts a,.deepCounts span{padding:6px 2px;color:var(--muted);background:#f5f8fb;border-radius:8px}
+.deepCounts b{display:block;color:var(--blue);font-size:14px}
+.deepCounts .complete b,.deepCounts .complete{color:var(--teal);background:#f0f9f6}
+.deepCounts a:hover,.deepCounts a:focus-visible{outline:2px solid var(--blue)}
+@media(max-width:880px){
+ .deepChapter{grid-template-columns:1fr auto;gap:7px}
+ .deepChapter small{display:inline-block;margin-left:12px}
+ .deepCounts{grid-area:2/1/3/3}
+}
+@media(max-width:705px){
+ .deepHelp+.deepMap{margin-top:-9px}
+ .deepChapter small{display:block;margin:0}
+ .deepChapter{padding:10px}
+ .deepCounts{gap:3px;font-size:12px}
+ .deepCounts b{font-size:13px}
+ .deepActions .btn{flex:1;min-width:0;width:auto}
+}
+@media(max-width:439px){
+ .deepCounts{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .deepChapter .btn .icon{display:none}
+}

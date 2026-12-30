@@ -157,7 +157,7 @@ def packages(movies):
                 assert '学习路线.m3u8'in names and 'workbook.pdf'in names
             elif kind=='离线课堂':
                 for p,(_,h)in audio.items():assert listing[p]==h
-                for p in ('checkpoint-stories.js','checkpoints.js','checkpoints.css','checkpoint-art.js'):assert listing[p]==digest(ROOT/'web/route'/p)
+                for p in ('mastery.css','mastery.js','checkpoint-stories.js','checkpoints.js','checkpoints.css','checkpoint-art.js'):assert listing[p]==digest(ROOT/'web/route'/p)
                 for p in ('lab-scenes.js','lab.js','lab-art.js','lab.css','course.js','index.html','remedy.js','mistakes.js','repair-art.js'):assert listing[p]==digest(ROOT/'web/route'/p)
                 for p in ('page-stories.js','pages.css','pages.js','page-art.js','welcome-art.js','films/00.js','relay.css','relay.js','handoff.js','handoff-art.js'):assert listing[p]==digest(ROOT/'web/route'/p)
                 assert {'concepts.js','cases.js','case-art.js','再问一步.md','workbook.pdf'} <= names

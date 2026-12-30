@@ -73,11 +73,12 @@ function read(){
   return fresh()
 }
 let clipTarget='';
+function openClip(url){mastery.stopChain(url,target=>{clipTarget=target;location.hash=target})}
 const sequence=RouteLens.sequence({concepts:window.RouteConcepts,cases:window.RouteCases,book:()=>user,save,esc,icon,clock,
-  open:url=>{clipTarget=url;location.hash=url}});
+  open:openClip});
 let user=read();
 const desk=RouteNotebook.init({main,book:()=>user.work,save,icon,btn,esc,join,href,bar,heading,stages:S,films:F,unit,clock,pad,afterWork:pathLink});
-function save(){try{localStorage.setItem(storageKey,JSON.stringify(user))}catch(e){warn()}}
+function save(){try{localStorage.setItem(storageKey,JSON.stringify(user))}catch(e){warn()}mastery.update()}
 function toast(t){const b=$('#toast');b.hidden=false;b.textContent=t;clearTimeout(notice);notice=setTimeout(()=>b.hidden=true,2700)}
 const progress=f=>user.progress[f.id]||{pos:0,done:false,when:0};
 const finished=f=>progress(f).done,count=arr=>arr.filter(finished).length;
@@ -210,10 +211,11 @@ const searchText=s=>{
   const value=norm(s).replace(/[—−–﹣]/g,'-').replace(/[÷]/g,'/').replace(/[×]/g,'*');
   foldCache.set(s,value);return value
 };
+const mastery=RouteMastery.init({main,book:()=>user,icon,btn,esc,join,href,heading,bar,clock,pad,time});
 const clipOpts={sequence,main,icon,btn,esc,join,href,clock,pad,stages:S,films:F,searchText};
-const pageStudy=RoutePageStudy.init({...clipOpts,book:()=>user,save,toc:D.toc,open:url=>{clipTarget=url;location.hash=url}});
+const pageStudy=RoutePageStudy.init({...clipOpts,book:()=>user,save,toc:D.toc,open:openClip});
 const lab=RouteLabPlayer.init({...clipOpts,book:()=>user,save,index:D,label,heading});
-const chapterChecks=RouteChapterChecks.init({...clipOpts,book:()=>user,save,toc:D.toc,open:url=>{clipTarget=url;location.hash=url}});
+const chapterChecks=RouteChapterChecks.init({...clipOpts,book:()=>user,save,toc:D.toc,open:openClip});
 const relay=RouteRelay.init({...clipOpts,book:()=>user,save});
 const lens=RouteLens.init({...clipOpts,rows:window.RouteConcepts,terms});
 const cases=RouteLens.init({...clipOpts,rows:window.RouteCases,cases:true});
@@ -421,7 +423,7 @@ function blockQuiz(key,node,i){
     user.answers[key]={pick:i,correct:i===q.answer};retrying.delete(key);save()
   }
   node.outerHTML=singleQuiz(key,q);
-  if(current&&key==='e/'+current.f.id)showDone();
+  if(current&&(key==='e/'+current.f.id||mastery.active()))showDone();
 }
 function reader(u,pg){
   const refs=u.refs||[],page=u.from===u.to?u.from:u.from+'—'+u.to;
@@ -524,7 +526,7 @@ function tick(t,cc,playing,force){
 function finish(){
   const f=current.f;current.touched=true;
   rememberPosition(f.duration,true,true);progress(f).done=true;save();showDone();
-  if(user.prefs.auto&&+f.id<story.length){
+  if(!mastery.active()&&user.prefs.auto&&+f.id<story.length){
     autoTarget=next(f.id).id;location.hash=address(next(f.id))+'/0'
   }else if(current.tab==='test'||current.tab==='transcript')togglePanel('test')
 }
@@ -633,7 +635,7 @@ function pathStrip(){
   const link=p.done?btn('#practice','查看实作手册','notebook-pen','sm soft'):
     picked?btn(p.where,p.copy,p.glyph,'sm primary'):'';
   return '<nav class="learnStrip" aria-label="按顺序学"><div><a href="#learn">'+icon('list-checks',19)+'按顺序学'+icon('chevron-right',15)+'</a>'+
-    '<span>'+esc(title)+'</span></div>'+link+'</nav>'
+    '<span>'+esc(title)+'</span></div><div>'+href('#mastery','全书精学')+link+'</div></nav>'
 }
 function pathPage(){
   const {steps,done,n,where,copy,glyph,name,watched,correct,written}=pathState();
@@ -646,6 +648,7 @@ function pathPage(){
     '<div class="meters">'+meter('主线视频',watched,story.length)+meter('答对情境题',correct,story.length*2)+meter('完成实作',written,steps.length)+'</div>'+
     '<div class="reviewNext"><p>'+(done?'可回顾十份实作，试着独立复盘一次。':'按顺序从最早缺的一步继续。随堂题、短片和第 76 集供选学。')+'</p><div class="line">'+
     (done?doneAction:btn(where,copy,glyph,'primary sm'))+'</div></div></section>'+
+    '<a class="deepCall" href="#mastery">'+icon('book-marked',20)+'<span><b>全书精学</b>　想把短片、逐页讲解和章末题一起学完？从已完成处接着走。</span>'+icon('chevron-right',17)+'</a>'+
     '<ol class="learnRows">'+join(steps,r=>{
       const s=r.stage,g=r.group,a=g[0].f,b=g.at(-1).f;
       return '<li class="card learnRow'+(r.ready?' complete':!done&&n===s.id?' ongoing':'')+'"'+(!done&&n===s.id?' aria-current="step"':'')+'>'+
@@ -658,6 +661,8 @@ function pathPage(){
 }
 // 在本集内处理两道题，跨集浏览保留上一集、下一集和回看，不强制重走已学内容。
 function episodeAction(f){
+  const deep=mastery.forward();
+  if(deep)return deep;
   const s=learning(f),key=s.nextQuestion;
   if(!s.watched)return [address(f),(touched(f)?'继续看':'观看')+'第 '+f.id+' 集','play'];
   if(key)return [jumpQuiz(key),(user.answers[key]?'订正':'做')+(key[0]==='e'?'本集一问':'换个条件'),'circle-help'];
@@ -690,6 +695,8 @@ function goEpisodeAction(url){
   $('button:not(:disabled)',block)?.focus({preventScroll:true})
 }
 function pathLink(){
+  const deep=mastery.forward();
+  if(deep)return btn(...deep,'primary');
   const p=pathState();
   return btn(p.where,p.copy,p.glyph,'primary')
 }
@@ -742,7 +749,7 @@ function mine(tab){
   const active=choices.find(x=>x[0]===tab)?.[0]||'history';
   main.innerHTML=heading('学习记录','数据保存在当前浏览器。更换设备前可导出记录，备份中包含正课与短片进度、时间标记、笔记、实作与答题结果。')+
     '<div class="card pad summary"><div class="boxhead"><div><h2>主线已学 '+count(story)+' / '+story.length+' 集</h2><p class="muted">共答 '+allAnswered+' 题，已答对 '+(allAnswered-mistakes.length)+' 题</p></div><div class="line">'+
-    btn('#learn','按顺序学','route','sm soft')+btn('#review','复习清单','list-checks','sm soft')+'<button class="btn sm" data-do="export">'+icon('file-down',17)+'导出</button><button class="btn sm" data-do="import">'+icon('file-up',17)+'导入</button><input type="file" id="backup" accept=".json,application/json" hidden>'+
+    btn('#learn','按顺序学','route','sm soft')+btn('#mastery','全书精学','book-marked','sm soft')+btn('#review','复习清单','list-checks','sm soft')+'<button class="btn sm" data-do="export">'+icon('file-down',17)+'导出</button><button class="btn sm" data-do="import">'+icon('file-up',17)+'导入</button><input type="file" id="backup" accept=".json,application/json" hidden>'+
     btn(address(focusFilm()),rows.length?'继续学习':'开始学习','play','primary sm')+'</div></div>'+bar(count(story),story.length)+'</div>'+
     '<div class="workLink">'+icon('clipboard-check',20)+href('#practice','我的阶段实作 · 已完成 '+RouteNotebook.count(user.work)+' / 10 份')+'</div>'+sequence.record()+relay.record()+pageStudy.record()+lab.record()+chapterChecks.record()+
     '<nav class="seg mineNav" aria-label="记录分类">'+join(choices,([k,t,n])=>'<a href="#mine/'+k+'" '+(k===active?'aria-current="page"':'')+'>'+t+' <span class="num">'+n+'</span></a>')+'</nav><section id="record"></section>';
@@ -822,6 +829,7 @@ function about(){
   '<div class="card pad copy guide"><h2>先看结果，再追到每个决定</h2>'+
   para('三馆给了团队 12 周，要把平均等候时间从 20 分钟降到 5 分钟以内。第 01 集先看项目成败，接着倒推谁来负责、系统怎样建、钱和时间怎样用。最后回到同一条队伍，核查承诺是否兑现。')+
   '<div class="line">'+btn('#film/01','从第 01 集开始','play','primary')+btn('#welcome','看先导片 · 02:39','circle-play','soft')+btn('#stage/10','看毕业推演所在阶段','flag')+'</div>'+
+  '<h2>想把全书细节一项项学完？</h2><p>'+href('#mastery','全书精学')+'把正课、随堂题、短片、动手推演、章末解题和阶段实作按先后次序排好。看完一段，用精学栏继续。答错后可先看补讲再试一次。点“稍后学”只会跳过本次，清单仍会保留未完成项。</p>'+
   '<h2>从断点继续，或按顺序补齐</h2>'+para('“继续第几集”回到上次没看完的视频。“按顺序学”从最早没完成的一步开始，带你看一集、答两题，再做阶段实作。跳到后面查资料不影响前面留下的位置。')+btn('#learn','按顺序学','list-checks','soft')+
   '<h2>看一集，做一个决定</h2><ol class="numbered"><li>先读片头的问题，试着给出自己的判断。</li><li>跟着小约移动，观察每一步的动作。镜头拉远时，尝试用自己的话把箭头连起来。</li><li>答完“本集一问”，接着做下方的“换个条件”。第二题会改变一个关键条件。提交后用三步字幕动画复盘，点“看全景”可以直接看结论。两道题都会记入学习记录。</li><li>答错时点“看错题补讲”，小约会按你选择的那一项带你重新查证。点“回原题再答”，提交新答案才更改记录。</li><li>有疑问就回看片段，展开随课讲义，继续做对应的情境题和随堂题。</li><li>学到第 75 集，独立复盘项目。第 76 集补充职业道德与专业英语。</li></ol>'+
   '<h2>一个阶段，一份实作</h2>'+para('看完每阶段后，用另一组数据写下你的决定。先独立计算，再对照参考文稿自评。选错或算错时，点解析下方的时间即可回看对应镜头。十份记录可以合并导出，方便复盘。')+
@@ -845,7 +853,7 @@ function about(){
   '<p class="muted">图标来自 <a class="link" href="LUCIDE-LICENSE.txt">Lucide</a>。</p></div>'
 }
 function cleanup(){
-  remedy.close(false);lens.destroy();cases.destroy();relay.destroy();pageStudy.destroy();lab.destroy();chapterChecks.destroy();
+  mastery.close();remedy.close(false);lens.destroy();cases.destroy();relay.destroy();pageStudy.destroy();lab.destroy();chapterChecks.destroy();
   variant?.destroy();variant=null;
   if(player){rememberPosition(player.position(),true);player.destroy()}
   current=null;player=null;quizList.clear();retrying.clear();if(dialog.open)dialog.close()
@@ -854,7 +862,7 @@ async function route(){
   if(location.hash==='#main'){main.focus();return}
   const serial=++token;
   cleanup();
-  const [r,v,a]=location.hash.replace(/^#/,'').split('/');
+  const [r,v,a]=mastery.resolve(location.hash).replace(/^#/,'').split('/');
   const clipGo=clipTarget===location.hash;clipTarget='';
   const go=autoTarget!=null&&r==='film'&&autoTarget===pad(v);autoTarget=null;
   window.scrollTo({top:0,behavior:'instant'});
@@ -914,6 +922,7 @@ async function route(){
       title=libraryModes.find(([k])=>k===mode)[1]
     }else if(r==='mine'){mine(v);title='学习记录'}
     else if(r==='learn'){pathPage();title='按顺序学'}
+    else if(r==='mastery'){title=mastery.directory(v)}
     else if(r==='review'){review(+v);title='复习清单'}
     else if(r==='practice'){desk.page(+v);title='阶段实作'}
     else if(r==='about'){about();title='学习指南'}
@@ -921,6 +930,7 @@ async function route(){
       home(r==='stage'?v:0);
       if(r==='stage')$('.journey').scrollIntoView({block:'start'})
     }
+    mastery.mount();
   }catch(e){
     console.error(e);cleanup();main.innerHTML=empty('课程暂时无法打开',e.message,btn('#route','回到学习路线','route','primary'))
   }

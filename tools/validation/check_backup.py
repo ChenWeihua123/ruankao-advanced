@@ -122,6 +122,7 @@ def main():
               '信息系统项目管理师/小约的项目课/换个条件.md','信息系统项目管理师/小约的项目课/术语辨析.md',
               'tools/route/workbook.cjs','tools/route/workbook.py','tools/route/testoffline.cjs',
               'web/route/index.html','web/route/index-data.js','web/route/player.js',
+              'web/route/mastery.js','web/route/mastery.css',
               'web/route/course.js','web/route/movie.js','web/route/practice.js','web/route/notebook.js',
               '信息系统项目管理师/小约的项目课/README.md','tools/route/itinerary.txt','tools/route/render.cjs',
               'classroom/index.html','classroom/library.js','classroom/motion.js','classroom/lecture.js','classroom/class.css','docs/workbooks.tsv','index.html','web/index.html',

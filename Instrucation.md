@@ -9,6 +9,7 @@
 | 用途 | 文件或入口 | 内容 |
 | --- | --- | --- |
 | 在线顺序学习 | [项目课](https://zhixu-pm-route.lattercroft2.chatgpt.site/) | [先导片](https://zhixu-pm-route.lattercroft2.chatgpt.site/#welcome)、75 集主线、1 集选修、实作和可导出的个人进度 |
+| [全书精学](https://zhixu-pm-route.lattercroft2.chatgpt.site/#mastery) | 网页或离线课堂的首页 | 将正课、逐页动画、练习和实作排成一条路线。答对、看完与实作状态沿用同一份备份。按章回顾排在本章最后一节正课之后 |
 | [按顺序学](https://zhixu-pm-route.lattercroft2.chatgpt.site/#learn) | 网页或离线课堂的首页 | 从最早缺少的正课、课后两题或阶段实作继续。直接点“继续第几集”可续播 |
 | [错题复习](https://zhixu-pm-route.lattercroft2.chatgpt.site/#mine/wrong) | 581 道选择题，每个错项各有一段补讲 | 先看所选答案的问题，跟着条件推导，再回原题重答。影片包内的课后两题也有补讲 |
 | 离线课堂 | `exports/小约的项目课-离线课堂.zip` | 全部解压后打开 `index.html`，动画、练习和语音均可在本地运行 |

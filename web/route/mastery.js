@@ -1,0 +1,271 @@
+/* 同一份学习记录供主线和精学使用。#focus/ 后面的地址始终可独立打开。 */
+(function(root){
+'use strict';
+
+function plan(data){
+  const {films,units,toc,stages}=data.RouteIndex;
+  const core=films.filter(f=>f.stage<=10);
+  const rows=[],groups=[],byURL=new Map(),end=new Map();
+  const parts=stages.filter(s=>s.id<=10).map(stage=>({stage,groups:[],rows:[]}));
+  // 章节可以横跨很多阶段。等讲过本章最后一处正文与例题，再做全章回顾。
+  for(const f of core)for(const c of f.codes){
+    const ch=units[c].chapter;
+    if(ch&&ch<=24)end.set(ch,f.id)
+  }
+  let group;
+  function start(f,type,name,subtitle,chapter=0){
+    const part=parts[f.stage-1];
+    group={f,type,name,subtitle,chapter,rows:[],part};
+    part.groups.push(group);groups.push(group)
+  }
+  function add(type,key,label,title,done,seconds=0,chapter=0){
+    if(byURL.has(key))throw Error('精学入口重复 '+key);
+    const item={type,key,label,title,done,seconds,chapter,group,no:rows.length,index:group.rows.length};
+    rows.push(item);group.rows.push(item);group.part.rows.push(item);byURL.set(key,item)
+  }
+  function question(prefix,code,label,title){
+    const key=prefix+'/'+code;
+    add('quiz',({e:'test',v:'change',u:'check'})[prefix]+'/'+code,label,title,s=>s.answers?.[key]?.correct===true,0,
+      prefix==='u'?units[code].chapter:0)
+  }
+  function clip(type,label,r){
+    const key=type+'/'+r.key;
+    const chapter=type==='concept'?units[r.film.nodes[0].code.split('.b')[0]].chapter:r.chapter;
+    add(type,key,label,r.film.title,s=>s.clips?.['#'+key]===true,r.film.duration,chapter||0)
+  }
+  function pages(code){
+    for(const r of data.RoutePages)if(r.code===code){
+      const key=r.page+'/'+r.code;
+      add('page','study/'+key,'第 '+r.page+' 页',r.film.title,s=>s.pages?.[key]===true,r.film.duration,r.chapter)
+    }
+  }
+  function explain(c){
+    const u=units[c];
+    for(const r of data.RouteCases)if(r.code===c)clip('case','再问一步',r);
+    pages(c);
+    if(u.quiz)question('u',c,'随堂题 · '+c,u.caption||u.name)
+  }
+  for(const f of core){
+    const id=f.id;
+    start(f,'film','第 '+id+' 集 · '+f.title,f.question);
+    add('film','film/'+id,'正课',f.title,s=>!!s.progress?.[id]?.done,f.duration);
+    question('e',id,'本集一问',f.exam.question);
+    for(const r of data.RouteConcepts)if(r.film.id===id)clip('concept','概念辨析',r);
+    for(const c of f.codes)if(units[c].kind!=='exercise')explain(c);
+    question('v',id,'换个条件',data.RouteTransfer[id].question);
+    const lab=data.RouteLab.rows[+id-1];
+    add('lab','lab/'+id,'动手推演',lab.title,s=>{
+      const q=s.labs?.[id];
+      return !!q&&lab.solve(q.values).answer===q.pick
+    });
+    for(const [chapter,last] of [...end].sort((a,b)=>a[0]-b[0])){
+      if(last!==id)continue;
+      start(f,'chapter','第 '+chapter+' 章 · '+toc[chapter-1].name,
+        '学完第 '+id+' 集，本章的内容已经讲齐。先独立做教材练习，再按题号核对。',chapter);
+      const tasks=data.RouteChecks.filter(r=>r.chapter===chapter);
+      for(const code of new Set(tasks.map(t=>t.code)))explain(code);
+      for(const r of tasks)add('solve','solve/'+chapter+'/'+r.part,r.ref,r.film.title,
+        s=>s.exercises?.[r.uid]===true,r.film.duration,chapter)
+    }
+    if(id==='59'){
+      start(f,'relay','49 个过程 · 一笔超时预约','换一个小项目。每段都要看完动画，并判断交给下一位的是什么。');
+      for(const r of data.RouteHandoff)add('relay','relay/'+r.key,'决定 '+r.key,r.film.title,s=>{
+        const entry=s.relay?.[r.key];
+        return entry?.done===true&&entry.pick===r.answer
+      },r.film.duration)
+    }
+    if(films[+id]?.stage!==f.stage){
+      const n=f.stage,t=data.RoutePractice[n-1];
+      start(f,'practice','阶段实作 · '+t.sheet,t.brief);
+      add('practice','practice/'+n,'写下判断',t.title,s=>data.RouteNotebook.completed(n,s.work))
+    }
+  }
+  // 跨章正课在对应章内分别显示，只在总进度中计算一次。
+  const chapters=toc.slice(0,24).map(ch=>{
+    const ids=new Set(ch.units.map(c=>units[c].film));
+    const items=rows.filter(r=>r.type==='film'?ids.has(r.group.f.id):r.chapter===ch.n);
+    return {ch,last:end.get(ch.n),items,columns:[
+      ['正课','film'],['辨析与追问','concept','case'],['按页推演','page'],['随堂题','quiz'],['章末解题','solve']
+    ].map(([name,...types])=>({name,rows:items.filter(r=>types.includes(r.type))}))}
+  });
+  return {parts,groups,rows,byURL,chapters}
+}
+
+const marker='#focus/';
+const address=r=>marker+r.key;
+const stageURL=n=>'#mastery/'+n;
+function init({main,book,icon,btn,esc,join,href,heading,bar,clock,pad,time}){
+  let cached=null,current=null,banner=null,old='';
+  const get=()=>cached||(cached=plan(root));
+  const done=r=>r.done(book());
+  const first=rows=>rows.find(r=>!done(r));
+  const total=rows=>rows.filter(done).length;
+  const minutes=rows=>time(rows.reduce((s,r)=>s+r.seconds,0));
+  const prefix=r=>r.group.type==='chapter'?'第 '+r.group.chapter+' 章':
+    r.type==='practice'?'阶段 '+pad(r.group.f.stage):r.type==='relay'?'贯通练习':'第 '+r.group.f.id+' 集';
+  const stamp=r=>r.seconds?clock(Math.ceil(r.seconds)):'';
+  const goal=r=>({film:'播放正课',quiz:'答对这道题',lab:'调条件并答对',practice:'核对并完成自评',
+    relay:r.type==='relay'&&book().relay?.[r.key.slice(6)]?.done?'作出判断':'播放动画'})[r.type]||'播放动画';
+  const label=r=>r.label===r.title?r.title:r.label+' · '+r.title;
+  function textbook(){
+    const {chapters}=get();
+    const complete=chapters.filter(c=>!first(c.items)).length;
+    return '<details class="deepHelp deepMap"><summary>按教材查缺 · 已完成 '+complete+' / 24 章的对应内容</summary>'+
+      '<p>点击各项的进度，从本章该项最早的空缺开始。随堂题统计答对数，其他列统计看完数。跨章正课会出现在多章，总进度只计一次。</p>'+
+      '<p>章末解题安排在本章最后一集之后。本集两题、动手推演、贯通练习、毕业复盘和阶段实作都跟着项目走，请回到阶段清单完成。</p>'+
+      '<ol>'+join(chapters,({ch,last,items,columns})=>{
+        const missing=first(items);
+        return '<li class="deepChapter" data-chapter="'+ch.n+'">'+
+          '<div>'+href('#chapter/'+ch.n,'第 '+ch.n+' 章 · '+ch.name)+
+          '<small>第 '+last+' 集后回顾</small></div><div class="deepCounts">'+
+          join(columns,({name,rows})=>{
+            if(!rows.length)return '<span>'+esc(name)+'<b>—</b></span>';
+            const left=first(rows),value=total(rows)+' / '+rows.length;
+            return '<a href="'+address(left||rows[0])+'" class="'+(left?'pending':'complete')+'" aria-label="'+
+              esc('第 '+ch.n+' 章，'+name+' '+value+'，'+(left?'继续':'回看'))+'">'+esc(name)+'<b>'+value+'</b></a>'
+          })+'</div>'+
+          btn(address(missing||items[0]),missing?'继续':'回看',missing?'chevron-right':'history','sm soft')+'</li>'
+      })+'</ol></details>'
+  }
+  function directory(which){
+    const {parts,rows}=get(),next=first(rows),count=total(rows);
+    const part=parts.find(p=>String(p.stage.id)===which)||next?.group.part||parts.at(-1);
+    const stage=part.stage,n=stage.id;
+    const open=first(part.rows);
+    const head=next?prefix(next)+' · '+label(next):'恭喜你，已走完 24 章。再回到三馆，你会拿出哪些证据？';
+    const options=join(parts,p=>{
+      const id=p.stage.id;
+      return '<option value="'+id+'"'+(id===n?' selected':'')+'>'+pad(id)+'　'+esc(p.stage.name)+'　'+total(p.rows)+' / '+p.rows.length+'</option>'
+    });
+    const stageGroups=part.groups.map(g=>{
+      const firstMissing=first(g.rows),left=g.rows.filter(r=>!done(r)),size=g.rows.length;
+      const remain=left.some(r=>r.seconds)?' · 余下视频约 '+minutes(left):'';
+      return '<section class="deepGroup card is-'+g.type+(firstMissing?'':' complete')+'" data-lesson="'+g.f.id+'">'+
+        '<div class="deepSummary"><div><h3>'+esc(g.name)+'</h3><p>'+esc(g.subtitle)+'</p></div>'+
+        btn(address(firstMissing||g.rows[0]),!firstMissing?'回看':left.length===size?'开始':'继续',!firstMissing?'history':'arrow-right','sm soft')+'</div>'+
+        '<details'+(open?.group===g?' open':'')+'><summary>'+icon('chevron-down',16)+'<span>'+esc('已完成 '+(size-left.length)+' / '+size+' 步'+remain)+'</span></summary>'+
+        '<ol>'+join(g.rows,(r,i)=>{
+          const finished=done(r);
+          return '<li><a href="'+address(r)+'" class="deepStep'+(finished?' complete':'')+'"'+(open===r?' aria-current="step"':'')+'>'+
+            '<span class="stepNum num">'+(finished?icon('check',16):pad(i+1))+'</span>'+
+            '<span class="stepName"><small>'+esc(r.label)+'</small><b>'+esc(r.title)+'</b></span>'+
+            '<span class="stepMeta">'+esc(finished?'已完成':stamp(r)||goal(r))+icon('chevron-right',16)+'</span></a></li>'
+        })+'</ol></details></section>'
+    }).join('');
+    main.innerHTML='<nav class="line crumbs" aria-label="位置">'+href('#route','学习路线')+icon('chevron-right',16)+
+      href('#learn','按顺序学')+icon('chevron-right',16)+'<span>全书精学</span></nav>'+
+      heading('全书精学','沿着三馆项目，把每集讲解、短片和推演连起来。每章内容全部讲过后，再集中做章末题。')+
+      '<section class="card deepResume"><div><p class="eyebrow">'+(next?'接着学 · 阶段 '+pad(next.group.f.stage):'全书已完成')+'</p>'+
+        '<h2>'+esc(head)+'</h2><p class="muted">已完成 '+count+' / '+rows.length+' 步 · 记录与主线共用</p>'+bar(count,rows.length)+'</div>'+
+        (next?btn(address(next),count?'从未完成处继续':'从第 01 集开始','play','primary'):btn('#practice','回顾实作手册','notebook-pen','primary'))+'</section>'+
+      '<details class="deepHelp"><summary>怎样安排时间、检查进度？</summary><p>75 集正课后，先用“本集一问”回忆重点。再看辨析、追问和逐页讲解，答随堂题，最后换个条件亲自判断。第 59 集后再走一遍 49 个过程。</p>'+
+      '<p>问答和推演以最近一次提交为准。章末解题记录观看进度，请先用自己的话回答，再播放核对。每阶段实作还要写下理由、完成自评。看过或答对的步骤会自动跳过。</p>'+
+      '<p>视频时间按完整片段估算，另留作答、暂停和写作时间。先导片、第 76 集和按需出现的错题补讲不计入精学进度。只想看正课和做每集两题，可回到'+href('#learn','按顺序学')+'。</p></details>'+
+      textbook()+
+      '<div class="deepHead"><h2>阶段 '+pad(n)+' · '+esc(stage.name)+'</h2><label>切换阶段<select id="deepStage">'+options+'</select></label></div>'+
+      '<p class="muted">'+esc(stage.goal)+'</p><div class="deepGroups">'+stageGroups+'</div>'+
+      '<nav class="stageNext" aria-label="精学阶段">'+(n>1?btn(stageURL(n-1),'上一阶段','chevron-left','sm'):href('#welcome','先看导学'))+
+        (n<10?btn(stageURL(n+1),'下一阶段','chevron-right','soft sm'):btn('#film/76','选学第 76 集','play','soft sm'))+'</nav>';
+    main.querySelector('#deepStage').onchange=e=>{location.hash=stageURL(e.target.value)};
+    return '全书精学 · 阶段 '+pad(n)
+  }
+  function close(){
+    banner?.remove();current=null;banner=null;old='';delete main.dataset.guided
+  }
+  function resolve(hash){
+    if(!hash.startsWith(marker))return hash;
+    current=get().byURL.get(hash.slice(marker.length))||null;
+    if(!current)return '#mastery';
+    main.dataset.guided=current.type;
+    const saved=current.type==='lab'&&book().labs?.[current.group.f.id];
+    return '#'+current.key+(saved?'/'+saved.values.join(','):'')
+  }
+  function onward(r,skip=false){
+    const within=r.group.part.rows;
+    // 选到中间时先向后学，再补同阶段和更早阶段的空缺。
+    const later=within.find(x=>x.no>r.no&&!done(x));
+    if(later)return later;
+    if(skip)return get().rows.find(x=>x.no>r.no&&!done(x))||null;
+    return first(within)||first(get().rows)||null
+  }
+  function forward(){
+    if(!current||!done(current))return null;
+    const next=onward(current);
+    return next?[address(next),'精学下一步 · '+next.label,'arrow-right']:['#mastery','回顾全书','trophy']
+  }
+  function update(){
+    if(!current||!banner?.isConnected)return;
+    const r=current,g=r.group,ok=done(r),next=onward(r,!ok);
+    const meta=prefix(r)+' · '+(r.index+1)+' / '+g.rows.length;
+    const key=[ok,next?.no,total(g.rows),r.type==='relay'&&book().relay?.[r.key.slice(6)]?.done].join('/');
+    if(key===old)return;old=key;
+    banner.classList.toggle('finished',ok);
+    const text=!next?'回顾全书':next.no<r.no?'补学 · '+prefix(next):next.group.part!==g.part?'下一阶段 · '+prefix(next):'下一步 · '+(next.type==='film'?prefix(next):next.label);
+    const target=next?address(next):'#mastery';
+    const action=ok?'<a class="btn primary sm" data-deep-next href="'+target+'"'+(next?' title="'+esc(label(next))+'"':'')+'>'+esc(text)+icon('arrow-right',16)+'</a>':
+      '<button type="button" class="btn sm soft" data-deep-act>'+esc(goal(r))+'</button>'+
+      (next?'<a class="link" data-deep-skip href="'+address(next)+'">稍后学</a>':'');
+    banner.innerHTML='<a class="deepHome" href="'+stageURL(g.f.stage)+'">'+icon('list-checks',17)+'全书精学</a>'+
+      '<div class="deepNow"><span>'+esc(meta)+'</span><b>'+esc(r.label)+'</b></div>'+
+      '<span class="deepStatus" role="status">'+(ok?icon('circle-check',17)+'已完成':'')+'</span><div class="deepActions">'+action+'</div>';
+    const trigger=banner.querySelector('[data-deep-act]');
+    if(trigger)trigger.onclick=()=>locate(r)
+  }
+  function locate(r){
+    const find=q=>main.querySelector(q);
+    const move=e=>{if(!e)return;e.scrollIntoView({block:'center'});e.focus?.({preventScroll:true})};
+    const video=find('.lensStart:not(:disabled)');
+    if(r.type==='film'){
+      const box=find('#movie');
+      move(box);
+      if(!box.querySelector('.running'))box.querySelector('.tap:not([hidden])')?.click();
+      return
+    }
+    if(r.type==='quiz'){
+      const change=r.key.startsWith('change/');
+      const selector=change?'#changeQuestion':'[data-quiz="'+(r.key.startsWith('check/')?'u/':'e/')+r.key.split('/')[1]+'"]';
+      const question=find(selector);
+      if(!question)return;
+      find('[data-tab="'+(r.key.startsWith('check/')?'notes':'test')+'"]')?.click();
+      for(let el=question.parentElement;el;el=el.parentElement)if(el.tagName==='DETAILS')el.open=true;
+      question.querySelector('[data-redo],[data-retry-variant]')?.click();
+      const fresh=find(selector);
+      move(fresh?.querySelector('[data-answer]:not(:disabled),.varyOption:not(:disabled)')||fresh);return
+    }
+    if(r.type==='lab'){find('[data-lab-again]')?.click();move(find('.labPick:not(:disabled)')||find('#labPrompt'));return}
+    if(r.type==='practice'){
+      for(const field of main.querySelectorAll('.workForm fieldset')){
+        const input=field.querySelector('input'),active=field.querySelector(':checked');
+        const missing=input.type==='radio'?!active:!input.value.trim();
+        if(missing||field.querySelector('.deskWhy:not([hidden]):not(.right)')){move(active||input);return}
+      }
+      move((!find('#memo').value.trim()&&find('#memo'))||find('#deskReview:not([hidden]) input:not(:checked)')||find('.workForm [type="submit"]'));return
+    }
+    if(r.type==='relay'&&book().relay?.[r.key.slice(6)]?.done){
+      find('#relayRetry')?.click();move(find('[data-relay-pick]'));return
+    }
+    if(video){move(find('.lensScreen'));if(video.getAttribute('aria-pressed')!=='true')video.click()}
+    else move(find('.clipToggle,#relaySeen'))
+  }
+  function mount(){
+    if(!current)return;
+    const bar=document.createElement('nav');bar.className='deepBar';bar.setAttribute('aria-label','全书精学进度');
+    banner=bar;main.prepend(bar);update();
+    // 精学一次只走一项。保留普通看片模式的设置，防止它跳过本次练习。
+    const area=main.querySelector('.clipPath .clipNext');
+    if(area)area.hidden=true;
+    const q=current.key;
+    if(q.startsWith('check/')||q.startsWith('change/')||q.startsWith('test/')){
+      const target=main.querySelector(q.startsWith('change/')?'#changeQuestion':'[data-quiz="'+(q.startsWith('check/')?'u/':'e/')+q.split('/')[1]+'"]');
+      target?.scrollIntoView({block:'center'})
+    }
+  }
+  function stopChain(url,otherwise){
+    if(!current)return otherwise(url);
+    const solution=main.querySelector('.solveAnswer');
+    if(solution)solution.open=true
+  }
+  return {directory,resolve,close,mount,update,forward,stopChain,active:()=>!!current}
+}
+root.RouteMastery={plan,init};
+})(typeof window==='undefined'?globalThis:window);

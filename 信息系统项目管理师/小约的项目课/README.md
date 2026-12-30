@@ -1,6 +1,6 @@
 # 小约的项目课
 
-[先看 2 分 39 秒导学](https://zhixu-pm-route.lattercroft2.chatgpt.site/#welcome) · [从第 01 集开始](https://zhixu-pm-route.lattercroft2.chatgpt.site/#film/01/0) · [查看整条路线](https://zhixu-pm-route.lattercroft2.chatgpt.site/#route) · [按顺序学](https://zhixu-pm-route.lattercroft2.chatgpt.site/#learn) · [复习清单](https://zhixu-pm-route.lattercroft2.chatgpt.site/#review) · [做阶段实作](https://zhixu-pm-route.lattercroft2.chatgpt.site/#practice) · [本地课堂](../../web/route/index.html) · [原逐章讲义视频](../趣味讲义-从入门到精通/README.md)
+[先看 2 分 39 秒导学](https://zhixu-pm-route.lattercroft2.chatgpt.site/#welcome) · [从第 01 集开始](https://zhixu-pm-route.lattercroft2.chatgpt.site/#film/01/0) · [查看整条路线](https://zhixu-pm-route.lattercroft2.chatgpt.site/#route) · [按顺序学](https://zhixu-pm-route.lattercroft2.chatgpt.site/#learn) · [全书精学](https://zhixu-pm-route.lattercroft2.chatgpt.site/#mastery) · [复习清单](https://zhixu-pm-route.lattercroft2.chatgpt.site/#review) · [做阶段实作](https://zhixu-pm-route.lattercroft2.chatgpt.site/#practice) · [本地课堂](../../web/route/index.html) · [原逐章讲义视频](../趣味讲义-从入门到精通/README.md)
 
 三家公共图书馆共用一套预约服务，读者还是要排队。你有 12 周时间，让晚高峰平均等候从 20 分钟降到不超过 5 分钟。蓝色预约单“小约”每到一站，你来做一个决定。最后，拿出证据回答馆长，项目到底成功了吗？
 
@@ -9,6 +9,8 @@
 第一次来，先看[先做一次决定](https://zhixu-pm-route.lattercroft2.chatgpt.site/#welcome)，试算并行工期和平均等候时间。点十个阶段中的任意一个，可以回看先导片中对应的场景，或进入该阶段第一集。[先导片字幕](字幕/00.srt)另列，不计入正课时长。
 
 想从断点继续时，打开[按顺序学](https://zhixu-pm-route.lattercroft2.chatgpt.site/#learn)。它会找到主线最早未完成的一步，带你回到影片、题目或实作。只想续播上次没看完的影片，可用首页上的“继续第几集”。
+
+要按一条路线把全书细节学完，点[全书精学](https://zhixu-pm-route.lattercroft2.chatgpt.site/#mastery)。先看正课、答“本集一问”，再跟着小约看辨析、逐页推演和追问。答完随堂题，换个条件，再亲手改变条件试一试。每章涉及的正课都学过后才集中核对章末题。学完一阶段，写一份实作。已看、已答对和已完成的记录与主线共用。也可展开“按教材查缺”，从每章未看完的动画或尚未答对的随堂题接着学。
 
 答错时可以点“看错题补讲”。小约先标出你选的那一项，再带你回到题目里找证据、作判断。看完点“回原题再答”，提交新答案后才会更改学习记录。也可以从[错题复习](https://zhixu-pm-route.lattercroft2.chatgpt.site/#mine/wrong)重看。补讲是按需播放的无声字幕动画。
 
