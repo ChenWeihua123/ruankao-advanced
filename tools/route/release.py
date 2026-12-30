@@ -175,7 +175,7 @@ def packages(movies):
                 for p in ('overview.js','overview.css','overview-art.js','overview-data.js'):assert listing[p]==digest(ROOT/'web/route'/p)
                 for p in ('closeups.js','closeups.css','closeup-art.js','closeups-data.js'):assert listing[p]==digest(ROOT/'web/route'/p)
                 for p in ('fieldwork.js','fieldwork.css','fieldwork-data.js','fieldwork-art.js'):assert listing[p]==digest(ROOT/'web/route'/p)
-                for p in ('in-film.js','in-film.css','player.js','lab-scenes.js','lab.js','lab-art.js','lab.css','course.js','index.html','remedy.js','mistakes.js','repair-art.js'):assert listing[p]==digest(ROOT/'web/route'/p)
+                for p in ('still.js','still.css','in-film.js','in-film.css','player.js','lab-scenes.js','lab.js','lab-art.js','lab.css','course.js','index.html','remedy.js','mistakes.js','repair-art.js'):assert listing[p]==digest(ROOT/'web/route'/p)
                 for p in ('page-stories.js','page-recall.js','pages.css','pages.js','page-art.js','welcome-art.js','films/00.js','relay.css','relay.js','handoff.js','handoff-art.js'):assert listing[p]==digest(ROOT/'web/route'/p)
                 assert {'concepts.js','cases.js','case-art.js','再问一步.md','workbook.pdf'} <= names
                 assert listing['cases.js']==digest(ROOT/'web/route/cases.js')

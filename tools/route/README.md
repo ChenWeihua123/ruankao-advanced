@@ -122,9 +122,10 @@ node --expose-gc tools/route/verify.cjs
 
 验片检查每帧能否解码、异常亮度及连续静止画面，核对音频解码结果与原 M4A、字幕时序、章节起止、帧率和时长。每条字幕中点、动作和转场等关键帧还会与相同时间的课程绘图做像素比较。报告写入 `tools/local/route/verified/`。不同平台和 FFmpeg 版本可能产生字节不同的成片，请先看本次验片结果。
 
-使用 [成片抽帧](proof-exports.cjs) 直接检查最终 MP4 的小屏效果。按每部影片的时间线取三帧，包括讲解、图示和收束。先核对 SHA-256 与总帧数，再核对 FFmpeg 解码的显示时间戳。每组最多七部，缩至 384 × 216 后写入 `tools/local/route/proofs/mp4-*.jpg`，图片下方标出从零开始的帧号。全量模式核对 230 部，分批制作时可用 `--ready` 只取已有验片报告的文件。
+使用 [成片抽帧](proof-exports.cjs) 直接检查最终 MP4 的小屏效果。按每部影片的时间线取三帧，包括讲解、图示和收束。先核对 SHA-256 与总帧数，再核对 FFmpeg 解码的显示时间戳。每组最多七部，缩至 384 × 216 后写入 `tools/local/route/proofs/mp4-*.jpg`，图片下方标出从零开始的帧号。全量模式核对 230 部。`--plan` 在导出前检查每部有三个互异且有效的抽帧点。分批制作时可用 `--ready` 只取已有验片报告的文件。
 
 ```bash
+node tools/route/proof-exports.cjs all --plan
 node tools/route/proof-exports.cjs main 22 66
 node --expose-gc tools/route/proof-exports.cjs all --ready
 ```
@@ -205,6 +206,19 @@ node tools/route/testoffline.cjs --fieldwork
 ```
 
 修改分镜后运行 `node tools/route/fieldwork.cjs`。校验程序复算金额、工期、概率、比率及最优组合。六张抽帧图写入 `tools/local/route/proofs/field-1.jpg` 至 `field-6.jpg`。互动课堂和全套影片需重新打包，分阶段影片保持原样。
+
+## 逐步看图
+
+在先导片和第 01–76 集的播放栏点“看清这一步”，窄屏点“看图”，也可按 V。进入时暂停，查看这一刻的图。用方向键或选单换镜，点字幕选中一句并查看它的画面。放大后可以触摸滑动、拖动或在图上按方向键。点“返回”保留原来停下的时间，点播放才从所选开头继续。
+
+[停读分镜](../../web/route/still.js)从原始时间线取片头、动作、小节全景、图表及结尾回看。合计 3,491 镜。配套的 [CSS](../../web/route/still.css) 将图表条目和字幕排在放大图旁，窄屏时移到图下。画面直接用[正课画笔](../../web/route/movie.js)重绘，禁用转场翻页和画内字幕。39 道绩效域试算题在题干处停下时折叠演算与结论。该功能随网页和离线课堂交付。
+
+```bash
+node tools/route/teststill.cjs --full
+node tools/route/testweb.cjs --still --full
+```
+
+前者按半开区间核对全部 9,077 句字幕、每一步的文本与图形，检查各镜代表帧、字幕中点和试算结论的实际画面。后者从播放器点入，核对上下步、字幕时间、答题暂停、全屏、关闭与离开页面后的状态。
 
 ## 边看边练
 

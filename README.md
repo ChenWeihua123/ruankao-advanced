@@ -14,11 +14,15 @@
 
 三家图书馆共用预约服务，为什么读者还得排 20 分钟？跟着蓝色预约单“小约”，用 12 周把晚高峰平均等候时间降到 5 分钟以内。先约定成功的标准，再做立项、范围、排期、预算与技术决策，最后用试运行数据决定能否验收。
 
-想按一条路线学完教材细节，可选[全书精学](https://zhixu-pm-route.lattercroft2.chatgpt.site/#mastery)。看完一集，跟着清单做题、看相关页的动画、亲手改条件。每章的相关内容都讲完后，集中核对本章练习。点“稍后学”会保留待办，已有的观看、作答和实作记录可以接着用。展开“这次有多少时间？”，按 15、30、45 或 60 分钟选一组内容。
+第一次学，先看导学，再从[第一阶段](https://zhixu-pm-route.lattercroft2.chatgpt.site/#tour/1)开始。书还在路上，提醒却让读者来取书。你会先改短信、查运输记录，还是调整系统里的“可取书”状态？从每段导览进入对应正课，学完回到问题上，核对自己的判断。
+
+[按顺序学](https://zhixu-pm-route.lattercroft2.chatgpt.site/#learn)带你走完 10 个阶段。先看 01–74 集，每集做两道题，每阶段完成一份实作。第 75 集独立复盘。主线共 9 小时 38 分 33 秒，连同第 76 集选修的职业道德和专业英语，共 9 小时 43 分 24 秒。学习进度、错题和笔记可以导出备份。
+
+想要逐步学完教材的每个小节，选[全书精学](https://zhixu-pm-route.lattercroft2.chatgpt.site/#mastery)。按 15、30、45 或 60 分钟安排一组内容，勾选“连播到练习前”就可以连续看讲解，到需要作答的地方会停下来。点“稍后学”会保留待办。每章讲完后，还可以按题号核对章末练习。
+
+读图表时，点“看清这一步”（窄屏显示“看图”），暂停并放大。点字幕查看对应画面，点“返回”保留暂停位置。
 
 想学完一个小节就检查自己是否听懂，在正课播放器下方打开“边看边练”。遇到不确定的选项，可以回看本节。答错后点“看错题补讲”，看小约演示错在哪里，再做一次。已答对的题会自动跳过。
-
-第一次学，点“先看导学”，先试算并行工期和两家馆的平均等候时间。点[按顺序学](https://zhixu-pm-route.lattercroft2.chatgpt.site/#learn)，按 10 个阶段看完 01–75 集。第 75 集独立复盘，第 76 集选学职业道德和专业英语。全套 9 小时 43 分 24 秒。每集先答一道情境题，再看条件改变后答案是否相同。提交后跟着三步字幕动画核对判断。每阶段写一份项目记录。学习进度、错题和笔记可在浏览器里备份。
 
 每集看完可以打开[动手推演](https://zhixu-pm-route.lattercroft2.chatgpt.site/#lab)，改一个条件再检验自己的判断。试试[两条线路同时决定工期时该压缩哪一项](https://zhixu-pm-route.lattercroft2.chatgpt.site/#lab/23)。
 
@@ -28,9 +32,9 @@
 
 想把一个问题算透，打开[再问一步](https://zhixu-pm-route.lattercroft2.chatgpt.site/#cases)。按课序编排的 191 段无声字幕动画覆盖全书 144 节。可以先试试[为什么同一项目有三种完工估算](https://zhixu-pm-route.lattercroft2.chatgpt.site/#case/130)，看完再回答下面的追问。
 
-需要看清某一步，打开[分步精讲](https://zhixu-pm-route.lattercroft2.chatgpt.site/#details)。比如跟着小约[调整两家馆的供货量](https://zhixu-pm-route.lattercroft2.chatgpt.site/#explain/21.2.2/2)，看总费用怎样从 205 降到 145。讲义中 1,700 段正文细讲都有可定位的动作，可以停在结果上复算，也能回到讲义读完整说明。
+想弄清公式里的数字从哪来，打开[分步精讲](https://zhixu-pm-route.lattercroft2.chatgpt.site/#details)。比如跟着小约[调整两家馆的供货量](https://zhixu-pm-route.lattercroft2.chatgpt.site/#explain/21.2.2/2)，看总费用怎样从 205 降到 145。讲义中 1,700 段正文细讲都有可定位的动作，可以停在结果上复算，也能回到讲义读完整说明。
 
-读教材时有疑问，打开[按页推演](https://zhixu-pm-route.lattercroft2.chatgpt.site/#pages)，输入第 4 版正文页码 1–730。比如看[第 322 页的工期估算](https://zhixu-pm-route.lattercroft2.chatgpt.site/#study/322/10.7.2)，先算均值和方差，再比较两个不同的概率区间。想检验自己能否举一反三，从[合书回想](https://zhixu-pm-route.lattercroft2.chatgpt.site/#pages/cards)搜页码或术语，换个例子独立作答。第 59 集后，可以做[一笔超时预约](https://zhixu-pm-route.lattercroft2.chatgpt.site/#relay)，亲自决定 49 个过程怎样衔接。
+读教材时有疑问，打开[按页推演](https://zhixu-pm-route.lattercroft2.chatgpt.site/#pages)，输入第 4 版正文页码 1–730。比如看[第 322 页的工期估算](https://zhixu-pm-route.lattercroft2.chatgpt.site/#study/322/10.7.2)，先算均值和方差，再比较两个不同的概率区间。还可以从[细看](https://zhixu-pm-route.lattercroft2.chatgpt.site/#zoom)选一道追问，如[预算超支后怎样估算剩余成本](https://zhixu-pm-route.lattercroft2.chatgpt.site/#zoom/352)。想检验自己能否举一反三，从[合书回想](https://zhixu-pm-route.lattercroft2.chatgpt.site/#pages/cards)搜页码或术语，换个例子独立作答。第 59 集后，可以做[一笔超时预约](https://zhixu-pm-route.lattercroft2.chatgpt.site/#relay)，亲自决定 49 个过程怎样衔接。
 
 做完书中练习，打开[章末解题](https://zhixu-pm-route.lattercroft2.chatgpt.site/#exercises)，按[教材题号](信息系统项目管理师/小约的项目课/章末解题.md)找 238 个讲解片段。比如[比较两种赶工方案](https://zhixu-pm-route.lattercroft2.chatgpt.site/#solve/10/15)，或[复算内部收益率](https://zhixu-pm-route.lattercroft2.chatgpt.site/#solve/21/3)。答题前先暂停，讲解后展开“核对教材”看原题对应的作答思路。
 

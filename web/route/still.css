@@ -1,0 +1,110 @@
+/* 在原有播放器的控制栏上留一处“看图”入口，画面不被按钮遮挡。 */
+.screen .controls{container:movieTools / inline-size}
+.stillOpen{display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:32px;margin:0 3px;padding:4px 10px;gap:5px;background:#234662;color:#eef9ff;border-radius:9px;font-size:14px;line-height:1.25;font-weight:600}
+.stillOpen:hover{background:#355e7e}
+.stillOpen .stillShort{display:none}
+@container movieTools (max-width:550px){
+  .stillOpen{padding-inline:6px;font-size:13px}
+  .stillOpen .icon,.stillOpen .stillLong{display:none}
+  .stillOpen .stillShort{display:inline}
+}
+@container movieTools (max-width:420px){
+  .bar .total{display:none}
+  .stillOpen{margin-inline:1px}
+}
+@container movieTools (max-width:320px){
+  .bar [data-v=back],.bar [data-v=ahead]{display:none}
+}
+@supports not (container-type:inline-size){
+  .stillOpen{padding-inline:6px;font-size:13px}
+  .stillOpen .icon,.stillOpen .stillLong{display:none}
+  .stillOpen .stillShort{display:inline}
+  @media(max-width:450px){.bar .total{display:none}}
+}
+.stillDialog{position:fixed;inset:0;z-index:1300;overflow:hidden;overscroll-behavior:contain;flex-direction:column;width:min(1280px,96vw);height:min(760px,94vh);height:min(760px,94dvh);margin:auto;padding:0;max-width:100%;max-height:100%;border:none;border-radius:22px;box-shadow:0 15px 60px #06192b33;color:var(--text);background:white;cursor:default;overflow-wrap:anywhere}
+.stillDialog[open]{display:flex}
+.stillDialog:not([open]){display:none}
+.stillDialog::backdrop{background:#06172dc2}
+.stillDialog button,.stillHead,.stillHead label,.stillTools,.stillFoot{display:flex;align-items:center;gap:7px}
+.stillDialog button{justify-content:center;min-height:40px;padding:5px 12px;border-radius:10px;font-size:15px;font-weight:600;line-height:1.4;flex:none}
+.stillDialog button:not(.btn):not(:disabled):hover{background:#e4f1fc;color:#124d94}
+.stillDialog :focus-visible{outline-offset:-3px}
+.stillHead,.stillFoot{flex:none;justify-content:space-between;padding:12px 20px;line-height:1.4}
+.stillHead{border-bottom:1px solid var(--line);font-size:15px}
+.stillHead label{gap:13px;min-width:0;flex:1;font-weight:600}
+.stillHead label span{white-space:nowrap;color:var(--teal)}
+.stillHead select{width:min(100%,560px);min-width:0;min-height:40px;cursor:pointer;padding:6px 10px;border:1px solid #c8dbe9;background:white;color:var(--text);border-radius:10px;text-overflow:ellipsis}
+.stillHead button{font-variant-numeric:tabular-nums;color:var(--blue)}
+.stillBody{display:grid;grid-template-columns:minmax(0,1.84fr) minmax(325px,1fr);flex:1;min-height:0}
+.stillVisual{display:flex;min-width:0;min-height:0;flex-direction:column;justify-content:center;gap:14px;background:#eaf3fa;padding:16px}
+.stillPane{aspect-ratio:16/9;width:100%;overflow:auto;position:relative;min-height:0;min-width:0;flex:0 1 auto;background:#ddf1fa;overscroll-behavior-x:contain;border-radius:14px;scrollbar-width:thin}
+.stillPane.enlarged{cursor:grab;touch-action:pan-x pan-y pinch-zoom}
+.stillPane.enlarged:active{cursor:grabbing}
+.stillPane>svg{display:block;width:var(--still-width,100%);max-width:none;height:auto;user-select:none;pointer-events:none}
+.stillTools{flex:none;justify-content:flex-end;font-size:14px;color:var(--muted)}
+.stillTools time{margin-right:auto;font-variant-numeric:tabular-nums;color:var(--text);font-weight:600}
+.stillTip{margin-right:6px}
+.stillTools button{padding:5px 9px;min-width:44px;background:white;color:var(--blue)}
+.stillTools [aria-pressed=true],.stillTools button[aria-pressed=true]:hover{color:white;background:var(--blue)}
+.stillRead{overflow:auto;overscroll-behavior:contain;font-size:17px;line-height:1.75;padding:22px clamp(17px,2vw,32px);text-align:left}
+.stillRead .stillMeta{font-size:14px;font-weight:600;color:var(--blue)}
+.stillRead h2{font-size:22px;line-height:1.4;margin:7px 0 8px;letter-spacing:normal}
+.stillRead h2:focus{outline:none}
+.stillWhy,.stillRule,.stillMarks p{color:#425f77}
+.stillFocus,.stillChain,.stillRule{margin-top:14px;padding:9px 14px;border-radius:12px;background:#e4f7f0;color:#0b6252}
+.stillFocus{display:inline-block;font-weight:650}
+.stillRead ol,.stillRead ul{margin:10px 0 14px;padding-left:1.45em}
+.stillRead ol{list-style:decimal}
+.stillRead ul{list-style:disc}
+.stillRead li{margin:.4em 0}
+.stillRead li::marker,.stillRead b{color:#075dac;font-weight:600}
+.stillRead li span,.stillAnswer p span{display:block}
+.stillRead summary{list-style:none;font-size:16px;color:var(--blue);padding:9px 0;font-weight:600}
+.stillRead summary:before{content:'＋ ';font-weight:600}
+.stillRead details[open]>summary:before{content:'− '}
+.stillRead details{margin-top:12px}
+.stillMarks span{display:inline-block;max-width:100%;vertical-align:top;padding:1px 9px;border-radius:8px;margin:2px 5px 2px 0;background:#f1f5f9}
+.stillLines>p{font-size:14px;color:var(--muted);margin:20px 0 6px;padding-top:13px;border-top:1px solid var(--line)}
+.stillLines [data-cue]{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:baseline;justify-content:start;width:100%;font-size:17px;text-align:left;font-weight:400;line-height:1.65;padding:9px 7px}
+.stillLines [data-cue] time{font-size:14px;font-variant-numeric:tabular-nums;font-weight:600;color:var(--blue)}
+.stillLines [aria-pressed=true]{background:var(--soft)}
+.stillAnswer{border-top:1px solid var(--line)}
+.stillAnswer b{display:block;margin:9px 0;color:var(--teal)}
+.stillFoot{border-top:1px solid var(--line);font-weight:600}
+.stillFoot .primary{padding-inline:20px}
+@media(max-width:820px) and (orientation:portrait),(max-width:640px){
+  .stillDialog{width:100%;height:100vh;height:100dvh;border-radius:0}
+  .stillBody{display:block;overflow:auto;overscroll-behavior:contain}
+  .stillHead,.stillFoot{padding:8px 10px}
+  .stillHead{padding-top:max(8px,env(safe-area-inset-top))}
+  .stillHead label span{display:none}
+  .stillFoot{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+  .stillVisual{gap:8px;padding:10px}
+  .stillPane{max-height:54vh;max-height:54dvh}
+  .stillRead{overflow:visible;padding:16px 18px 25px}
+  .stillDialog :is(.stillHead,.stillFoot) button{font-size:14px;padding:6px 8px;gap:3px}
+}
+@media(max-width:820px){
+  .stillTools{gap:4px}
+  .stillTools button{font-size:14px;padding:4px 7px;min-width:40px}
+  .stillTip{font-size:12px}
+}
+@media(max-width:400px),(max-width:820px) and (orientation:landscape){
+  .stillTip,.stillFoot .primary .icon{display:none}
+  .stillHead,.stillFoot{gap:3px}
+}
+@media(max-width:340px){
+  .stillFoot .icon{display:none}
+}
+@media(max-height:545px) and (min-width:641px){
+  .stillDialog{width:100%;height:100vh;height:100dvh;border-radius:0;padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+  .stillBody{grid-template-columns:minmax(0,1.4fr) minmax(265px,1fr)}
+  .stillHead,.stillFoot{padding:4px 12px}
+  .stillFoot{padding-bottom:max(4px,env(safe-area-inset-bottom))}
+  .stillVisual{gap:6px;padding:6px 8px}
+  .stillPane{max-width:100%;width:min(100%,(100vh - 170px)*16/9);width:min(100%,(100dvh - 170px - env(safe-area-inset-bottom,0px))*16/9);align-self:center}
+  .stillTools button{min-height:34px}
+  .stillTip{display:none}
+  .stillRead{padding:10px 14px}
+}
+@media(forced-colors:active){.stillDialog [aria-pressed=true]{border:2px solid Highlight}}

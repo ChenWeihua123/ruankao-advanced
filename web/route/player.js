@@ -10,7 +10,7 @@ function build({film,box,prefs,icon,onTick,onFinish,onPref,onMarker,initial=0,au
   const d=film.duration;
   const speeds=[.65,.75,1,1.25,1.5,1.75,2];
   const track=film.nodes.map(n=>'<i style="left:'+(100*n.at/d)+'%"></i>').join('');
-  box.innerHTML='<div class="screen" tabindex="0" aria-label="动画播放器，空格播放或暂停，左右方向键快退快进五秒">'+
+  box.innerHTML='<div class="screen" tabindex="0" aria-label="动画播放器，空格播放或暂停，左右方向键快退快进五秒，V 键暂停看图">'+
     '<div class="canvasbox"><canvas width="1280" height="720" role="img" aria-label="小约的项目课 · '+safe(film.title)+'"></canvas>'+
     '<button type="button" class="tap" aria-label="播放"><span class="big-play">'+icon('play',36)+'</span></button>'+
     '<div class="endPanel" hidden><b>'+(welcome?'准备好接手项目了吗？':'本集看完了')+'</b><div><button class="btn" data-v="again">'+icon('rotate-ccw',17)+'重播</button><button class="btn primary" data-v="test">'+icon(welcome?'play':'circle-help',17)+(welcome?'进入第 01 集':'做本集练习')+'</button></div></div>'+
@@ -19,6 +19,7 @@ function build({film,box,prefs,icon,onTick,onFinish,onPref,onMarker,initial=0,au
     '<div class="controls"><div class="scrubber"><div class="marks">'+track+'</div><input type="range" name="position" min="0" max="'+d+'" step="0.01" value="0" aria-label="播放进度"></div>'+
     '<div class="bar">'+btn('toggle','play','播放',23)+btn('back','rotate-ccw','后退 5 秒')+btn('ahead','rotate-cw','前进 5 秒')+
     '<time class="elapsed">00:00</time><time class="total"> / '+clock(d)+'</time><div class="push"></div>'+
+    '<button type="button" class="stillOpen" data-v="still" aria-haspopup="dialog" aria-label="看清这一步，暂停并逐步看图" title="看清这一步 (V)">'+icon('search',16)+'<span class="stillLong">看清这一步</span><span class="stillShort">看图</span></button>'+
     '<label class="rate"><span>1×</span><select title="播放速度" aria-label="播放速度">'+speeds.map(x=>'<option value="'+x+'">'+x+'×</option>').join('')+'</select></label>'+
     (onMarker?btn('mark','bookmark','添加时间标记'):'')+btn('cc','captions','切换字幕',22)+btn('sound','volume-2','静音',21)+btn('full','maximize','全屏播放')+'</div></div>'+
     '<audio preload="metadata"></audio></div>'+
@@ -40,7 +41,7 @@ function build({film,box,prefs,icon,onTick,onFinish,onPref,onMarker,initial=0,au
   const bind=(el,ev,fn)=>el.addEventListener(ev,fn,{signal:signal.signal});
   let playing=false,wants=auto,lost=false,dragging=false,dragPlay=false,raf=0,ignore=false,ended=false;
   let pos=clamp(initial,0,d-.03),lastPaint=-1,lastCue=-2,lastTick=-1,pending=true,origin=performance.now(),base=pos;
-  let timer=0,hideTimer=0,op=0,stale=false,err=0;
+  let timer=0,hideTimer=0,op=0,stale=false,still=null;
   let captions=prefs.captions!==false,speed=speeds.includes(+prefs.speed)?+prefs.speed:1;
   const muted=()=>audio.muted||lost;
   function setRate(r){
@@ -114,7 +115,7 @@ function build({film,box,prefs,icon,onTick,onFinish,onPref,onMarker,initial=0,au
     if(!quiet){refresh();draw(true)}
   }
   async function start(){
-    if(stale)return;
+    if(stale||still?.isOpen())return;
     inFilm?.close();
     if(ended||pos>=d-.09){ended=false;seekTo(0,false)}
     const serial=++op;
@@ -144,7 +145,7 @@ function build({film,box,prefs,icon,onTick,onFinish,onPref,onMarker,initial=0,au
     audio.src='voice/'+id+'.m4a';audio.load();setRate(speed)
   }
   function seekTo(t,go=playing||wants){
-    if(stale)return;
+    if(stale||still?.isOpen())return;
     inFilm?.close();
     const wasPlaying=playing;
     ended=false;
@@ -160,16 +161,25 @@ function build({film,box,prefs,icon,onTick,onFinish,onPref,onMarker,initial=0,au
     refresh();draw(true);onFinish()
   }
   function toggle(){playing||wants?pause():start()}
+  function expand(){
+    if(stale||!video.isConnected||document.fullscreenElement)return;
+    video.classList.add('expanded');document.body.classList.add('cinema');
+  }
   function full(){
     const is=document.fullscreenElement===video||video.classList.contains('expanded');
     if(document.fullscreenElement===video)document.exitFullscreen().catch(()=>{});
     else if(video.classList.contains('expanded')){video.classList.remove('expanded');document.body.classList.remove('cinema')}
-    else if(video.requestFullscreen){video.requestFullscreen().catch(()=>{video.classList.add('expanded');document.body.classList.add('cinema')})}
-    else {video.classList.add('expanded');document.body.classList.add('cinema')}
+    else if(video.requestFullscreen)video.requestFullscreen().catch(expand);
+    else expand();
     styleKey(v('full'),is?'maximize':'minimize',is?'全屏播放':'退出全屏');
   }
   function flash(t){const m=find('.speedBubble');m.hidden=false;m.textContent=t;clearTimeout(timer);timer=setTimeout(()=>m.hidden=true,900)}
   function command(k){
+    if(stale||still?.isOpen())return;
+    if(k==='still'&&!dragging&&!inFilm?.isOpen()){
+      still??=RouteStill.build({film,screen:video,icon,clock,bind,pause,seek:seekTo,position:()=>pos});
+      still.open()
+    }
     if(k==='toggle')toggle();
     if(k==='back'||k==='ahead'){const f=k==='ahead'?5:-5;seekTo(pos+f);flash((f>0?'+':'')+f+' 秒')}
     if(k==='sound'&&!lost){audio.muted=!audio.muted;onPref('muted',audio.muted);refresh()}
@@ -189,7 +199,7 @@ function build({film,box,prefs,icon,onTick,onFinish,onPref,onMarker,initial=0,au
   });
   bind(audio,'error',fallback);
   bind(audio,'ended',()=>{
-    if(stale||inFilm?.isOpen()||playing&&pauseForQuiz(d))return;
+    if(stale||still?.isOpen()||inFilm?.isOpen()||playing&&pauseForQuiz(d))return;
     finish()
   });
   bind(audio,'pause',()=>{if(!lost&&playing&&!audio.ended&&audio.paused&&!dragging){playing=false;wants=false;refresh();draw(true)}});
@@ -204,7 +214,7 @@ function build({film,box,prefs,icon,onTick,onFinish,onPref,onMarker,initial=0,au
   bind(box,'click',e=>{let b=e.target.closest('[data-v]');if(b)command(b.dataset.v)});
   bind(video,'pointermove',showTools);bind(video,'touchstart',showTools);
   function dragStart(){
-    if(dragging)return;
+    if(dragging||still?.isOpen())return;
     dragging=true;dragPlay=playing||wants;pause(true)
   }
   function dragStop(){if(dragging){dragging=false;seekTo(+seek.value,dragPlay)}}
@@ -213,7 +223,7 @@ function build({film,box,prefs,icon,onTick,onFinish,onPref,onMarker,initial=0,au
   bind(seek,'change',dragStop);bind(seek,'pointercancel',dragStop);bind(document,'pointerup',dragStop);
   bind(document,'keydown',e=>{
     if(e.defaultPrevented||document.querySelector('dialog[open]')||e.altKey||e.metaKey||e.ctrlKey||e.target.closest?.('input,select,textarea,button,a,[contenteditable]'))return;
-    const name=({' ':'toggle',k:'toggle',ArrowLeft:'back',ArrowRight:'ahead',m:'sound',f:'full',c:'cc',b:'mark'})[e.key];
+    const name=({' ':'toggle',k:'toggle',ArrowLeft:'back',ArrowRight:'ahead',m:'sound',f:'full',c:'cc',b:'mark',v:'still',V:'still'})[e.key];
     if(name&&(name!=='mark'||onMarker)){e.preventDefault();command(name)}
     if(e.key==='Escape'&&video.classList.contains('expanded'))full()
   });
@@ -224,7 +234,7 @@ function build({film,box,prefs,icon,onTick,onFinish,onPref,onMarker,initial=0,au
   if(auto)start();
   return {play:start,pause,seek:seekTo,position:()=>pos,isPlaying:()=>playing,redraw:()=>draw(true),destroy(){
     if(stale)return;
-    inFilm?.close();pause(true);stale=true;observer?.disconnect();signal.abort();clearTimeout(timer);clearTimeout(hideTimer);cancelAnimationFrame(raf);
+    still?.close(false);inFilm?.close();pause(true);stale=true;observer?.disconnect();signal.abort();clearTimeout(timer);clearTimeout(hideTimer);cancelAnimationFrame(raf);
     document.body.classList.remove('cinema');audio.removeAttribute('src');audio.load()
   }}
 }

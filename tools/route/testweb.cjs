@@ -42,6 +42,122 @@ const run=src=>win.eval(read(src)+'\n//# sourceURL='+src);
 doc.head.append=function(s){const src=new URL(s.src);assert.equal(src.origin,win.location.origin);assert(/^\/route\/((films|notes)\/\d\d|search|read-index)\.js$/.test(src.pathname));run(src.pathname.slice(7));s.onload()};
 const set=(q,val,kind='input')=>{const el=$(q);assert(el);el.value=String(val);trigger(el,kind)};
 const ctrl=name=>'[data-v="'+name+'"]';
+async function stillTest(full=false){
+ const orig={raf:win.requestAnimationFrame,caf:win.cancelAnimationFrame,dialog:win.HTMLDialogElement.prototype.showModal,path:win.Path2D};
+ const audio=()=>$('audio'),open=()=>$('.stillDialog[open]'),tap=cmd=>click('[data-still="'+cmd+'"]');
+ const dispatch=(el,k)=>el.dispatchEvent(new win.KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}));
+ const choose=i=>set('.stillHead select',i,'change');
+ const close=()=>{tap('back');assert(!open());assert.equal(doc.activeElement,$('.screen'))};
+ const check=(row,i)=>{
+   assert(open()&&audio().paused&&!frame&&$('.screen:not(.running)'));
+   assert.equal(all('dialog[open]').length,1);
+   assert.equal($('.stillHead select').value,''+i);
+   assert.equal($('#stillTitle').textContent,row.title);
+   assert.equal($('.stillWhy').textContent,row.why);
+   assert.equal($('.stillPane svg').getAttribute('viewBox'),'0 0 1280 720');
+   assert(!$('.stillPane [data-layer="subtitles"]'));
+   assert.equal(all('.stillLines [data-cue]').length,row.cues.length);
+   for(const [j,s]of all('.stillLines [data-cue] span').entries())assert.equal(s.textContent,row.cues[j][2]);
+   assert(!/NaN|undefined|Infinity|\[object /.test(open().innerHTML),row.title)
+ };
+ let frame,count=0,goals=0,shots=0;
+ win.requestAnimationFrame=f=>{frame=f;return 1};win.cancelAnimationFrame=()=>{frame=null};
+ try{
+   const ids=full?Array.from({length:77},(_,i)=>('0'+i).slice(-2)):['00','01','23','60','76'];
+   for(const id of ids){
+     await jump(id==='00'?'#welcome':'#film/'+id+'/0');
+     const film=win.RouteLessons[id],rows=win.RouteStill.plan(film);
+     set('[name=position]',rows[1].at+1);
+     const snap=data(),origin=audio().currentTime;
+     click(ctrl('still'));check(rows[1],1);count++;
+     assert.equal(doc.activeElement,$('#stillTitle'));assert.equal(all('.stillHead option').length,rows.length);
+     assert.equal($('.stillFocus').textContent,rows[1].step.label);
+     assert(!$('.stillPane.enlarged'));
+     for(const n of [2,4,3,1]){
+       tap(n);assert.equal($('.stillPane').style.getPropertyValue('--still-width'),n*100+'%');
+       assert.equal($('.stillPane').classList.contains('enlarged'),n>1);
+       assert.equal($('.stillTools [aria-pressed=true]').dataset.still,''+n)
+     }
+     tap('prev');check(rows[0],0);assert($('[data-still=prev]').disabled);
+     tap('next');check(rows[1],1);
+     choose(rows.length-1);check(rows.at(-1),rows.length-1);assert($('[data-still=next]').disabled);
+     assert($('.stillChain').textContent.includes(win.RouteStill.chain(film.summary)));
+     if(full||id==='60'||id==='76'){
+       for(const [i,r] of rows.entries()){
+         if(!r.panel||!full&&!r.panel.reading&&r.kind!=='goal')continue;
+         choose(i);check(r,i);shots++;
+         if(r.kind==='goal'){
+           goals++;
+           const ans=$('.stillAnswer'),p=r.panel;
+           assert(ans&&!ans.open);assert(!$('.stillPane').textContent.includes(p.answer));
+           assert($('.stillNotes').textContent.includes(p.prompt));
+           assert(!$('.stillNotes').textContent.includes(p.working[0]));
+           assert.equal(all('.stillLines>[data-cue]').length,r.cues.filter(s=>s[0]<p.solve).length);
+           ans.open=true;trigger(ans,'toggle');assert($('.stillPane').textContent.includes(p.answer));
+           assert.equal(all('.stillAnswer li').length,p.working.length);
+           click('.stillAnswer [data-cue]');assert($('.stillAnswer [aria-pressed=true]'));
+           ans.open=false;trigger(ans,'toggle');assert(!$('.stillPane').textContent.includes(p.answer));
+         }
+         if(r.panel.reading)for(const line of r.panel.reading.flat())assert($('.stillNotes').textContent.includes(line))
+       }
+     }
+     key('/');key(' ');click('[data-do=find]');assert(!$('#lookup').open&&open()&&audio().paused);
+     trigger(audio(),'ended');assert(open()&&$('.endPanel').hidden);
+     assert.equal(audio().currentTime,origin);close();
+     assert.deepEqual(data(),snap);
+     assert.equal(audio().currentTime,origin);
+     if(['00','01','23','60','76'].includes(id)){
+       click('.tap');await wait();assert(frame&&$('.screen.running'));
+       key('v');check(rows[1],1);assert.equal(audio().currentTime,origin);
+       dispatch($('#stillTitle'),'ArrowRight');check(rows[2],2);
+       tap('play');await wait();assert(!open()&&$('.screen.running'));
+       assert.equal(audio().currentTime,rows[2].at);
+       key('V');check(rows[2],2);
+       const r=rows[1],j=r.cues.length-1;
+       choose(1);click('.stillLines [data-cue="'+j+'"]');assert(open()&&audio().paused);
+       assert.equal($('[data-still=play] span').textContent,'从这句播放');
+       const expected=win.TicketMovie.painter(null,null,false,id==='00'?win.RouteWelcomeArt:null)
+         .draw(film,(r.cues[j][0]+r.cues[j][1])/2,{paused:true,captions:false});
+       const probe=doc.createElement('div');probe.innerHTML=expected;
+       assert.equal($('.stillPane').textContent,probe.textContent);
+       tap('play');await wait();assert.equal(audio().currentTime,r.cues[j][0]);assert(frame&&$('.screen.running'));
+       click('.tap');assert(!frame);
+     }
+   }
+   if(full){assert.equal(count,77);assert.equal(shots,1019);assert.equal(goals,39)}
+   await jump('#film/01/0');
+   const snap=win.RouteLessons['01'],p=win.RouteInFilm.plan(snap,win.RouteNotes['01'])[0];
+   click('[name=pauseQuiz]');set('[name=position]',p.at-.12);click('.tap');await wait();
+   audio().currentTime=p.at+.04;frame(50);assert($('.duringQuiz[open]')&&!frame);
+   click(ctrl('still'));key('v');assert(!open()&&$('.duringQuiz[open]'));
+   click('[data-during=close]');
+   key('f');assert($('.screen.expanded'));key('v');assert($('.screen.expanded .stillDialog[open]'));
+   dispatch($('#stillTitle'),'Escape');assert(!open()&&$('.screen.expanded'));key('Escape');assert(!$('.screen.expanded'));
+   const backup=win.HTMLDialogElement.prototype;backup.showModal=undefined;
+   win.Path2D=undefined;
+   await jump('#film/23/0');assert($('.vectorSurface svg'));
+   const rows=win.RouteStill.plan(win.RouteLessons['23']),index=rows.findIndex(r=>r.node?.code==='10.7.2');
+   trigger(audio(),'error');assert(!$('.fallback').hidden);
+   click(ctrl('still'));choose(index);check(rows[index],index);
+   assert($('.stillMarks').textContent.includes('清洗')&&$('.stillMarks').textContent.includes('接口'));
+   dispatch($('[data-still=next]'),'Tab');assert.equal(doc.activeElement,$('.stillHead select'));
+   trigger(open(),'cancel');assert(!open());click(ctrl('still'));choose(index);tap('play');await wait();
+   assert(frame&&$('.screen.running'));click(ctrl('still'));assert(!frame&&open());
+   await jump('#route');assert(!open()&&!frame&&!doc.body.classList.contains('cinema'));
+   win.HTMLDialogElement.prototype.showModal=orig.dialog;win.Path2D=orig.path;
+   await jump('#film/60/0');
+   const layer=win.RouteStill.plan(win.RouteLessons['60']).find(r=>r.kind==='goal');
+   set('[name=position]',layer.panel.review+1);click(ctrl('still'));assert($('.stillAnswer').open);
+   close();
+   let reject;$('.screen').requestFullscreen=()=>new Promise((_,r)=>{reject=r});
+   click(ctrl('full'));await jump('#about');reject();await wait();assert(!doc.body.classList.contains('cinema'));
+   assert($('main').textContent.includes('看清这一步'));
+   console.log('看图已核对 '+count+' 部、'+shots+' 个图表与案例、'+goals+' 道试算，逐步播放、按句跳转、位置保护、全屏、答题、键盘及无画布回退均通过。')
+ }finally{
+   win.HTMLDialogElement.prototype.showModal=orig.dialog;win.Path2D=orig.path;
+   win.requestAnimationFrame=orig.raf;win.cancelAnimationFrame=orig.caf
+ }
+}
 async function inFilmTest(full=false){
  const raf=win.requestAnimationFrame,caf=win.cancelAnimationFrame,clock=win.performance.now;
  const points=id=>Array.from(win.RouteInFilm.plan(win.RouteLessons[id],win.RouteNotes[id]));
@@ -2173,6 +2289,7 @@ async function visitAll(){
  if(process.argv.includes('--repair')){await repairTest(process.argv.includes('--full'));return}
  if(process.argv.includes('--all-films')){await visitAll();assert.equal(errors.length,0);return}
  if(process.argv.includes('--welcome')){await opening();assert.equal(errors.length,0);return}
+ if(process.argv.includes('--still')){await stillTest(process.argv.includes('--full'));assert.equal(errors.length,0);return}
  if(process.argv.includes('--in-film')){await inFilmTest(process.argv.includes('--full'));assert.equal(errors.length,0);return}
  if(process.argv.includes('--zoom')){await zoomTest(process.argv.includes('--full'));assert.equal(errors.length,0);return}
  if(process.argv.includes('--pages')){await pageTest(process.argv.includes('--full'));assert.equal(errors.length,0);return}

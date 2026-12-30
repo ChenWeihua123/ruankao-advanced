@@ -9,10 +9,11 @@
 | 用途 | 文件或入口 | 内容 |
 | --- | --- | --- |
 | 在线顺序学习 | [项目课](https://zhixu-pm-route.lattercroft2.chatgpt.site/) | [先导片](https://zhixu-pm-route.lattercroft2.chatgpt.site/#welcome)、75 集主线、1 集选修、实作和可导出的个人进度 |
-| [全书精学](https://zhixu-pm-route.lattercroft2.chatgpt.site/#mastery) | 网页或离线课堂的首页 | 将正课、逐页动画、练习和实作排成一条路线。答对、看完与实作状态沿用同一份备份。按章回顾排在本章最后一节正课之后。时间有限时，展开“这次有多少时间？”，按 15、30、45 或 60 分钟安排一组，学完回想一分钟 |
+| [阶段导览](https://zhixu-pm-route.lattercroft2.chatgpt.site/#tour/1) | 全套视频包的 `阶段导览.html`，或在互动课堂分阶段观看 | 10 段无声动画贯穿一条发早的取书提醒。共 75 道衔接问题，可回看对应正课 |
+| [全书精学](https://zhixu-pm-route.lattercroft2.chatgpt.site/#mastery) | 网页或离线课堂的首页 | 将正课、逐页动画、练习和实作排成一条路线。答对、看完与实作状态沿用同一份备份。可勾选“连播到练习前”，下一道题出现前自动停下。按章回顾排在本章最后一节正课之后。时间有限时，展开“这次有多少时间？”，按 15、30、45 或 60 分钟安排一组，学完回想一分钟 |
 | [按顺序学](https://zhixu-pm-route.lattercroft2.chatgpt.site/#learn) | 网页或离线课堂的首页 | 从最早缺少的正课、课后两题或阶段实作继续。直接点“继续第几集”可续播 |
 | [错题复习](https://zhixu-pm-route.lattercroft2.chatgpt.site/#mine/wrong) | 581 道选择题，每个错项各有一段补讲 | 先看所选答案的问题，跟着条件推导，再回原题重答。影片包内的课后两题也有补讲 |
-| 离线课堂 | `exports/小约的项目课-离线课堂.zip` | 全部解压后打开 `index.html`，动画、练习和语音均可在本地运行 |
+| 离线课堂 | `exports/小约的项目课-离线课堂.zip` | 全部解压后打开 `从这里开始.html` 选课，也可直接用 `index.html`。动画、练习和语音均可在本地运行 |
 | 已导出的影片 | `exports/小约的项目课/视频/` | 先导片为 `00.mp4`，再按集号查找 `01.mp4` 至 `76.mp4`。字幕在[字幕目录](信息系统项目管理师/小约的项目课/字幕/) |
 | [分步精讲](https://zhixu-pm-route.lattercroft2.chatgpt.site/#details) | `exports/小约的项目课/分步精讲.html` | 覆盖 402 个正文学习项。由页面在本地绘制 487 段无声动画，支持定位讲义段落和分步回看 |
 | 分步精讲视频 | `exports/小约的项目课-分步精讲.zip` | 24 部带字幕的无声 MP4，本地目录按教材小节查询，配套“小节与时间.tsv”可定位 1,700 个动作和 487 个全景 |
@@ -24,6 +25,8 @@
 | 概念辨析 | `exports/小约的项目课-概念辨析.zip` | 189 段无声字幕短片合为十部影片，可按术语、编号、算式定位。离线课堂也含全部短片 |
 | 再问一步 | `exports/小约的项目课-再问一步.zip` | 191 段推演合为十部无声字幕影片。可按问题、教材编号与印刷页定位，逐段试答并核对 |
 | 按页推演 | [788 段动画](https://zhixu-pm-route.lattercroft2.chatgpt.site/#pages) | 第 4 版正文逐页配题，按需选看。离线课堂直接进入，全套视频包中打开 `按页推演.html`。使用浏览器实时播放 |
+| [细看](https://zhixu-pm-route.lattercroft2.chatgpt.site/#zoom) | 在课本索引中选页码，或直接按章复习 | 191 段无声动画，每段附一个改变条件的追问。全套视频包在 `按页推演.html` 中提供 |
+| 看清这一步 | 先导片与正课播放器内，小屏点“看图”或按 V | 放大画面、逐步看图、按字幕回看，点返回保留原进度。单独的 MP4 使用播放器自身的缩放功能 |
 | 边看边练 | 网页或离线课堂的正课播放器下方 | 默认关闭。每小节讲完后做一道题，选错可看补讲或回看。开关及答题记录随学习备份转移 |
 | [合书回想](https://zhixu-pm-route.lattercroft2.chatgpt.site/#pages/cards) | 按页推演里的“合书回想” | 按阶段、章、集、页码和术语选题。每道先自己想，再展开“核对思路”。点“还想再练”可收进[再练清单](https://zhixu-pm-route.lattercroft2.chatgpt.site/#pages/retry)，与观看状态分开保存 |
 | 按页推演视频 | `exports/小约的项目课-按页推演.zip` | 74 部无声 MP4 和同名 SRT。书中页码和正课回看位置在“页码与时间.tsv”中，打开本包 `index.html` 可从问题选播 |

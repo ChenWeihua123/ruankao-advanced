@@ -113,6 +113,7 @@ def main():
               'tools/route/testcheckpoints.cjs','tools/route/checkpoints.html','信息系统项目管理师/小约的项目课/章末解题.md',
               'web/route/checkpoints.css','web/route/checkpoints.js','web/route/checkpoint-art.js','web/route/checkpoint-stories.js',
               'web/route/in-film.css','web/route/in-film.js',
+              'web/route/still.css','web/route/still.js','tools/route/teststill.cjs',
               'tools/route/closeups.cjs','tools/route/testcloseups.cjs','tools/route/closeups.txt',
               'web/route/closeups.css','web/route/closeups.js','web/route/closeup-art.js','web/route/closeups-data.js',
               'web/route/overview.js','web/route/overview.css','web/route/overview-art.js','web/route/overview-data.js',

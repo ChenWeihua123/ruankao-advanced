@@ -131,7 +131,7 @@ def validate_web(data):
     assert {'closeups.js','closeups.css','closeup-art.js','closeups-data.js'}<=set(data)
     assert {'overview.js','overview.css','overview-art.js','overview-data.js'}<=set(data)
     assert {'fieldwork.js','fieldwork.css','fieldwork-art.js','fieldwork-data.js'}<=set(data)
-    assert {'in-film.css','in-film.js','course.js','explanations.js','explain-art.js','explain.js','mastery.css','mastery.js','checkpoint-stories.js','checkpoints.js','checkpoints.css','checkpoint-art.js','lab.css','lab.js','lab-art.js','lab-scenes.js','remedy.css','remedy.js','mistakes.js','repair-art.js','page-stories.js','page-recall.js','pages.js','pages.css','page-art.js','handoff.js','handoff-art.js','relay.js','relay.css','welcome-art.js','films/00.js','course.css','index.html','index-data.js','search.js','movie.js','practice.js','player.js','notebook.js','variant.js','variant.css','transfer.js','lens.js','concepts.js','lens-art.js','cases.js','case-art.js','lens.css','workbook.pdf','terms.js','read-index.js','brand.svg'}<=set(data)
+    assert {'still.css','still.js','in-film.css','in-film.js','course.js','explanations.js','explain-art.js','explain.js','mastery.css','mastery.js','checkpoint-stories.js','checkpoints.js','checkpoints.css','checkpoint-art.js','lab.css','lab.js','lab-art.js','lab-scenes.js','remedy.css','remedy.js','mistakes.js','repair-art.js','page-stories.js','page-recall.js','pages.js','pages.css','page-art.js','handoff.js','handoff-art.js','relay.js','relay.css','welcome-art.js','films/00.js','course.css','index.html','index-data.js','search.js','movie.js','practice.js','player.js','notebook.js','variant.js','variant.css','transfer.js','lens.js','concepts.js','lens-art.js','cases.js','case-art.js','lens.css','workbook.pdf','terms.js','read-index.js','brand.svg'}<=set(data)
     assert set(re.findall(r'(?:href|src)="([^"#:]+)"',(WEB/'index.html').read_text(encoding='utf-8')))<=set(data)
     for k,(size,h)in voice().items():
         assert data[k].stat().st_size==size and digest(data[k])==h,k
@@ -227,6 +227,7 @@ def info(online,films):
 “全书精学”会接着安排本集相关的短片、推演、随堂题和整章练习。两条路线共用原有记录。
 勾选“连播到练习前”，同组未看过的讲解短片会顺次播放。片尾留 3 秒，点“先停在这里”可以停下来想一想。
 “这次有多少时间？”可安排 15、30、45 或 60 分钟。先看预计学到哪儿，再点“按计划开始”。关掉页面后可以继续本次计划，最后一步留一分钟回想。取消计划不会清空已学记录。
+点“看清这一步”（小屏点“看图”）或按 V，暂停放大图表，按字幕逐句定位。返回时保留原进度。
 在互动课堂的播放器下方打开“边看边练”。它会在一节讲完时暂停，答对的题会自动跳过。答错可以点“看错题补讲”或“回看本节”，再试一次。赶时间就点“稍后再做，继续播放”。答案和随课讲义同步，跳过不会记分。
 581 道选择题都能按选错的选项查看补讲。可从“学习记录 → 错题复习”回到原题再答。
 从第 01 集开始。每一阶段结束后进入“三馆实作”，先答题再对照参考解法。第 75 集结束主线，第 76 集为选修。

@@ -33,11 +33,16 @@ function supplement(api,i){
     })
   });
   const middle=all.filter(v=>v.graphic),first=p.items[0],last=p.items.at(-1);
-  const start=first.pre?first.start+2*fps:all[Math.floor(all.length/5)].focus;
   const other=middle.length?middle:all;
+  const middleFrame=other[Math.floor(other.length*.66)].focus;
+  // 个别影片唯一的图解恰好落在第一个抽帧点。保留图解，再从其他动作中选首帧。
+  const actions=all.filter(v=>v.focus!==middleFrame);
+  const preferred=all[Math.floor(all.length/5)].focus;
+  const start=first.pre?first.start+2*fps:preferred!==middleFrame?preferred:
+    (actions.find(v=>!v.graphic)||actions[0]).focus;
   const end=(last.prompt??p.frames)-12;
   return {src:files.video||files.out,log:files.log,id:pad(i),title:p.name.replace(/^\d+ /,''),frames:p.frames,
-    at:[start,other[Math.floor(other.length*.66)].focus,end]}
+    at:[start,middleFrame,end]}
 }
 function frame(src,i){
   // 给整数帧号预留半帧的舍入余量，再用 showinfo 核实送到缩放器的时间戳。
@@ -52,6 +57,12 @@ function frame(src,i){
   assert(Math.abs(fps*actual-i)<.05,src+' 目标帧 '+i+' 实际秒数 '+actual);
   return new ImageData(new Uint8ClampedArray(data.stdout),width,height)
 }
+function checkPlan(r){
+  const {id,frames,at,src,log}=r;
+  assert(src&&log&&Number.isSafeInteger(frames)&&frames>0,id);
+  assert.equal(new Set(at).size,3,'抽帧点重复 '+src);
+  for(const t of at)assert(Number.isSafeInteger(t)&&t>=0&&t<frames,src+' '+t)
+}
 function sheet(key,batch){
   if(!batch.length)return;
   const h=height+26,w=width+gap;
@@ -63,9 +74,7 @@ function sheet(key,batch){
     const record=read(log);
     assert.equal(frames,record.frames);
     assert.equal(createHash('sha256').update(fs.readFileSync(src)).digest('hex'),record.sha256,src);
-    assert.equal(new Set(at).size,3);
     for(const [k,t]of at.entries()){
-      assert(Number.isSafeInteger(t)&&t>=0&&t<frames);
       c.putImageData(frame(src,t),gap+k*w,gap+j*h);
       const label=(k===0?id+'  '+title+'    ':'')+'#'+t;
       c.fillText(label,10+k*w,gap+j*h+height+17,width-12)
@@ -75,24 +84,27 @@ function sheet(key,batch){
   fs.writeFileSync(path.join(proofs,name),canvas.toBuffer('image/jpeg',93));
   console.log(name,batch.map(q=>q.id).join(','),batch.length,'部',batch.length*3,'帧的源文件、PTS 及画面已取样')
 }
-function run(group,ids,ready){
+function run(group,ids,ready,planOnly){
   const [file,start,stop]=groups[group],api=file&&require('./'+file+'.cjs');
   let selected=0;
   const queue=ids.length?ids.map(Number):Array.from({length:stop-start+1},(_,i)=>i+start);
   assert(queue.every(i=>Number.isSafeInteger(i)&&i>=start&&i<=stop)&&new Set(queue).size===queue.length);
   for(let i=0;i<queue.length;i+=rows){
     const batch=queue.slice(i,i+rows).map(j=>api?supplement(api,j):episode(j));
+    batch.forEach(checkPlan);
+    if(planOnly){selected+=batch.length;continue}
     const available=ready?batch.filter(r=>fs.existsSync(r.src)&&fs.existsSync(r.log)):batch;
     sheet(group,available);selected+=available.length
   }
   return selected
 }
 if(require.main===module){
-  const args=process.argv.slice(2),[group='main',...ids]=args.filter(t=>t!=='--ready');
+  const args=process.argv.slice(2),planOnly=args.includes('--plan');
+  const [group='main',...ids]=args.filter(t=>t!=='--ready'&&t!=='--plan');
   const keys=group==='all'?Object.keys(groups):[group];
   assert(keys.every(k=>Object.hasOwn(groups,k))&&(group!=='all'||!ids.length));
   assert(ids.every(v=>/^\d{1,2}$/.test(v)));
-  const n=keys.reduce((a,k)=>a+run(k,ids,args.includes('--ready')),0);
+  const n=keys.reduce((a,k)=>a+run(k,ids,args.includes('--ready'),planOnly),0);
   if(group==='all'&&!args.includes('--ready'))assert.equal(n,230);
-  console.log('共抽查',n,'部影片')
+  console.log(planOnly?'已核对抽帧计划':'共抽查',n,'部影片')
 }

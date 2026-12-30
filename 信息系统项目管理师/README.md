@@ -13,13 +13,21 @@
 
 三家图书馆共用预约服务，为什么读者还得排 20 分钟？跟着蓝色预约单“小约”，用 12 周把晚高峰平均等候时间降到 5 分钟以内。先约定成功的标准，再做立项、范围、排期、预算与技术决策，最后用试运行数据决定能否验收。
 
-第一次学，按 10 个阶段顺序看 01–75 集。第 75 集独立复盘，第 76 集选学职业道德和专业英语。全套 9 小时 43 分 24 秒。每集先答一道情境题，再看条件改变后答案是否相同。提交后跟着三步字幕动画核对判断。每阶段写一份项目记录。学习进度、错题和笔记可在浏览器里备份。
+第一次学，先看导学，再从[第一阶段](https://zhixu-pm-route.lattercroft2.chatgpt.site/#tour/1)开始。书还在路上，提醒却让读者来取书。你会先改短信、查运输记录，还是调整系统里的“可取书”状态？从每段导览进入对应正课，学完回到问题上，核对自己的判断。
+
+[按顺序学](https://zhixu-pm-route.lattercroft2.chatgpt.site/#learn)带你走完 10 个阶段。先看 01–74 集，每集做两道题，每阶段完成一份实作。第 75 集独立复盘。主线共 9 小时 38 分 33 秒，连同第 76 集选修的职业道德和专业英语，共 9 小时 43 分 24 秒。学习进度、错题和笔记可以导出备份。
+
+想要逐步学完教材的每个小节，选[全书精学](https://zhixu-pm-route.lattercroft2.chatgpt.site/#mastery)。按 15、30、45 或 60 分钟安排一组内容，勾选“连播到练习前”就可以连续看讲解，到需要作答的地方会停下来。点“稍后学”会保留待办。每章讲完后，还可以按题号核对章末练习。
+
+读图表时，点“看清这一步”（窄屏显示“看图”），暂停并放大。点字幕查看对应画面，点“返回”保留暂停位置。
 
 复习时可以从第 4 版教材 24 章反查，全书 402 个正文学习项和 24 组章末练习均标出所在集与时间。[概念辨析](https://zhixu-pm-route.lattercroft2.chatgpt.site/#concepts)有 189 段无声字幕短片，点 537 个术语中的任意一个就能看到对应步骤。试试[计划价值、挣值和实际成本](https://zhixu-pm-route.lattercroft2.chatgpt.site/#concept/144)。原逐章讲义继续保留，两个课堂分别记录进度。
 
 想把一个问题算透，打开[再问一步](https://zhixu-pm-route.lattercroft2.chatgpt.site/#cases)。按课序编排的 191 段无声字幕动画覆盖全书 144 节。可以先试试[为什么同一项目有三种完工估算](https://zhixu-pm-route.lattercroft2.chatgpt.site/#case/130)，看完再回答下面的追问。
 
 读教材时有疑问，打开[按页推演](https://zhixu-pm-route.lattercroft2.chatgpt.site/#pages)，输入第 4 版正文页码 1–730。比如看[第 322 页的工期估算](https://zhixu-pm-route.lattercroft2.chatgpt.site/#study/322/10.7.2)，先算均值和方差，再比较两个不同的概率区间。第 59 集后，可以做[一笔超时预约](https://zhixu-pm-route.lattercroft2.chatgpt.site/#relay)，亲自决定 49 个过程怎样衔接。
+
+读图后可在[细看](https://zhixu-pm-route.lattercroft2.chatgpt.site/#zoom)换个条件想一想。完成第 75 集后，试试[书车结业推演](https://zhixu-pm-route.lattercroft2.chatgpt.site/#fieldwork)，用 24 章的知识判断要不要再开一条书车线路。
 
 [逐集目录](小约的项目课/README.md) · [教材对照](小约的项目课/教材内容对照表.md) · [页码](小约的项目课/按页找课.md) · [图表](小约的项目课/图表索引.md) · [术语辨析](小约的项目课/术语辨析.md) · [概念短片](小约的项目课/概念辨析短片.md) · [再问一步](小约的项目课/再问一步.md) · [换个条件](小约的项目课/换个条件.md) · [三馆实作](小约的项目课/三馆实作手册.md) · [打印手册](../web/route/workbook.pdf) · [配音与成片](../Instrucation.md#小约的项目课)
 
