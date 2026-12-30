@@ -28,6 +28,7 @@ function init({main,icon,btn,esc,join,clock,href,pad,stages,films,toc,book,save,
   const list=id=>episodes.get(id)||[];
   const fmt=r=>clock(Math.ceil(r.film.duration));
   const query=searchText||(s=>String(s).normalize('NFKC').toLowerCase().replace(/\s+/g,''));
+  const zoom=window.RouteCloseup?.init({main,icon,btn,esc,join,clock,href,pad,films,toc,book,save,query,standalone,movies,open});
   // 一页可能有多段推演，检索、回想和重练都沿用同一个“页/小节”定位键。
   const cards=new Map((window.RouteRecall||[]).map(([key,label,ask,answer])=>{
     const tags=label.split('、');
@@ -78,11 +79,12 @@ function init({main,icon,btn,esc,join,clock,href,pad,stages,films,toc,book,save,
       const idx=exact?card.terms.indexOf(q):card.terms.findIndex(t=>t.includes(q));
       if(idx>=0)selected.push({r,title:card.tags[idx],exact})
     }
-    if(!selected.length)return {count:0,html:''};
+    const extra=zoom?.glossary(q)||{count:0,html:''};
+    if(!selected.length)return extra;
     selected.sort((a,b)=>Number(b.exact)-Number(a.exact)||a.r.page-b.r.page);
     const html='<details class="card termPages" open><summary><b>按页推演</b><span class="micro">'+selected.length+' 段</span>'+icon('chevron-down')+'</summary>'+
       '<div class="termPagesList">'+join(selected,({r,title})=>'<a href="'+url(r)+'"><span>第 '+r.page+' 页</span><b>'+esc(title)+'</b><span>'+esc(r.film.title)+'</span>'+icon('chevron-right',15)+'</a>')+'</div></details>';
-    return {count:selected.length,html}
+    return {count:selected.length+extra.count,html:html+extra.html}
   }
   const seen=r=>book().pages?.[keyOf(r)]===true;
   const done=group=>group.filter(seen).length;
@@ -102,7 +104,7 @@ function init({main,icon,btn,esc,join,clock,href,pad,stages,films,toc,book,save,
   function point(page,code){
     const r=map.get(page+'/'+code);if(!r)return '';
     return '<a class="studyPoint" href="'+url(r)+'">'+icon(seen(r)?'circle-check':'circle-play',17)+
-      (seen(r)?'重看三步推演':'看三步推演')+' <time>'+fmt(r)+'</time></a>'
+      (seen(r)?'重看三步推演':'看三步推演')+' <time>'+fmt(r)+'</time></a>'+(zoom?.point(page,code)||'')
   }
   function lesson(f){
     const group=list(f.id);if(!group.length)return '';
@@ -110,15 +112,16 @@ function init({main,icon,btn,esc,join,clock,href,pad,stages,films,toc,book,save,
     return '<section class="card learnConcepts pageLesson"><div class="boxhead"><h3>按页推演</h3>'+
       '<span class="micro">选看 · 已看 '+count(group)+'</span></div>'+
       '<a class="clipStart" href="'+url(r)+'"><span>'+icon('circle-play',17)+'第 '+r.page+' 页 · '+esc(r.film.title)+'</span>'+icon('chevron-right',16)+'</a>'+
-      href('#pages/'+f.id,'查本集 '+group.length+' 段页内问题')+'</section>'
+      href('#pages/'+f.id,'查本集 '+group.length+' 段页内问题')+(zoom?.lesson(f.id)||'')+'</section>'
   }
   function record(){
     const left=rows.find(r=>!seen(r));
     return '<div class="workLink">'+icon('book-open',20)+href('#pages','按页推演 · 已看 '+count(rows)+' 段')+
       (left&&done(rows)?href(url(left),'补看第 '+left.page+' 页'):'')+'</div>'+
-      '<div class="workLink">'+icon('rotate-ccw',20)+href('#pages/cards','合书回想')+modeLink()+'</div>'
+      '<div class="workLink">'+icon('rotate-ccw',20)+href('#pages/cards','合书回想')+modeLink()+'</div>'+(zoom?.record()||'')
   }
   function search(q,picks){
+    zoom?.search(q,picks);
     const exact=/^(?:第)?(\d+)页?$/.exec(q);
     for(const r of rows){
       const f=r.film,hit=Number(exact?.[1])===r.page;
@@ -174,8 +177,8 @@ function init({main,icon,btn,esc,join,clock,href,pad,stages,films,toc,book,save,
       '<div class="line pageExamples"><span>试着搜</span>'+join(['187','时差','EAC','IT 审计风险','639'],word=>'<button class="pageExample" data-find-page="'+word+'">'+(isNaN(+word)?word:'第 '+word+' 页')+'</button>')+
       '<span>已看 '+seenCount+' / '+rows.length+' 段</span></div></section>'+
       '<div class="pageReport line"><p aria-live="polite" role="status"></p><div class="line">'+
-      '<button id="flipStudy" type="button" class="btn sm" aria-pressed="'+filter.card+'">合书回想</button><span id="startStudy"></span></div></div>'+
-      '<div class="lensList pageList"></div><div class="pageMore"></div>';
+      (zoom?btn('#zoom','细看 · 191 段','search','sm soft'):'')+'<button id="flipStudy" type="button" class="btn sm" aria-pressed="'+filter.card+'">合书回想</button><span id="startStudy"></span></div></div>'+
+      '<div id="zoomNearby"></div><div class="lensList pageList"></div><div class="pageMore"></div>';
     const input=$('#pageWord'),kind=$('#pageKind'),left=$('#pageUnseen'),again=$('#pageRetry');
     const grid=$('.pageList'),show=$('.pageMore'),flip=$('#flipStudy');
     function cardsView(group){
@@ -228,6 +231,7 @@ function init({main,icon,btn,esc,join,clock,href,pad,stages,films,toc,book,save,
       const by=needle&&!exact?'按相关度':type==='c'||exact?'按正文页码':'按正课顺序';
       $('.pageReport p').textContent=by+' · '+group.length+(filter.card?' 道回想题':' 段'+(group.length?' · 共约 '+Math.ceil(group.reduce((s,r)=>s+r.frames,0)/1440)+' 分钟':''));
       $('#startStudy').innerHTML=r&&!filter.card?btn(url(r),seen(r)?'从头重看':done(group)?'从未看处继续':'从这里开始','circle-play','sm soft'):'';
+      $('#zoomNearby').innerHTML=!filter.card&&!filter.again&&needle&&zoom?zoom.related(needle,type,id,filter.left):'';
       grid.classList.toggle('recallStudy',filter.card);
       if(group.length&&filter.card){
         show.innerHTML='';cardsView(group);return
@@ -272,7 +276,7 @@ function init({main,icon,btn,esc,join,clock,href,pad,stages,films,toc,book,save,
       (next?'<label><input type="checkbox" id="pageChain"'+(chain===f.id?' checked':'')+'>连播本集推演</label>':'')+'</div>'+
       '<a class="clipNext" href="'+destURL+'"><b>'+esc(destText)+'</b><span>'+esc(next?next.film.title:movies?sibling?.title||'查看已学内容':lesson.title)+'</span>'+icon('arrow-right',17)+'</a><div class="clipMissed"></div></section>'+
       '<div class="line caseOrigin">'+watchLink(r)+(!standalone?href('#page/'+keyOf(r),'打开本页的随课讲义'):'')+href('#pages/chapter/'+r.chapter,'按第 '+r.chapter+' 章页码复习')+'</div>'+
-      recall(r)+'<div class="line recallLinks">'+href(filter.card&&filter.hash?filter.hash:'#pages/cards',filter.card?'回到合书回想':'合书回想')+
+      (zoom?.point(r.page,r.code,true)||'')+recall(r)+'<div class="line recallLinks">'+href(filter.card&&filter.hash?filter.hash:'#pages/cards',filter.card?'回到合书回想':'合书回想')+
       '<span class="recallBack">'+modeLink()+'</span></div>'+
       '<details class="card pad lensText studyScript"><summary>展开三步讲解与结论</summary><ol>'+article+'</ol>'+
       '<p class="lensResult"><b>全景回看</b>'+esc(n.takeaway)+'</p></details></div>'+
@@ -301,7 +305,8 @@ function init({main,icon,btn,esc,join,clock,href,pad,stages,films,toc,book,save,
     if(!$('.lensCanvas'))$('.studyScript').open=true;
     return '第 '+r.page+' 页 · '+title
   }
-  return {point,lesson,note,record,glossary,search,directory,watch,pause:viewer.pause,destroy:viewer.destroy}
+  return {zoom,point,lesson,note,record,glossary,search,directory,watch,
+    pause(){viewer.pause();zoom?.pause()},destroy(){viewer.destroy();zoom?.destroy()}}
 }
 window.RoutePageStudy={init,read};
 })();

@@ -1376,6 +1376,107 @@ async function explainTest(full=false){
  }
  console.log('核对分步精讲 '+selection.length+' 段、'+actions+' 个动作、'+count+' 条窄屏字幕、题内定位、搜索、进度和连播。')
 }
+async function zoomTest(full=false){
+ const rows=Array.from(win.RouteCloseups),hash=r=>'#zoom/'+r.page;
+ const ok=async raw=>{
+   await jump('#mine');win.confirm=()=>true;
+   const value=JSON.stringify(raw),file={size:value.length,text:async()=>value};
+   Object.defineProperty($('#backup'),'files',{value:[file]});trigger($('#backup'),'change');await wait();await wait()
+ };
+ const record=data(),old=record.version?{...record}:{version:1,progress:{},answers:{},marks:[],prefs:{}};
+ delete old.closeups;
+ await ok(old);const original=data();assert.deepEqual(original.closeups,{});
+ const injected={'1':true,'2':true,'143':1,'730':true,'114':'yes','-5':true,'114/4.2.1':true,constructor:true};
+ await ok({...original,closeups:injected});assert.deepEqual(data().closeups,{'2':true});
+ await jump('#mine');assert($('a[href="#zoom"]').textContent.includes('1 / 191'));
+ await jump('#book');assert($('.clipDirectory a[href="#zoom"]'));
+ await jump('#book/114');assert.equal($('.pageQuery .zoomPoint').hash,'#zoom/114');
+ await jump('#page/114/4.2.1');assert.equal($('.ref.spot .zoomPoint').hash,'#zoom/114');
+ await jump('#pages');assert($('a[href="#zoom"]'));
+ set('#pageWord','数据质量校正');assert.equal($('.zoomMatches a').hash,'#zoom/114');
+ await jump('#glossary');set('#termQuery','GB/T 37740');assert.equal($('.zoomTerms a').hash,'#zoom/727');
+ await jump('#zoom');assert.equal(all('.zoomRow').length,191);assert.equal(all('.zoomGroup').length,24);
+ click('#zoomLeft');assert.equal(all('.zoomRow').length,190);
+ click('[data-zoom-word="114"]');assert.equal($('.zoomRow').hash,'#zoom/114');
+ click('#zoomClear');assert.equal(all('.zoomRow').length,191);
+ for(const [q,p]of [['第 359 页',359],['ＡＴＡＭ',130],['直接评价法',155],['GB/T 37740',727],['37740',727],['两笔收入够不够回本',612],['４.２.１',108]]){
+   set('#zoomWord',q);assert.equal($('.zoomRow')?.hash,'#zoom/'+p,q)
+ }
+ set('#zoomWord','找不到的课');assert(!$('.zoomRow'));click('#zoomClear');
+ await jump('#zoom/chapter/21');assert.equal($('#zoomKind').value,'chapter/21');
+ assert.equal(all('.zoomRow').length,rows.filter(r=>r.chapter===21).length);
+ await jump('#zoom/q/GB%2FT%2037740');assert.equal($('.zoomRow').hash,'#zoom/727');
+ await jump('#zoom/727');assert($('a[href="#zoom/q/GB%2FT%2037740"]'));
+ await jump('#zoom/0');assert($('#zoomWord'));
+ await jump('#zoom/q/%');assert($('#zoomWord'));
+ const r=rows.find(r=>r.page===114);
+ await jump('#zoom/film/'+r.film.id);assert.equal(all('.zoomRow').length,rows.filter(s=>s.film.id===r.film.id).length);
+ await jump('#focus/study/114/4.2.1');assert.equal($('.zoomPoint').hash,'#zoom/114/focus');
+ await jump('#zoom/114/focus');assert.equal($('.clipNext').hash,'#focus/study/114/4.2.1');assert(!$('#zoomChain'));
+ const fallback=win.Path2D;win.Path2D=undefined;
+ await jump('#zoom/114');assert(!$('.lensCanvas'));assert($('.zoomScript').open);
+ assert($('.zoomCheck details p').textContent===r.answer);win.Path2D=fallback;
+ await jump('#zoom/130');click('.lensStart');click('[data-do="find"]');
+ assert.equal($('.lensStart').getAttribute('aria-pressed'),'false');
+ for(const [q,p]of [['ATAM',130],['数据质量校正',114],['GB/T 37740',727],['第 630 页',630]]){
+   set('#lookup input',q);assert($('.result[href="#zoom/'+p+'"]'),q)
+ }
+ click('[data-do="close"]');
+ const state=data(),series=rows.filter(r=>r.chapter===1);
+ const raf=win.requestAnimationFrame,caf=win.cancelAnimationFrame,now=win.performance.now;
+ let frame,t=0;win.requestAnimationFrame=fn=>{frame=fn;return 8};win.cancelAnimationFrame=()=>{frame=null};
+ win.performance.now=()=>t;
+ try{
+   await jump(hash(series[0]));assert(!$('#zoomChain').checked);
+   click('.clipToggle');assert.deepEqual(data().closeups,{});
+   click('#zoomChain');click('.lensStart');
+   for(const [i,a]of series.entries()){
+     assert.equal(win.location.hash,hash(a));assert(frame);
+     const fn=frame;frame=null;
+     const next=series[i+1],moved=next?new Promise(ok=>win.addEventListener('hashchange',()=>ok(),{once:true})):null;
+     t+=150000;fn(t);assert(data().closeups[a.page]);
+     if(next){
+       assert.equal(win.location.hash,hash(next));await Promise.race([moved,new Promise((_,bad)=>{const timer=setTimeout(()=>bad(Error('细看未连播')),20000);timer.unref()})]);await wait()
+     }
+   }
+   assert(!frame);assert(!$('#zoomChain'));assert($('.clipNext').hash.startsWith('#study/'));
+   const after=data();assert.equal(Object.keys(after.closeups).length,series.length);
+   for(const key of Object.keys(state))if(key!=='closeups')assert.deepEqual(state[key],after[key],key)
+ }finally{win.requestAnimationFrame=raf;win.cancelAnimationFrame=caf;win.performance.now=now}
+ const saved=data();await ok(saved);assert.deepEqual(saved.closeups,data().closeups);
+ const sample=full?rows:rows.filter((r,i)=>i%13===0||[114,132,239,274,301,337,359,415,426,512,522,539,552,565,569,577,644,717,718,719,728].includes(r.page));
+ let poses=0;
+ for(const r of sample){
+   const f=r.film,n=f.nodes[0],home='#study/'+r.page+'/'+r.code;
+   await jump(home);assert.equal($('.zoomPoint').hash,hash(r));
+   await jump(hash(r));assert.equal($('.lensQueue .zoomRow[aria-current]').hash,hash(r));
+   assert.equal($('h1').textContent,f.title);assert.equal($('.studyPrompt').textContent,f.question);
+   assert.equal($('.caseOrigin a').hash,home);assert.equal($('.caseOrigin a:nth-child(2)').hash,'#page/'+r.page+'/'+r.code);
+   assert.equal($('.caseOrigin a:nth-child(3)').hash,'#film/'+f.id+'/'+r.origin);
+   assert(!$('.zoomCheck details').open);assert.equal($('.zoomCheck>p').textContent,r.ask);
+   assert.equal($('.zoomCheck details p').textContent,r.answer);
+   assert.equal(all('.zoomTags a').length,r.terms.length);
+   assert.equal(all('.lensStops button').length,4);assert.equal(all('.conceptExplanation').length,3);
+   Object.defineProperty($('.lensCanvas'),'clientWidth',{value:320,configurable:true});
+   const slider='.lensControls input';
+   for(const [a,b,c]of [[0,n.at,f.question],...f.subs]){
+     set(slider,(a+b)/2);
+     assert(!$('.lensCap').hidden);assert.equal($('.lensCap span').textContent,c)
+   }
+   for(const el of all('.caseFigure')){
+     click(el);poses++;
+     const j=+el.dataset.caseFigure,pos=Number($(slider).value),until=n.steps[j+1]?.at??n.recap;
+     assert(n.steps[j].drawing&&pos>n.steps[j].at&&pos<until&&until-pos<1)
+   }
+   click('.lensStops button[data-lens-step="3"]');assert.equal($('.lensCap span').textContent,n.takeaway);
+   assert(!errors.length)
+ }
+ assert.deepEqual(data(),saved);
+ if(full)assert.equal(poses,438);
+ await ok(old);assert.deepEqual(data().closeups,{});
+ await ok(record.version?record:original);
+ console.log('细看已验证 '+sample.length+' 段播放页、'+poses+' 处特写、术语与页码搜索、回到原课和精学、答题、字幕、连播、状态隔离和旧备份兼容。')
+}
 async function pageTest(exhaustive=false){
  const study=win.RoutePages,idx=win.RouteIndex;
  const hash=r=>'#study/'+r.page+'/'+r.code;
@@ -1842,6 +1943,7 @@ async function visitAll(){
  if(process.argv.includes('--all-films')){await visitAll();assert.equal(errors.length,0);return}
  if(process.argv.includes('--welcome')){await opening();assert.equal(errors.length,0);return}
  if(process.argv.includes('--in-film')){await inFilmTest(process.argv.includes('--full'));assert.equal(errors.length,0);return}
+ if(process.argv.includes('--zoom')){await zoomTest(process.argv.includes('--full'));assert.equal(errors.length,0);return}
  if(process.argv.includes('--pages')){await pageTest(process.argv.includes('--full'));assert.equal(errors.length,0);return}
  if(process.argv.includes('--fieldwork')){await fieldworkTest(process.argv.includes('--full'));assert.equal(errors.length,0);return}
  if(process.argv.includes('--relay')){await relayTest();assert.equal(errors.length,0);return}
@@ -1852,6 +1954,6 @@ async function visitAll(){
  if(process.argv.includes('--review')){assert.equal(errors.length,0);return}
  if(!process.argv.includes('--practice')){await opening();await playTest();}
  await workbook();
- if(!process.argv.includes('--practice')){await conceptTest();await caseTest();await sequenceTest();await relayTest();await fieldworkTest();await pageTest();await visitAll()}
+ if(!process.argv.includes('--practice')){await conceptTest();await caseTest();await sequenceTest();await relayTest();await fieldworkTest();await pageTest();await zoomTest();await visitAll()}
  assert.equal(errors.length,0);
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>win.close());

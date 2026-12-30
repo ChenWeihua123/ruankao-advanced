@@ -147,6 +147,15 @@ function routeTest(){
   go('#pages/p/639');assert.equal($('.studyRow').hash,'#study/639/21.3');
   go('#pages/01');assert.equal(all('.studyRow.clipSeen').length,4);
   go('#pages/chapter/21');assert.equal($('#pageKind').value,'c21');
+  go('#study/114/4.2.1');assert($('video'));assert.equal($('.zoomPoint').hash,'#zoom/114');
+  go('#zoom/114');assert(!$('video'));assert($('canvas'));assert(!$('.zoomCheck details').open);
+  $('.caseFigure').click();assert($('.conceptExplanation.current'));
+  assert.equal($('.caseOrigin a').hash,'#study/114/4.2.1');
+  assert($('.caseOrigin a:nth-child(2)').getAttribute('href').startsWith('https://'));
+  $('.clipToggle').click();
+  assert.deepEqual(JSON.parse(w.localStorage.getItem('zhixu.pm.movies.pages.1.closeups')),{'114':true});
+  go($('.caseOrigin a').hash);assert($('video'));assert($('.zoomPoint'));
+  go('#zoom/chapter/4');assert($('.zoomRow[href="#zoom/114"].clipSeen'));
   }
   close();
   console.log((details?'精讲':exercises?'章末':'按页')+' MP4 已检查 '+seen+' 段、'+steps+' 个步骤和 '+pictures+' 个图解，章节定位、看完标记、进度条、连续播放和窄屏显示通过。')

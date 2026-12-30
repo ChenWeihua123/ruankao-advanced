@@ -369,7 +369,7 @@ function pageTest(){
     const links=all('main a');
     for(const a of links){
       const p=a.getAttribute('href');
-      assert(/^(?:index\.html(?:#film\/\d\d\/[\d.]+)?|#pages(?:\/(?:cards|retry|(?:chapter\/)?\d+))?|#study\/\d+\/[\d.]+)$/.test(p),p)
+      assert(/^(?:index\.html(?:#film\/\d\d\/[\d.]+)?|#pages(?:\/(?:cards|retry|(?:chapter\/)?\d+))?|#study\/\d+\/[\d.]+|#zoom\/\d+)$/.test(p),p)
     }
     $('.lensStops button').click();
     assert.equal($('.conceptExplanation.current button b').textContent,r.film.nodes[0].steps[0].title);
@@ -401,6 +401,16 @@ function pageTest(){
   assert.equal($('.studyRow').hash,'#study/639/21.3');
   $('#pageUnseen').click();assert(!$('.studyRow'));
   go('#pages/chapter/21');assert.equal($('#pageKind').value,'c21');
+  go('#zoom');assert.equal(all('.zoomRow').length,191);
+  go('#study/114/4.2.1');assert.equal($('.zoomPoint').hash,'#zoom/114');
+  go('#zoom/114');assert($('.lensCanvas'));assert($('.zoomCheck details p').textContent.includes('复'));
+  assert.equal($('.caseOrigin a').hash,'#study/114/4.2.1');
+  assert($('.caseOrigin a:nth-child(2)').getAttribute('href').startsWith('index.html#film/'));
+  $('.clipToggle').click();
+  go('#zoom/chapter/4');assert($('.zoomRow[href="#zoom/114"]').classList.contains('clipSeen'));
+  if(!local)assert.deepEqual(JSON.parse(w.localStorage.getItem('zhixu.pm.offline.pages.1.closeups')),{'114':true});
+  go('#zoom/q/GB%2FT%2037740');assert.equal($('.zoomRow').hash,'#zoom/727');
+  go('#zoom/727');$('.caseFigure').click();assert($('.conceptExplanation.current'));
   assert.deepEqual(errors,[]);w.close()
  }
  console.log('单文件按页推演通过。合书回想、再练清单、按页、章、集找题，正课锚点、三步动画、解释、观看记录与受限存储正常。')

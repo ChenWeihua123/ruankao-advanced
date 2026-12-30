@@ -170,6 +170,7 @@ def packages(movies):
             elif kind=='离线课堂':
                 for p,(_,h)in audio.items():assert listing[p]==h
                 for p in ('explanations.js','explain-art.js','explain.js','mastery.css','mastery.js','checkpoint-stories.js','checkpoints.js','checkpoints.css','checkpoint-art.js'):assert listing[p]==digest(ROOT/'web/route'/p)
+                for p in ('closeups.js','closeups.css','closeup-art.js','closeups-data.js'):assert listing[p]==digest(ROOT/'web/route'/p)
                 for p in ('fieldwork.js','fieldwork.css','fieldwork-data.js','fieldwork-art.js'):assert listing[p]==digest(ROOT/'web/route'/p)
                 for p in ('in-film.js','in-film.css','player.js','lab-scenes.js','lab.js','lab-art.js','lab.css','course.js','index.html','remedy.js','mistakes.js','repair-art.js'):assert listing[p]==digest(ROOT/'web/route'/p)
                 for p in ('page-stories.js','page-recall.js','pages.css','pages.js','page-art.js','welcome-art.js','films/00.js','relay.css','relay.js','handoff.js','handoff-art.js'):assert listing[p]==digest(ROOT/'web/route'/p)

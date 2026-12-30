@@ -17,7 +17,7 @@ PACKS={
     '全套视频':'先导、正课、选修和贯通练习共 78 部 MP4，附全套短片的内置动画',
     '概念辨析':'189 段，对照 537 个容易混淆的术语',
     '再问一步':'191 段，用新情境解释判断和计算',
-    '按页推演':'788 段，从正文第 1 页到第 730 页',
+    '按页推演':'788 段，覆盖正文第 1–730 页。另有 191 段细看在随包网页播放',
     '分步精讲':'487 段，拆解 402 个正文学习项',
     '变式练习':'76 段，换个条件再判断一次',
     '章末解题':'238 段，按教材章号和题号核对'
@@ -108,6 +108,7 @@ def build(index,web,mode,packages=None):
         assert 1<=int(last)<=75
         texts=(link(ref('分步精讲',f'details/chapter/{n}'),'分步精讲'),
                link(ref('按页推演',f'pages/chapter/{n}'),'按页推演'),
+               link(ref('按页推演',f'zoom/chapter/{n}'),'细看'),
                link(ref('章末解题',f'exercises/{n}'),'章末解题'))
         title=link(course('chapter/'+str(n)),ch['name']) if is_web else escape(ch['name'])
         chapters.append(f'<li><b>{n:02d}</b><strong>{title}</strong><span class="byline">第 {last} 集后复习</span>'
@@ -142,7 +143,8 @@ def build(index,web,mode,packages=None):
         'KIND':STYLES[mode],'BRAND':art(web/'brand.svg'),'BANNER':art(web/'art/banner.webp'),
         'ACTIONS':actions,'FIRST':first,'STAGES':''.join(stages),'EXTRA':extra,
         'DURATION':'约 '+duration(sum(f['duration']for f in core)),
-        'RECALL':link(ref('按页推演','pages/cards'),'合书回想')+' 或者打开'+link(ref('按页推演','pages/retry'),'再练清单'),
+        'ZOOM':link(ref('按页推演','zoom'),'191 段细看'),
+        'RECALL':link(ref('按页推演','pages/cards'),'合书回想')+'，也可以从'+link(ref('按页推演','pages/retry'),'再练清单')+'里选题',
         'CHAPTERS':''.join(chapters),'PACK_LINK':link('#packs','离线包')if library else '',
         'PACKS':packlist(index,packages) if library else ''
     }
@@ -182,7 +184,7 @@ def check(html,available,mode):
     names=set(available)
     movies=set()
     reviews=set()
-    sections={'pages/chapter/':set(),'details/chapter/':set(),'exercises/':set()}
+    sections={'pages/chapter/':set(),'zoom/chapter/':set(),'details/chapter/':set(),'exercises/':set()}
     pdf=set()
     prefix=TITLE+'/'if library else ''
     for href in p.targets:
@@ -198,7 +200,7 @@ def check(html,available,mode):
             pdf.add(int(dest.split('=')[1]))
             continue
         if web:assert path=='index.html'
-        if dest in ('pages/cards','pages/retry'):
+        if dest in ('pages/cards','pages/retry','zoom'):
             assert path==('index.html' if web else prefix+'按页推演.html')
             reviews.add(dest)
             continue
@@ -212,9 +214,9 @@ def check(html,available,mode):
         if web and re.fullmatch(r'(chapter|practice)/[1-9][0-9]?',dest):continue
         key,sub=dest.rsplit('/',1)
         sections[key+'/'].add(int(sub))
-        if not web:assert path==prefix+{'pages/chapter':'按页推演','details/chapter':'分步精讲','exercises':'章末解题'}[key]+'.html'
+        if not web:assert path==prefix+{'pages/chapter':'按页推演','zoom/chapter':'按页推演','details/chapter':'分步精讲','exercises':'章末解题'}[key]+'.html'
     assert ('index.html#fieldwork' if web else prefix+'书车结业推演.html') in p.targets
-    assert reviews=={'pages/cards','pages/retry'}
+    assert reviews=={'pages/cards','pages/retry','zoom'}
     assert movies=={f'{n:02d}'for n in range(1 if web else 0,77)}
     assert all(s==set(range(1,25))for s in sections.values())
     assert pdf==set(range(25,35))|(set() if web else set(range(4,23,2)))

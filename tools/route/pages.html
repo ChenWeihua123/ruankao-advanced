@@ -7,6 +7,7 @@
 <style>__THEME__
 __PLAYER_CSS__
 __PAGES_CSS__
+__ZOOM_CSS__
 body{padding:16px 0 50px}
 .studyOfflineBar{display:flex;align-items:center;flex-wrap:wrap;gap:14px;justify-content:space-between;padding-block:0 12px}
 .studyOfflineBar>a:first-child{font-weight:650;color:var(--blue)}
@@ -29,6 +30,9 @@ body{padding:16px 0 50px}
 <script>__SHARED_ART__</script>
 <script>__ART__</script>
 <script>__RECALL__</script>
+<script>__ZOOM_DATA__</script>
+<script>__ZOOM_ART__</script>
+<script>__ZOOM__</script>
 <script>__PAGES__</script>
 __MEDIAPLAYER__
 <script>
@@ -43,17 +47,19 @@ const join=(arr,fn)=>arr.map(fn).join('');
 const href=(a,t)=>'<a class="link" href="'+esc(a)+'">'+esc(t)+'</a>';
 const btn=(a,t,k='',cls='')=>'<a class="btn '+cls+'" href="'+esc(a)+'">'+(k?icon(k):'')+esc(t)+'</a>';
 const {films,stages,toc}=__LIST__;
-const data={pages:{},retry:{}};
+const data={pages:{},retry:{},closeups:{}};
 let target='';
 const warn=()=>{document.querySelector('#noSave').hidden=false};
 // 保留旧版观看记录的键。回想题的标记独立保存。
 for(const [field,suffix] of [['pages',''],['retry','.retry']]){
   try{data[field]=RoutePageStudy.read(JSON.parse(localStorage.getItem(key+suffix)||'{}'))}catch{warn()}
 }
+try{data.closeups=RouteCloseup.read(JSON.parse(localStorage.getItem(key+'.closeups')||'{}'))}catch{warn()}
 function save(){
   try{
     localStorage.setItem(key,JSON.stringify(data.pages));
-    localStorage.setItem(key+'.retry',JSON.stringify(data.retry))
+    localStorage.setItem(key+'.retry',JSON.stringify(data.retry));
+    localStorage.setItem(key+'.closeups',JSON.stringify(data.closeups))
   }catch{warn()}
 }
 const pages=RoutePageStudy.init({main,icon,esc,join,clock,btn,href,pad,films,stages,toc,book:()=>data,save,
@@ -62,7 +68,7 @@ function route(){
   pages.destroy();window.scrollTo(0,0);
   const [name,id,part]=location.hash.slice(1).split('/');
   const auto=target===location.hash;target='';
-  document.title=(name==='study'||name==='explain'?pages.watch(id,part,auto):pages.directory(id,part))+' · 小约的项目课';
+  document.title=(name==='zoom'?pages.zoom.view(id,part,auto):name==='study'||name==='explain'?pages.watch(id,part,auto):pages.directory(id,part))+' · 小约的项目课';
   const detail=main.querySelector('.studyScript');
   if(name==='explain'&&detail)detail.open=true;
   main.focus({preventScroll:true})
@@ -70,7 +76,7 @@ function route(){
 window.addEventListener('pagehide',pages.pause);
 window.addEventListener('hashchange',route);
 document.addEventListener('click',e=>{
-  const a=e.target.closest('a[href^="#pages"],a[href^="#study"]');
+  const a=e.target.closest('a[href^="#pages"],a[href^="#study"],a[href^="#zoom"]');
   if(a&&a.hash===location.hash&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();route()}
 });
 route()

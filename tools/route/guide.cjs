@@ -267,6 +267,8 @@ function guide(course){
   writeDoc('章末解题.md',solutions);
   const studies=require('./pages.cjs').compile(true);
   const detail=require('./explain.cjs').compile(true);
+  const closeups=require('./closeups.cjs').compile(true);
+  const byClose=new Map(closeups.map(r=>[r.page+'/'+r.code,r]));
   const byStudy=new Map(studies.map(r=>[r.page+'/'+r.code,r]));
   const main=['# 小约的项目课','',
     link('welcome','先看 2 分 39 秒导学')+' · '+link('film/01/0','从第 01 集开始')+' · '+link('route','查看整条路线')+' · '+link('learn','按顺序学')+' · '+link('mastery','全书精学')+' · '+link('review','复习清单')+' · '+link('practice','做阶段实作')+' · [本地课堂](../../web/route/index.html) · [原逐章讲义视频](../趣味讲义-从入门到精通/README.md)','',
@@ -277,6 +279,7 @@ function guide(course){
     '要按一条路线把全书细节学完，点'+link('mastery','全书精学')+'。先看正课、答“本集一问”，再跟着小约看辨析、追问、逐页推演和分步精讲。答完随堂题，换个条件，再亲手改变条件试一试。每章涉及的正课都学过后才集中核对章末题。学完一阶段，写一份实作。已看、已答对和已完成的记录与主线共用。也可展开“按教材查缺”，从每章未看完的动画或尚未答对的随堂题接着学。“这次有多少时间？”可安排 15、30、45 或 60 分钟。先看预计学到哪儿，再点“按计划开始”。关掉页面后可以继续本次计划，最后一步留一分钟回想。若本次看过按页推演，先做其中一道回想题，优先复习标过“还想再练”的题。取消计划不会清空已学记录。','',
     '答错时可以点“看错题补讲”。小约先标出你选的那一项，再带你回到题目里找证据、作判断。看完点“回原题再答”，提交新答案后才会更改学习记录。也可以从'+link('mine/wrong','错题复习')+'重看。补讲是按需播放的无声字幕动画。','',
     '想把推导看清楚，可以打开'+link('details','分步精讲')+'。402 个正文学习项的 1,700 段讲解按项目路线编成 '+detail.length+' 段无声动画，合计 '+hms(sum(detail,r=>r.film.duration))+'。从随课讲义可以直接定位到对应动作。例如，'+link('explain/21.2.2/2','沿闭回路调整运量')+'，或'+link('explain/21.2.3/at/3','看怎样用最少的线覆盖零')+'。','',
+    '同一概念换个条件又会怎样？'+link('zoom','细看')+'用 '+closeups.length+' 段选看动画讲清容易混淆的细节，合计 '+hms(sum(closeups,r=>r.film.duration))+'。例如'+link('zoom/114','检查异常条数和比例')+'、'+link('zoom/352','选择完工估算的假设')+'、'+link('zoom/621','调整两条运书线路')+'。每段结束时先想一想，再展开参考思路。','',
     '碰到书上的具体问题，可查'+link('pages','按页推演')+'。第 4 版正文 1–730 页，共 '+studies.length+' 段三步动画，合计 '+hms(sum(studies,r=>r.film.duration))+'。这些无声短片与随课讲义中的页内问题一一对应，可按页、章、小节或集号选看。不计入主线进度。','',
     '每段还有一道'+link('pages/cards','合书回想')+'题。搜“IT 审计风险”，想一想同一笔错费先被内部复核漏过，又被审计抽查漏过，各对应什么风险？说出理由再展开“核对思路”。点“还想再练”，下次就能从'+link('pages/retry','再练清单')+'找到这一题。','',
     '做完一章练习，可按[教材题号](章末解题.md)看'+link('exercises','章末解题')+'。24 章共 '+exercises.length+' 个无声讲解片段，合计 '+totalStudy+'。先独立想一想，再看三步演示，最后展开核对栏。部分多空题和案例分段讲解。','',
@@ -335,13 +338,15 @@ function guide(course){
   }
   writeDoc(chapterFile,chart);
   const pp=['# 按教材页码找课','','[学习路线](README.md) · [教材小节](教材内容对照表.md) · '+link('book','在课堂中输入页码')+' · '+link('pages','在课堂中看按页推演'),'',
-    '使用第 4 版正文印刷页码 1–730。共 788 条页内问题，每道题都有独立三步推演。点随课问题查看讲义，点动画时长看推演，点正课位置返回该学习项开头。'];
+    '使用第 4 版正文印刷页码 1–730。共 788 条页内问题，每道题都有独立三步推演。点随课问题查看讲义，点动画时长看推演，点正课位置返回该学习项开头。另有 '+closeups.length+' 段'+link('zoom','细看')+'，按需要点题名补看。'];
   for(let p=1;p<=730;p++){
-    if(p%50===1)pp.push('','## 第 '+p+'–'+Math.min(p+49,730)+' 页','','| 页 | 随课问题 | 小节 | 三步动画 | 正课位置 |','| ---: | --- | --- | --- | --- |');
+    if(p%50===1)pp.push('','## 第 '+p+'–'+Math.min(p+49,730)+' 页','','| 页 | 随课问题 | 小节 | 三步动画 | 正课位置 | 细看（选看） |','| ---: | --- | --- | --- | --- | --- |');
     for(const [k,name]of d.byPage[p]){
       const id=p+'/'+k,r=byStudy.get(id);
       assert(r&&r.film.title===name&&r.film.id===notes[k].film&&r.origin===notes[k].at,id);
-      pp.push('| '+p+' | '+link('page/'+id,name)+' | '+k+' | '+link('study/'+id,clock(Math.ceil(r.film.duration)))+' | '+unit(notes[k])+' |')
+      const close=byClose.get(id);
+      if(close)assert.equal(close.film.id,r.film.id);
+      pp.push('| '+p+' | '+link('page/'+id,name)+' | '+k+' | '+link('study/'+id,clock(Math.ceil(r.film.duration)))+' | '+unit(notes[k])+' | '+(close?link('zoom/'+p,close.film.title):'')+' |')
     }
   }
   writeDoc(pagesFile,pp);

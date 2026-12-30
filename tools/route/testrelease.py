@@ -102,11 +102,15 @@ class Shipment(unittest.TestCase):
         video=files|{'书车结业推演.html','动手推演.html','按顺序看全套.html','分步精讲.html','按页推演.html','章末解题.html','贯通练习.html','全套影片时间表.tsv'}
         library={start.TITLE+'/'+v for v in video}|{start.CHECKSUM}|set(self.packs)
         sizes=[{'path':p,'bytes':123456789}for p in self.packs]
-        for mode,items,count in [('web',files,214),('video',video,192),('library',library,212)]:
+        for mode,items,count in [('web',files,239),('video',video,217),('library',library,237)]:
             page=start.build(INDEX,WEB,mode,sizes if mode=='library' else None)
             self.assertEqual(start.check(page,items,mode),count)
             with self.assertRaises(AssertionError):
                 start.check(page.replace(b'#pages/cards',b'#pages/retry'),items,mode)
+            with self.assertRaises(AssertionError):
+                start.check(page.replace(b'#zoom/chapter/24',b'#zoom/chapter/23'),items,mode)
+            with self.assertRaises(AssertionError):
+                start.check(page.replace(b'#zoom"',b'#pages/cards"'),items,mode)
             for broken in ['<script></script>','<a href="../index.html">','<a href="#absent">']:
                 with self.assertRaises(AssertionError):
                     start.check(page+broken.encode('utf-8'),items,mode)

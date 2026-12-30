@@ -1,0 +1,42 @@
+/* 由讲义、按页推演和术语索引进入选看。 */
+.zoomPoint{display:inline-flex;gap:8px;align-items:center;max-width:100%;margin:4px 0;color:var(--teal);font-size:14px;line-height:1.5;padding:6px 12px;border-radius:12px;background:#ebf9f3}
+.zoomPoint b,.zoomGroup h2 small{font-weight:600}
+.zoomPoint:hover{background:#d4f1e6}
+.zoomPoint span{min-width:0;overflow-wrap:anywhere}
+.zoomPoint small{display:block;font-size:14px;color:var(--muted);margin-top:4px}
+.zoomPoint time,.zoomPoint svg{flex-shrink:0}
+.zoomPoint time{font-size:13px;margin-left:auto;font-variant-numeric:tabular-nums}
+.zoomPoint.zoomDetail{display:flex;font-size:16px;padding:14px 18px;margin:4px 0 16px;gap:12px}
+.queryStudy>.zoomPoint{grid-column:1/-1;justify-self:start;margin:0 0 12px 12px}
+.ref>.zoomPoint{display:flex;width:fit-content;margin-top:5px}
+.pageLesson>.link+.link{display:block;margin-top:0}
+.zoomMatches,.zoomTags{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;font-size:14px;background:var(--soft);border-radius:14px;margin:0 0 16px;padding:14px 16px}
+.zoomMatches .link,.zoomTags .link{overflow-wrap:anywhere}
+.zoomMatches strong,.zoomTags b{color:var(--teal)}
+.zoomGroup+.zoomGroup{margin-top:26px}
+.zoomGroup h2{display:flex;align-items:baseline;gap:8px 15px;flex-wrap:wrap;margin:0 0 13px;line-height:1.5}
+.zoomGroup h2 .link{font-size:18px;font-weight:650;color:var(--text)}
+.zoomGroup h2 small{color:var(--muted);font-size:14px}
+.zoomGroup .lensList{gap:10px}
+.zoomGroup .zoomRow{height:100%;border-radius:16px;background:var(--paper);border:1px solid var(--line)}
+.zoomGroup .zoomRow:hover{background:var(--soft);border-color:#b6d8fd}
+.zoomGroup .zoomRow,.zoomView .lensQueue .zoomRow{grid-template-columns:42px minmax(0,1fr) auto;gap:10px 12px}
+.zoomRow .conceptNum,.zoomView .lensQueue .zoomRow .conceptNum{width:42px;height:34px;border-radius:9px;font-size:14px;font-variant-numeric:tabular-nums}
+.zoomRow.clipSeen:not([aria-current]) .conceptNum{background:#d8f5e9;color:var(--teal)}
+.zoomRow .pageTick{color:var(--teal)}
+.zoomRow .zoomQuestion{color:var(--text);font-size:14px;line-height:1.6}
+.zoomView .lensStops,.zoomView .lensMove{flex-wrap:wrap}
+.zoomCheck{margin-top:15px}
+.zoomCheck h2{font-size:16px;color:var(--teal);margin:0 0 8px}
+.zoomCheck p{line-height:1.8;overflow-wrap:anywhere;margin:7px 0 12px}
+.zoomCheck summary{cursor:pointer;color:var(--blue);font-weight:600;font-size:15px;line-height:1.55;padding:7px 0}
+.zoomCheck details p{background:var(--soft);padding:13px 16px;border-radius:12px;margin:6px 0 0}
+.zoomTags{margin:16px 0 0}
+@media(max-width:540px){
+  .zoomPoint.zoomDetail{padding:12px 13px;font-size:15px;gap:7px}
+  .zoomPoint.zoomDetail svg:first-child{display:none}
+  .zoomCheck{padding:16px}
+  .queryStudy>.zoomPoint{margin-left:0}
+  .zoomGroup .zoomRow{padding:14px 12px;column-gap:9px}
+  .zoomView .clipNext span{overflow-wrap:anywhere}
+}
