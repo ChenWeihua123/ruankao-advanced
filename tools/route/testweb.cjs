@@ -1102,6 +1102,84 @@ function checkNext(id,url){
  assert($('.clipLine').textContent.includes((pos+1)+' / '+group.length));
  assert.equal(!!$('[name=clipChain]'),pos+1<group.length)
 }
+async function fieldworkTest(full=false){
+ const start=data(),base=start.version?start:{version:1,last:'01',progress:{'01':{pos:113,done:false,when:1}},prefs:{},marks:[],answers:{}};
+ const setRecord=async raw=>{
+   await jump('#mine');win.confirm=()=>true;
+   const value=JSON.stringify(raw),file={size:value.length,text:async()=>value};
+   Object.defineProperty($('#backup'),'files',{value:[file]});trigger($('#backup'),'change');await wait();await wait()
+ };
+ const raf=win.requestAnimationFrame,caf=win.cancelAnimationFrame,clock=win.performance.now;
+ let frame,t=0;win.requestAnimationFrame=fn=>{frame=fn;return 2};win.cancelAnimationFrame=()=>{frame=null};win.performance.now=()=>t;
+ const {rows}=win.RouteFieldCourse,answer=(i,k)=>click('.fwTest input[name=choice'+i+'][value="'+k+'"]');
+ const submit='.fwTest button[type=submit]',done=id=>data().fieldwork[id];
+ const pair=(r,n)=>Array.from(r.quizzes,q=>(q.answer+n)%3);
+ const submitBoth=answers=>{
+   assert($(submit).disabled);
+   answer(0,answers[0]);assert($(submit).disabled);answer(1,answers[1]);
+   assert(!$(submit).disabled);click(submit);
+   assert($('.fwVerdict')&&$('.fwAsk'))
+ };
+ try{
+  await setRecord({...base,fieldwork:{'0':{done:true},'01':{first:[0,1],picks:[2]},'02':{picks:[0,1],first:[-1,3]},'03':{first:['1','2'],picks:[0,2]},'04':{done:true},'05':null,constructor:true}});
+  assert.deepEqual(data().fieldwork,{});
+  const before=data();
+  for(const path of ['#learn','#about','#mastery','#mine','#film/75']){await jump(path);assert($('main a[href="#fieldwork"]'),path)}
+  await setRecord(before);
+  await jump('#fieldwork/constructor');assert.equal(all('.fwRow').length,24);
+  const sample=full?rows:[rows[0],rows[14],rows.at(-1)];
+  for(const r of sample){
+   const hash='#fieldwork/'+r.id,first=pair(r,1),correct=pair(r,0);
+   await jump(hash+'/answer');
+   assert.equal(all('.fwTest input').length,6);assert(!$('.fwVerdict')&&!$('.lensCanvas')&&!$('.fwAsk'));
+   assert(!$('#main').textContent.includes(r.answer));assert(!done(r.id));
+   assert.equal($('.fwRow[aria-current]').hash,hash);
+   submitBoth(first);assert.deepEqual(done(r.id),{first,picks:first,done:false});
+   assert.equal(all('.fwWrong').length,2);assert.equal(all('.fwRight').length,2);
+   assert.equal(all('.conceptExplanation').length,3);
+   assert($('.fwAsk details').textContent.includes(r.answer));assert(frame);
+   for(const q of r.quizzes)for(const s of q.feedback)assert($('.fwVerdict').textContent.includes(s),r.id);
+   assert($('.fwReview a[href="#unit/'+r.code+'"]'));assert($('.fwReview a[href^="#explain/'+r.code+'"]'));
+   if(r===rows[0]){
+     click('[data-do="find"]');assert(!frame);await wait();await wait();
+     set('#lookup input','周末书车');assert.equal(all('.result[href^="#fieldwork/"]').length,24);click('[data-do=close]')
+   }
+   Object.defineProperty($('.lensCanvas'),'clientWidth',{get:()=>340});
+   for(const [j,s]of r.film.nodes[0].steps.entries()){
+     click(all('.lensStops button')[j]);assert(!frame);
+     assert.equal($('.lensCap').hidden,false);assert.equal($('.lensCap span').textContent,r.film.subs[2*j][2]);
+     assert($('.conceptExplanation.current').textContent.includes(s.cause))
+   }
+   click('.lensStart');assert(frame);t+=160000;frame();assert(!frame);
+   assert(done(r.id).done);assert.equal($('.fwRow[aria-current] small').textContent,'待订正');
+   click('#fwSeen');assert(!done(r.id).done);click('#fwSeen');
+   await jump('#fieldwork');assert.equal($('.fwIntro .primary').hash,'#fieldwork/'+(full?r.id:r===rows[0]?'01':'02'));
+   assert($('.fwIntro a[href="'+hash+'"]'));
+   await jump(hash);assert(!frame);click('#fwRetry');assert(!$('.lensScreen'));answer(0,0);click('#fwCancel');assert.deepEqual(done(r.id).picks,first);assert(!frame);
+   click('#fwRetry');submitBoth(pair(r,2));assert.equal(all('.fwWrong').length,2);
+   click('#fwRetry');assert(!frame);submitBoth(correct);
+   assert.deepEqual(done(r.id),{first,picks:correct,done:true});assert.equal(all('.fwWrong').length,0);
+   assert.equal($('.fwRow[aria-current] small').textContent,'已订正');
+   const dest=+r.id<24?'#fieldwork/'+rows[+r.id].id:'#fieldwork';
+   assert.equal($('.fwStation .stageNext a:last-child').hash,dest);
+   await jump('#fieldwork');assert(!frame);
+  }
+  const saved=data();assert.equal(Object.keys(saved.fieldwork).length,sample.length);
+  assert.deepEqual(all('.fwStats b').map(x=>+x.textContent),[sample.length*2,0,sample.length*2,sample.length]);
+  if(full)assert($('#fwSummary').textContent.includes('答对全部 48 题'));
+  for(const key of ['progress','last','prefs','clips','marks','work','answers','labs','pages','details','exercises','relay'])assert.deepEqual(saved[key],before[key],key);
+  await setRecord(saved);assert.deepEqual(data().fieldwork,saved.fieldwork);
+  const path=win.Path2D;win.Path2D=null;
+  await jump('#fieldwork/24');assert(!$('.lensCanvas'));assert($('.fwScript').open);
+  assert($('.fwScript').textContent.includes(rows.at(-1).film.subs[0][2]));
+  click('#fwSeen');assert(!done('24').done);click('#fwSeen');assert(done('24').done);
+  win.Path2D=path;
+  await setRecord({...base,fieldwork:undefined});assert.deepEqual(data().fieldwork,{});
+  await jump('#fieldwork/01');assert($('.fwTest'));
+  await setRecord(base);
+  console.log('书车结业推演完成 '+sample.length+' 站，三组作答、逐项反馈、动画、窄屏字幕、初答与订正、无画布回退、搜索、备份和进度隔离通过。')
+ }finally{win.requestAnimationFrame=raf;win.cancelAnimationFrame=caf;win.performance.now=clock}
+}
 async function relayTest(){
  const start=data(),base=start.version?start:{version:1,last:'01',progress:{'01':{pos:113,done:false,when:1}},prefs:{},marks:[],answers:{}};
  const setRecord=async raw=>{
@@ -1260,9 +1338,12 @@ async function explainTest(full=false){
    const f=r.film,n=f.nodes[0],id=f.id;
    await jump(hash(r));
    assert.equal($('.lensQueue .studyRow[aria-current]').hash,hash(r));
-   assert.equal($('.recallPin').dataset.retry,key(r));assert(!$('.recallReply').open);
-   assert.equal($('.recallPrompt').textContent,cards.get(key(r)).ask);
-   assert.equal($('.recallReply p').textContent,cards.get(key(r)).answer);
+   for(const [i,el]of all('.studyScript .conceptExplanation').entries()){
+     const step=n.steps[i],stop=n.steps[i+1]?.at??n.recap;
+     const words=f.subs.filter(([a])=>a>=step.at&&a<stop).map(x=>x[2]).join('');
+     assert.equal(el.querySelector('p').textContent,step.cause);
+     assert.equal(el.querySelector('p:nth-of-type(2)').textContent,words)
+   }
    assert.equal($('.caseOrigin a').hash,'#film/'+id+'/'+r.origin);
    assert.equal($('.caseOrigin a:nth-child(2)').hash,'#unit/'+r.code+'/paragraph/'+r.offset);
    assert.equal(all('.conceptExplanation').length,n.steps.length);
@@ -1432,6 +1513,9 @@ async function pageTest(exhaustive=false){
    const f=r.film,n=f.nodes[0],id=f.id;
    await jump(hash(r));
    assert.equal($('.lensQueue .studyRow[aria-current]').hash,hash(r));
+   assert.equal($('.recallPin').dataset.retry,key(r));assert(!$('.recallReply').open);
+   assert.equal($('.recallPrompt').textContent,cards.get(key(r)).ask);
+   assert.equal($('.recallReply p').textContent,cards.get(key(r)).answer);
    assert.equal($('.caseOrigin a').hash,'#film/'+id+'/'+r.origin);
    assert.equal($('.caseOrigin a:nth-child(2)').hash,'#page/'+key(r));
    assert(idx.byPage[r.page].some(([code,title])=>code===r.code&&title===f.title));
@@ -1759,6 +1843,7 @@ async function visitAll(){
  if(process.argv.includes('--welcome')){await opening();assert.equal(errors.length,0);return}
  if(process.argv.includes('--in-film')){await inFilmTest(process.argv.includes('--full'));assert.equal(errors.length,0);return}
  if(process.argv.includes('--pages')){await pageTest(process.argv.includes('--full'));assert.equal(errors.length,0);return}
+ if(process.argv.includes('--fieldwork')){await fieldworkTest(process.argv.includes('--full'));assert.equal(errors.length,0);return}
  if(process.argv.includes('--relay')){await relayTest();assert.equal(errors.length,0);return}
  if(process.argv.includes('--sequence')){await sequenceTest();assert.equal(errors.length,0);return}
  if(process.argv.includes('--cases')){await caseTest();return}
@@ -1767,6 +1852,6 @@ async function visitAll(){
  if(process.argv.includes('--review')){assert.equal(errors.length,0);return}
  if(!process.argv.includes('--practice')){await opening();await playTest();}
  await workbook();
- if(!process.argv.includes('--practice')){await conceptTest();await caseTest();await sequenceTest();await relayTest();await pageTest();await visitAll()}
+ if(!process.argv.includes('--practice')){await conceptTest();await caseTest();await sequenceTest();await relayTest();await fieldworkTest();await pageTest();await visitAll()}
  assert.equal(errors.length,0);
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>win.close());

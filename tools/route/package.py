@@ -128,6 +128,7 @@ def film_data(k):
     return json.loads(full[full.index('={')+1:].strip().rstrip(';'))
 
 def validate_web(data):
+    assert {'fieldwork.js','fieldwork.css','fieldwork-art.js','fieldwork-data.js'}<=set(data)
     assert {'in-film.css','in-film.js','course.js','explanations.js','explain-art.js','explain.js','mastery.css','mastery.js','checkpoint-stories.js','checkpoints.js','checkpoints.css','checkpoint-art.js','lab.css','lab.js','lab-art.js','lab-scenes.js','remedy.css','remedy.js','mistakes.js','repair-art.js','page-stories.js','page-recall.js','pages.js','pages.css','page-art.js','handoff.js','handoff-art.js','relay.js','relay.css','welcome-art.js','films/00.js','course.css','index.html','index-data.js','search.js','movie.js','practice.js','player.js','notebook.js','variant.js','variant.css','transfer.js','lens.js','concepts.js','lens-art.js','cases.js','case-art.js','lens.css','workbook.pdf','terms.js','read-index.js','brand.svg'}<=set(data)
     assert set(re.findall(r'(?:href|src)="([^"#:]+)"',(WEB/'index.html').read_text(encoding='utf-8')))<=set(data)
     for k,(size,h)in voice().items():
@@ -172,6 +173,7 @@ def learner_notes(variant):
                 s=s.replace('点随课问题查看讲义','点随课问题展开分步解释').replace('[在课堂中输入页码]('+BASE+'#book)','[在本地输入页码](按页推演.html)')
             s=s.replace(']('+BASE+'#lab','](动手推演.html#lab')
             s=s.replace(']('+BASE+'#exercises','](章末解题.html#exercises').replace(']('+BASE+'#solve/','](章末解题.html#solve/')
+            s=s.replace(']('+BASE+'#fieldwork','](书车结业推演.html#fieldwork')
             s=s.replace(']('+BASE+'#relay','](贯通练习.html#relay')
             s=s.replace(']('+BASE+'#concept','](index.html#concept').replace(']('+BASE+'#term/','](index.html#term/')
         if name=='README.md':
@@ -179,7 +181,7 @@ def learner_notes(variant):
             s=s.replace('# 小约的项目课\n','# 小约的项目课\n\n'+intro+'\n',1)
         for url in URL.findall(s):
             path=url.split('#')[0]
-            assert not path.startswith(('.', '/')) and (path.startswith('https://')or path in lessons or path in {'workbook.pdf','index.html','视频/00.mp4','贯通练习.html','分步精讲.html','按页推演.html','动手推演.html','章末解题.html',''}or path.startswith('字幕/')),(name,url)
+            assert not path.startswith(('.', '/')) and (path.startswith('https://')or path in lessons or path in {'workbook.pdf','index.html','视频/00.mp4','贯通练习.html','书车结业推演.html','分步精讲.html','按页推演.html','动手推演.html','章末解题.html',''}or path.startswith('字幕/')),(name,url)
         links[name]=s.encode()
     assert len(links)==12
     return links
@@ -206,6 +208,8 @@ def info(online,films):
         text+='“按页推演”对应第 4 版正文 1–730 页。788 段无声字幕动画可按需选看，不计入主线进度。\n'
         text+='在“按页推演”里点“合书回想”，用另一道题检验自己的判断。点“还想再练”可存入再练清单，观看记录单独保存。\n'
         if not online:text+='打开 按页推演.html，输入页码、知识点或小节号。也可从第 01–74 集的“按页推演”进入。\n'
+        text+='看完第 75 集后，选做“书车结业推演”。每站先做两个判断，再看演示，换个条件想一想。保存首次和最近一次提交。\n'
+        if not online:text+='打开 书车结业推演.html，24 段无声动画直接在浏览器播放。记录保存在当前浏览器中。\n'
         text+='学完第 59 集后可做“49 个过程贯通练习”。11 段无声动画按情境停下，答完再继续。\n'
         if not online:text+='打开 贯通练习.html 可逐段答题、回看正课。单独观看请开 视频/49个过程贯通练习.mp4，含作答时间与解析。\n'
     if online:
@@ -309,6 +313,18 @@ def lab_page():
     return template.replace('__LIST__',text).encode()
 
 
+def fieldwork_page():
+    template=standalone('fieldwork.html',[('__FIELD_CSS__','fieldwork.css'),('__STORY__','fieldwork-data.js'),
+                                           ('__ART__','fieldwork-art.js'),('__FIELD__','fieldwork.js')])
+    raw=(WEB/'fieldwork-data.js').read_text(encoding='utf-8').split('=',1)[1]
+    rows=json.loads(raw.strip().rstrip(';'))['rows']
+    assert sorted(r['chapter']for r in rows)==list(range(1,25))
+    units={r['code']:{k:UNITS[r['code']][k] for k in ('name','caption','film','page','at')} for r in rows}
+    text=json.dumps(dict(units=units),ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('&','\\u0026')
+    assert template.count('__LIST__')==1
+    return template.replace('__LIST__',text).encode()
+
+
 def relay_page():
     template=standalone('relay.html',[('__RELAY_CSS__','relay.css'),('__STORY__','handoff.js'),
                                       ('__ART__','handoff-art.js'),('__RELAY__','relay.js')])
@@ -404,7 +420,7 @@ def page(films):
         template=template.replace(needle,'<a class="btn" href="视频/00.mp4">先看导学 · 02:39</a>'+needle)
     if films==FILMS:
         assert template.count(needle)==1
-        template=template.replace(needle,'<a class="btn" href="按顺序看全套.html">按顺序看全套</a><a class="btn" href="贯通练习.html">49 个过程贯通练习</a><a class="btn" href="按页推演.html">按页推演</a><a class="btn" href="分步精讲.html">分步精讲</a><a class="btn" href="动手推演.html">动手推演</a><a class="btn" href="章末解题.html">章末解题</a>'+needle)
+        template=template.replace(needle,'<a class="btn" href="按顺序看全套.html">按顺序看全套</a><a class="btn" href="贯通练习.html">49 个过程贯通练习</a><a class="btn" href="按页推演.html">按页推演</a><a class="btn" href="分步精讲.html">分步精讲</a><a class="btn" href="动手推演.html">动手推演</a><a class="btn" href="章末解题.html">章末解题</a><a class="btn" href="书车结业推演.html">书车结业推演</a>'+needle)
         button='<a class="btn" id="studyEpisode" hidden>'
         episode='const more=$(\'#studyEpisode\');'
         assert template.count(button)==template.count(episode)==1
@@ -492,6 +508,7 @@ def projection(films):
         content['分步精讲.html']=detail_page()
         content['动手推演.html']=lab_page()
         content['章末解题.html']=exercise_page()
+        content['书车结业推演.html']=fieldwork_page()
         content[start.ENTRY]=start.build(INDEX,WEB,'video')
         start.check(content[start.ENTRY],content,'video')
     return content

@@ -1,0 +1,73 @@
+/* 周末书车。场景按六幕排列，题目和作答后的演示共用一个阅读栏。 */
+.fwEntry.deskEntry>.icon:first-child{margin-left:0}
+.after>.fwEntry{margin-top:0;padding:17px}
+.fwIntro{display:grid;grid-template-columns:1.4fr 1fr;gap:clamp(25px,5vw,80px);align-items:center;padding:clamp(24px,4vw,50px);margin-top:20px;background:#e6f4ff;border:0}
+.fwIntro h1{margin:8px 0 11px}
+.fwIntro .line{margin-top:23px}
+.fwGuide{padding:22px 25px;border-radius:16px;background:white}
+.fwGuide h2,.fwActs h2,.fwStation h2{font-size:20px}
+.fwGuide p,.fwAsk p,.fwReview p,.fwBrief p{margin:9px 0 0}
+.fwStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:20px;padding:18px 0}
+.fwStats>div{text-align:center;color:var(--muted);font-size:14px}
+.fwStats>div+div{border-left:1px solid var(--line)}
+.fwStats b{color:var(--text);font-size:26px;line-height:1.3}
+.fwStats dd{margin-top:4px}
+.fwNotice{margin:10px 4px 23px;font-size:14px}
+.fwActs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.fwActs .eyebrow{justify-content:space-between;font-size:15px}
+.fwActs .eyebrow span{font-size:13px;color:var(--muted);font-weight:500}
+.fwActs h2,.fwGroup h2{margin-block:7px}
+.fwActs .muted{font-size:14px;min-height:3.5em;margin-bottom:15px}
+.fwActs .micro,.fwGroup .micro,.fwReview .line,.fwGroup .line{margin-top:13px}
+.fwRow{display:grid;grid-template-columns:22px 1fr auto;align-items:center;font-size:15px;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.fwRow .num{color:var(--blue)}
+.fwRow:hover,.fwRow[aria-current]{color:var(--blue);font-weight:bold}
+.fwRow small{color:var(--teal);font-size:12px}
+.fwRow small[data-state="miss"]{color:#984205}
+.fwRow small[data-state="new"]{color:var(--muted)}
+.fwStation .view>.card+.card,.fwStation .view>.card+form,.fwStation aside>p{margin-top:18px}
+.fwBrief,.fwHead{scroll-margin-top:16px}
+.fwBrief{background:#e4f2ff;border-color:transparent;box-shadow:none}
+.fwHead [tabindex]:focus{outline:0}
+.fwHead #fwSeen{padding:6px 0}
+.fwTest fieldset{margin:0 0 23px;padding:0;min-width:0;border:0}
+.fwTest fieldset legend{font-size:18px;line-height:1.55;font-weight:bold;padding:0;margin-bottom:12px}
+.fwTest legend span{display:block;color:var(--blue);font-size:14px;margin-bottom:6px}
+.fwTest label{cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:13px 15px;display:flex;align-items:baseline;gap:10px}
+.fwTest label+label{margin-top:8px}
+.fwTest input{margin:0;flex:none;accent-color:var(--blue);height:16px;width:16px;align-self:center}
+.fwTest label:hover{border-color:#b8d6fe;background:#f7fbff}
+.fwTest label:has(:checked){border-color:var(--blue);background:var(--soft);color:#113e70}
+.fwTest b{color:var(--blue)}
+.fwTest .micro{margin-top:9px}
+.fwTest .line{gap:14px}
+.fwVerdict>section{padding:17px 0;border-top:1px solid var(--line)}
+.fwVerdict h3{font-size:17px}
+.fwVerdict p{margin-top:7px}
+.fwRight,.fwWrong{font-weight:650}
+.fwRight{color:var(--teal)}
+.fwWrong{color:#9b3c11}
+.fwStation summary{color:var(--blue);font-weight:600;display:flex;align-items:center;gap:10px}
+.fwStation summary::after{content:'＋';margin-left:auto}
+.fwStation details[open]>summary::after{content:'−'}
+.fwStation section details{margin-top:14px;background:#f4f8fc;padding:12px 15px;border-radius:13px;font-size:15px}
+.fwStation .fwAsk{background:#edfaf2}
+.fwStation .fwAsk details{background:white}
+@media(max-width:1120px){.fwActs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){
+  .fwIntro{grid-template-columns:100%;gap:18px;padding:21px}
+  .fwGuide{padding:16px;font-size:15px}
+  .fwActs{gap:14px}
+}
+@media(max-width:675px){
+  .fwActs{grid-template-columns:100%}.fwActs .muted{min-height:0}
+  .fwIntro{margin-top:12px;padding:17px}.fwStats{grid-template-columns:repeat(2,1fr);row-gap:16px}
+  .fwStats>div:nth-child(3){border-left:0}.fwStats b{font-size:22px}
+  .fwStation .view>.pad{padding:16px}
+  .fwStation h2,.fwIntro h2,.fwActs h2{font-size:18px}
+  .fwTest label{align-items:baseline;font-size:15px;gap:7px;padding:12px}
+  .fwTest legend{font-size:17px}
+  .fwTest .line{gap:10px;font-size:14px}
+  .fwStation .fwHead{gap:4px}
+  .fwStation section details{padding:11px 13px}
+}

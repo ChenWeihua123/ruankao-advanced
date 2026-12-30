@@ -160,6 +160,53 @@ function lenses(html){
    local.close()
  }
 }
+function fieldworkTest(){
+ const html=execFileSync('python3',['-B','-c','from package import fieldwork_page; import sys; sys.stdout.buffer.write(fieldwork_page())'],{cwd:__dirname,maxBuffer:2e6,encoding:'utf8'});
+ const {Path2D,createCanvas}=require('@napi-rs/canvas'),surface=createCanvas(480,270);
+ const units=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../../web/route/index-data.js'),'utf8').split(/=(.*)/s)[1].trim().replace(/;$/,'')).units;
+ for(const local of [false,true]){
+  const vc=new VirtualConsole(),errors=[];
+  vc.on('jsdomError',e=>{errors.push(e);console.error(e.message)});
+  const dom=new JSDOM(html,{runScripts:'outside-only',virtualConsole:vc,url:(local?'file:///course/':'https://offline.example.org/')+'书车结业推演.html#fieldwork'});
+  const w=dom.window,d=w.document,$=s=>d.querySelector(s),all=s=>Array.from(d.querySelectorAll(s));
+  w.HTMLElement.prototype.scrollIntoView=()=>{};w.scrollTo=()=>{};
+  w.HTMLCanvasElement.prototype.getContext=()=>surface.getContext('2d');
+  w.Path2D=Path2D;w.requestAnimationFrame=()=>0;w.cancelAnimationFrame=()=>{};
+  postcss.parse($('style').textContent);
+  for(const tag of all('script'))w.eval(tag.textContent);
+  assert.equal(all('.fwRow').length,24);assert($('a[href="从这里开始.html"]'));
+  assert.equal($('#noSave').hidden,!local);
+  function go(url){
+   if(local)w.location.hash=url;
+   else w.history.replaceState(null,'',url);
+   w.dispatchEvent(new w.Event('hashchange'))
+  }
+  const refs=new Set();
+  for(const r of w.RouteFieldCourse.rows){
+   go('#fieldwork/'+r.id);
+   assert.equal($('h1 .num').textContent,r.id);assert(!$('.lensCanvas'));
+   const pick=off=>{
+    r.quizzes.forEach((q,i)=>$('.fwTest input[name=choice'+i+'][value="'+((q.answer+off)%3)+'"]').click());
+    $('.fwTest button[type=submit]').click();
+    assert($('.lensCanvas')&&$('.fwVerdict')&&$('.fwAsk'))
+   };
+   pick(1);assert.equal(all('.fwWrong').length,2);
+   $('#fwRetry').click();pick(0);assert.equal(all('.fwWrong').length,0);
+   $('#fwSeen').click();
+   const u=units[r.code],url='index.html#film/'+u.film+'/'+u.at;
+   assert.equal($('.fwReview a').getAttribute('href'),url);
+   refs.add(url);
+   for(const a of all('main a')){
+     const p=a.getAttribute('href');assert(p===url||p==='index.html'||/^#fieldwork(?:\/\d\d)?$/.test(p),p)
+   }
+  }
+  go('#fieldwork');assert.equal(refs.size,24);
+  assert.deepEqual(all('.fwStats b').map(el=>Number(el.textContent)),[48,0,48,24]);
+  if(!local)assert.equal(Object.keys(JSON.parse(w.localStorage.getItem('zhixu.pm.offline.fieldwork.1'))).length,24);
+  assert.equal(errors.length,0);w.close()
+ }
+ console.log('离线书车结业推演核对 24 站、48 题和 24 处正课跳转，文件模式禁用存储时仍可完成练习。')
+}
 function relayTest(){
  const html=execFileSync('python3',['-B','-c','from package import relay_page; import sys; sys.stdout.buffer.write(relay_page())'],{cwd:__dirname,maxBuffer:1e6,encoding:'utf8'});
  const {Path2D,createCanvas}=require('@napi-rs/canvas'),surface=createCanvas(480,270);
@@ -486,9 +533,10 @@ function run(){
  assert.deepEqual(merged,films.map(f=>f.id));assert.deepEqual(segments,Array.from({length:189},(_,i)=>"#concept/"+String(i+1).padStart(3,"0")));
  console.log('本地影片目录通过 76 集、509 个章节、9,039 条字幕、189 段辨析、191 段追问、537 个术语与十个阶段包的路由、选集、答题、续看和检索检查。')
 }
+if(!process.argv.slice(2).length||process.argv.includes('--fieldwork'))fieldworkTest();
 if(!process.argv.slice(2).length||process.argv.includes('--lab'))labTest();
 if(!process.argv.slice(2).length||process.argv.includes('--explain'))detailTest();
-if(!process.argv.includes('--lab')&&!process.argv.includes('--explain')){
+if(!process.argv.includes('--lab')&&!process.argv.includes('--explain')&&!process.argv.includes('--fieldwork')){
  if(!process.argv.includes('--pages')&&!process.argv.includes('--repairs'))relayTest();
  if(!process.argv.includes('--relay')&&!process.argv.includes('--repairs'))pageTest();
  if(!process.argv.includes('--relay')&&!process.argv.includes('--pages'))run()

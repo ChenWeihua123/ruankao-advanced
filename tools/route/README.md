@@ -161,6 +161,22 @@ node tools/route/testoffline.cjs --lab
 
 首项核验所有条件、逐条复算并检查代表性镜头与转场。第二项额外对每组条件分别抽查三个动作与全景。后两项检查课堂与完整 MP4 包内的[离线页面](lab.html)。动手推演随离线课堂和主线合集提供，单个视频文件本身不含互动控件。
 
+## 书车结业推演
+
+第 75 集之后可从[结业推演](../../web/route/index.html#fieldwork)进入周末书车项目。六幕各四站，每站对应一个不同的教材章。先完成两个判断，再看片段和解析，最后改变条件口述理由。根据首次和最近提交分别计算成绩。课程备份只读取两个有效答案对和一个看完标记。原课堂的学习进度与精学计划不变。
+
+[分镜和选项](fieldwork.txt)每站一组。组内包含背景、两个问题、六条选项反馈、三个动作与一组追问。[绘图程序](../../web/route/fieldwork-art.js)画出 57 处情境图解，另 15 处复用正课的实物动作。24 段动画共 23,224 帧，在[交互页](../../web/route/fieldwork.js)和[离线页](fieldwork.html)中直接播放。全套影片的 2,057 段放映和 MP4 时长不含这组互动演示。
+
+```sh
+node tools/route/fieldwork.cjs --check
+node tools/route/testfieldwork.cjs --full
+node tools/route/testfieldwork.cjs --proof
+node tools/route/testweb.cjs --fieldwork --full
+node tools/route/testoffline.cjs --fieldwork
+```
+
+修改分镜后运行 `node tools/route/fieldwork.cjs`。校验程序复算金额、工期、概率、比率及最优组合。六张抽帧图写入 `tools/local/route/proofs/field-1.jpg` 至 `field-6.jpg`。互动课堂和全套影片需重新打包，分阶段影片保持原样。
+
 ## 边看边练
 
 [播放器](../../web/route/player.js)下方的开关默认关闭。打开后只在正常播放越过[随堂题暂停点](../../web/route/in-film.js)时停下。每题设在下一小节或总览开始前 0.7 秒，全部附加图表和最后一句旁白均已放完。拖动进度、点字幕或用方向键跳过不会触发答题。第 00 集先导片和第 75 集结业回看没有随堂题，不显示此开关。

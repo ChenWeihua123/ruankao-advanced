@@ -135,6 +135,9 @@ def build(index,web,mode,packages=None):
                '</p><div class="row">'+link(watch('01'),'从第 01 集看起')+link(prefix+'index.html','正课与自测')+
                link(workbook,'44 页学习手册')+link(prefix+'动手推演.html','动手推演')+
                link(prefix+'贯通练习.html','49 个过程练习')+link(prefix+TABLE,'影片时间表')+'</div>')
+    fieldwork=course('fieldwork') if is_web else prefix+'书车结业推演.html'
+    extra+=('<div class="plus"><span><b>结业推演 · 选做</b>　试开周末书车，判断何时能再开一条线</span>'
+            '<div class="row">'+link(fieldwork,'挑战 24 站 ›')+'</div></div>')
     fields={
         'KIND':STYLES[mode],'BRAND':art(web/'brand.svg'),'BANNER':art(web/'art/banner.webp'),
         'ACTIONS':actions,'FIRST':first,'STAGES':''.join(stages),'EXTRA':extra,
@@ -199,7 +202,7 @@ def check(html,available,mode):
             assert path==('index.html' if web else prefix+'按页推演.html')
             reviews.add(dest)
             continue
-        if web and dest in ('mastery','learn','mine','book','welcome'):continue
+        if web and dest in ('mastery','learn','mine','book','welcome','fieldwork'):continue
         film=re.fullmatch(r'(focus/)?film/(\d\d)',dest)
         if film:
             assert bool(film[1])==(web and film[2]!='76')
@@ -210,6 +213,7 @@ def check(html,available,mode):
         key,sub=dest.rsplit('/',1)
         sections[key+'/'].add(int(sub))
         if not web:assert path==prefix+{'pages/chapter':'按页推演','details/chapter':'分步精讲','exercises':'章末解题'}[key]+'.html'
+    assert ('index.html#fieldwork' if web else prefix+'书车结业推演.html') in p.targets
     assert reviews=={'pages/cards','pages/retry'}
     assert movies=={f'{n:02d}'for n in range(1 if web else 0,77)}
     assert all(s==set(range(1,25))for s in sections.values())
