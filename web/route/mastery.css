@@ -154,3 +154,25 @@
 .paceRecall .recallPrompt{margin:10px 0}
 .paceRecall .recallReply p{margin:0 0 10px}
 .paceRecall .recallBar{flex-wrap:wrap}
+
+/* 精学短片的连播选项只控制当前练习前的内容。 */
+.flowSwitch,.flowSetting,.deepFlow,.flowWait{display:flex;align-items:center}
+.flowSetting,.deepFlow{flex-wrap:wrap;gap:3px 16px;color:var(--muted);font-size:14px;line-height:1.6}
+.flowSetting{margin-top:14px;padding:0 3px}
+.deepFlow{margin:5px 0 12px;padding:7px 12px;border-radius:12px;background:#eaf4fd}
+.flowSwitch{gap:9px;min-height:32px;cursor:pointer;color:#214f81;font-weight:600}
+.flowSwitch input{width:17px;height:17px;accent-color:var(--blue);margin:0}
+.deepFlow .flowHelp{flex:1 1 auto;text-align:right}
+.deepFlow.waiting{background:#e1f6ee;position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);margin:0;width:min(95%,670px);z-index:125;box-shadow:0 2px 12px #12344f1f;border:1px solid #badfce}
+.deepFlow.waiting :is(.flowHelp,.flowSwitch){display:none}
+.flowWait{gap:8px 16px;min-height:32px;flex:1 1 100%;justify-content:space-between;color:var(--teal)}
+.flowWait[hidden]{display:none}
+.flowWait .link{min-height:32px;flex:none}
+.flowWait span{overflow-wrap:anywhere}
+.lensScreen:is(:fullscreen,.inWindow) .deepFlow{display:none}
+.lensScreen:is(:fullscreen,.inWindow) .deepFlow.waiting{display:flex;position:absolute;top:max(12px,env(safe-area-inset-top));bottom:auto}
+@media(max-width:500px){
+ .flowSetting,.deepFlow{font-size:13px;column-gap:10px}
+ .flowWait{column-gap:8px}
+ .deepFlow .flowHelp{text-align:left;flex-grow:0}
+}

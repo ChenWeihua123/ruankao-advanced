@@ -25,7 +25,7 @@ function lines(r){
   scripts.set(r,paragraphs);return paragraphs
 }
 const url=(r,step)=>'#explain/'+r.key+(step==null?'':'/at/'+(step+1));
-function init({main,icon,btn,esc,join,clock,href,pad,stages,films,toc,book,save,searchText,open,standalone=false,movies=null}){
+function init({main,icon,btn,esc,join,clock,href,pad,stages,films,toc,book,save,searchText,open,onClipEnd,standalone=false,movies=null}){
   const $=(q,b=main)=>b.querySelector(q),viewer=(movies?.player||RouteLens.player)({main,icon,esc,join,clock});
   const byId=new Map(films.map(f=>[f.id,f])),base=movies?.base||(standalone?'index.html':'');
   const shown=r=>book().details?.[r.key]===true;
@@ -181,6 +181,7 @@ function init({main,icon,btn,esc,join,clock,href,pad,stages,films,toc,book,save,
     const complete=()=>{
       if(!toggle.isConnected)return;
       mark(r,true);refresh();
+      onClipEnd?.(url(r));
       if(next&&chain===f.id&&!document.hidden&&!document.querySelector('dialog[open]'))open(url(next))
     };
     toggle.onclick=()=>{mark(r,!shown(r));refresh()};

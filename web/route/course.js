@@ -52,7 +52,7 @@ function check(raw){
   x.labs=RouteLabPlayer.read(raw.labs);
   x.exercises=RouteChapterChecks.read(raw.exercises);
   x.last=filmOf(raw.last)?.id||null;
-  for(const p of ['captions','muted','auto','pauseQuiz'])if(typeof raw.prefs[p]==='boolean')x.prefs[p]=raw.prefs[p];
+  for(const p of ['captions','muted','auto','pauseQuiz','flow'])if(typeof raw.prefs[p]==='boolean')x.prefs[p]=raw.prefs[p];
   if([15,30,45,60].includes(raw.prefs.studyMinutes))x.prefs.studyMinutes=raw.prefs.studyMinutes;
   const saved=RouteMastery.readSession(raw.session);
   if(saved)x.session=saved;
@@ -79,8 +79,9 @@ function read(){
   try{const raw=localStorage.getItem(storageKey);if(raw)return check(JSON.parse(raw))}catch(e){warn()}
   return fresh()
 }
-let clipTarget='';
-function openClip(url){mastery.stopChain(url,target=>{clipTarget=target;location.hash=target})}
+let clipTarget=null;
+function playClip(target,speed){clipTarget={target,speed};location.hash=target}
+function openClip(url){mastery.stopChain(url,playClip)}
 const sequence=RouteLens.sequence({concepts:window.RouteConcepts,cases:window.RouteCases,book:()=>user,save,esc,icon,clock,
   open:openClip});
 let user=read();
@@ -218,9 +219,14 @@ const searchText=s=>{
   const value=norm(s).replace(/[—−–﹣]/g,'-').replace(/[÷]/g,'/').replace(/[×]/g,'*');
   foldCache.set(s,value);return value
 };
-const clipOpts={sequence,main,icon,btn,esc,join,href,clock,pad,stages:S,films:F,searchText};
+// 精学只接收播放器结束事件。旧的配套短片目录仍管理独立的观看记录和连播设置。
+const guidedSeries={...sequence,mount(el,url){
+  const finish=sequence.mount(el,url);
+  return ()=>{finish();if(el.isConnected)mastery.ended(url)}
+}};
+const clipOpts={sequence:guidedSeries,onClipEnd:url=>mastery.ended(url),main,icon,btn,esc,join,href,clock,pad,stages:S,films:F,searchText};
 const pageStudy=RoutePageStudy.init({...clipOpts,book:()=>user,save,toc:D.toc,open:openClip});
-const mastery=RouteMastery.init({main,book:()=>user,save,icon,btn,esc,join,href,heading,bar,clock,pad,time,note:pageStudy.note});
+const mastery=RouteMastery.init({main,book:()=>user,save,icon,btn,esc,join,href,heading,bar,clock,pad,time,note:pageStudy.note,playClip});
 const detailStudy=RouteExplain.init({...clipOpts,book:()=>user,save,toc:D.toc,open:openClip});
 const lab=RouteLabPlayer.init({...clipOpts,book:()=>user,save,index:D,label,heading});
 const chapterChecks=RouteChapterChecks.init({...clipOpts,book:()=>user,save,toc:D.toc,open:openClip});
@@ -860,6 +866,7 @@ function about(){
   para('三馆给了团队 12 周，要把平均等候时间从 20 分钟降到 5 分钟以内。第 01 集先看项目成败，接着倒推谁来负责、系统怎样建、钱和时间怎样用。最后回到同一条队伍，核查承诺是否兑现。')+
   '<div class="line">'+btn('#film/01','从第 01 集开始','play','primary')+btn('#welcome','看先导片 · 02:39','circle-play','soft')+btn('#stage/10','看毕业推演所在阶段','flag')+'</div>'+
   '<h2>想把全书细节一项项学完？</h2><p>'+href('#mastery','全书精学')+'把正课、随堂题、短片、动手推演、章末解题和阶段实作按先后次序排好。看完一段，用精学栏继续。可选 15、30、45 或 60 分钟，按计划开始后，最后一步会提示你回想。途中离开可从“全书精学”继续本次计划。答错后可先看补讲再试一次。点“稍后学”只会跳过本次，清单仍会保留未完成项。</p>'+
+  para('在“全书精学”里打开“连播到练习前”，同组的概念辨析、再问一步、按页推演和分步精讲会依次播放。本组连播会沿用当前倍速。每段结束留 3 秒，可以点“先停在这里”。展开追问的参考答案或回想题的思路，片尾就会等你。遇到随堂题、章末题或本次计划终点就停。手动标记看完不会自动跳转。')+
   '<h2>从断点继续，或按顺序补齐</h2>'+para('“继续第几集”回到上次没看完的视频。“按顺序学”从最早没完成的一步开始，带你看一集、答两题，再做阶段实作。跳到后面查资料不影响前面留下的位置。')+btn('#learn','按顺序学','list-checks','soft')+
   '<h2>看一集，做一个决定</h2><ol class="numbered"><li>先读片头的问题，试着给出自己的判断。</li><li>跟着小约移动，观察每一步的动作。镜头拉远时，尝试用自己的话把箭头连起来。</li><li>需要停下来练习时，打开“边看边练”。每个有随堂题的小节讲完后，正课会暂停。可以作答，也可以稍后再练。默认关闭。</li><li>答完“本集一问”，接着做下方的“换个条件”。第二题会改变一个关键条件。提交后用三步字幕动画复盘，点“看全景”可以直接看结论。两道题都会记入学习记录。</li><li>答错时点“看错题补讲”，小约会按你选择的那一项带你重新查证。点“回原题再答”，提交新答案才更改记录。</li><li>有疑问就回看片段，展开随课讲义，继续做对应的情境题和随堂题。</li><li>学到第 75 集，独立复盘项目。第 76 集补充职业道德与专业英语。</li></ol>'+
   '<h2>换一个项目检验自己</h2><p>第 75 集之后，选做'+href('#fieldwork','书车结业推演')+'。从两座远郊站点出发，给三馆提交扩线建议。每站先回答两问，再看三步动画，最后换个条件重想。初答和最近一次提交分开记录，答错可回看对应的正课。</p>'+
@@ -896,9 +903,10 @@ function cleanup(){
 async function route(){
   if(location.hash==='#main'){main.focus();return}
   const serial=++token;
+  const pending=clipTarget;clipTarget=null;
+  const clipGo=pending?.target===location.hash&&!document.hidden&&!document.querySelector('dialog[open]');
   cleanup();
   const [r,v,a,...rest]=mastery.resolve(location.hash).replace(/^#/,'').split('/');
-  const clipGo=clipTarget===location.hash;clipTarget='';
   const go=autoTarget!=null&&r==='film'&&autoTarget===pad(v);autoTarget=null;
   window.scrollTo({top:0,behavior:'instant'});
   const inBook=r==='chapter'||r==='page'||libraryModes.some(([id])=>id===r);
@@ -974,7 +982,7 @@ async function route(){
       home(r==='stage'?v:0);
       if(r==='stage')$('.journey').scrollIntoView({block:'start'})
     }
-    mastery.mount();
+    mastery.mount(clipGo, pending?.speed);
   }catch(e){
     console.error(e);cleanup();main.innerHTML=empty('课程暂时无法打开',e.message,btn('#route','回到学习路线','route','primary'))
   }

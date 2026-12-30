@@ -143,10 +143,25 @@ function resolveSession(p,saved){
   return steps
 }
 
+// 连播只在一道练习之前的同组短片中向前找。已经答过的题也保留为分界。
+// 按计划学习时不延长计划。进入计划外的片段仍可单独播放。
+function following(r,state,active=[]){
+  const eligible=t=>['concept','case','page','detail'].includes(t.type);
+  if(!r||!eligible(r)||active.length&&!active.includes(r))return [];
+  const list=[];
+  for(const item of r.group.rows.slice(r.index+1)){
+    if(!eligible(item))break;
+    if(item.done(state))continue;
+    if(active.length&&!active.includes(item))break;
+    list.push(item)
+  }
+  return list
+}
+
 const marker='#focus/';
 const address=r=>marker+r.key;
 const stageURL=n=>'#mastery/'+n;
-function init({main,book,save,icon,btn,esc,join,href,heading,bar,clock,pad,time,note}){
+function init({main,book,save,icon,btn,esc,join,href,heading,bar,clock,pad,time,note,playClip}){
   let cached=null,current=null,banner=null,old='';
   const get=()=>cached||(cached=plan(root));
   const done=r=>r.done(book());
@@ -234,6 +249,62 @@ function init({main,book,save,icon,btn,esc,join,href,heading,bar,clock,pad,time,
       save();location.hash=address(suggested[0])
     }
   }
+  const flowOn=()=>book().prefs.flow===true;
+  const flowChoice=()=>'<label class="flowSwitch"><input type="checkbox" name="flow"'+(flowOn()?' checked':'')+'>连播到练习前</label>';
+  function setFlow(e){
+    cancelFlow();
+    book().prefs.flow=e.target.checked;save()
+  }
+  let cancelFlow=()=>{};
+  const upcoming=()=>following(current,book(),active);
+  const flowHint=items=>'<span class="flowHelp">本组还可连看 '+items.length+' 段 · 约 '+Math.ceil(items.reduce((s,i)=>s+i.seconds+3,0)/60)+' 分钟</span>';
+  function flowControls(){
+    const screen=main.querySelector('.lensScreen');
+    if(!screen||!screen.querySelector('.lensCanvas'))return;
+    const items=upcoming();
+    if(!items.length)return;
+    const wrap=document.createElement('div');
+    wrap.className='deepFlow';
+    wrap.innerHTML=flowChoice()+flowHint(items)+'<div class="flowWait" hidden><span role="status"></span>'+
+      '<button type="button" class="link">先停在这里</button></div>';
+    wrap.querySelector('input').onchange=setFlow;
+    screen.append(wrap)
+  }
+  // 来自播放器自然结束的通知。点“标记看完”、拖到结尾、查某一步都不会触发。
+  function ended(url){
+    cancelFlow();
+    const r=current;
+    if(!r||url!=='#'+r.key||location.hash!==address(r)||!flowOn()||!done(r))return;
+    const box=main.querySelector('.deepFlow'),next=upcoming()[0];
+    if(!box||!next)return;
+    const canMove=()=>box.isConnected&&r===current&&location.hash===address(r)&&!document.hidden&&
+      !document.querySelector('dialog[open]')&&flowOn()&&done(r)&&next===upcoming()[0]&&
+      main.querySelector('.lensStart')?.getAttribute('aria-pressed')==='false';
+    const visible=()=>{
+      const rect=main.querySelector('.lensCanvas').getBoundingClientRect();
+      return !rect.height||(rect.bottom>0&&rect.top<window.innerHeight)
+    };
+    if(!canMove()||!visible()||main.querySelector('.caseQuestion details[open],.studyRecall details[open]'))return;
+    const info=box.querySelector('.flowWait'),started=performance.now();
+    const events=new AbortController(),opts={signal:events.signal,capture:true};
+    const cancel=()=>{
+      clearTimeout(timer);events.abort();info.hidden=true;box.classList.remove('waiting');
+      cancelFlow=()=>{}
+    };
+    const timer=setTimeout(()=>{
+      const ok=canMove()&&visible()&&performance.now()-started<5000;
+      cancel();
+      if(ok)playClip(address(next),main.querySelector('.lensControls select')?.value)
+    },3000);
+    cancelFlow=cancel;
+    info.querySelector('span').textContent='3 秒后播放 · '+next.title;
+    info.hidden=false;box.classList.add('waiting');
+    for(const name of ['keydown','click','input','wheel','touchmove','visibilitychange','fullscreenchange']){
+      document.addEventListener(name,cancel,opts)
+    }
+    window.addEventListener('pagehide',cancel,opts);
+    window.addEventListener('blur',cancel,opts)
+  }
   function textbook(){
     const {chapters}=get();
     const complete=chapters.filter(c=>!first(c.items)).length;
@@ -286,20 +357,23 @@ function init({main,book,save,icon,btn,esc,join,href,heading,bar,clock,pad,time,
         '<h2>'+esc(head)+'</h2><p class="muted">已完成 '+count+' / '+rows.length+' 步 · 记录与主线共用</p>'+bar(count,rows.length)+'</div>'+
         (next?btn(address(next),count?'从未完成处继续':'从第 01 集开始','play','primary'):btn('#practice','回顾实作手册','notebook-pen','primary'))+'</section>'+
       (next?'':'<a class="deepCall" href="#fieldwork">'+icon('compass',21)+'<span><b>选做 · 书车结业推演</b>　换一个项目，检验 24 章能否实际用上。</span>'+icon('chevron-right',17)+'</a>')+
+      '<div class="flowSetting">'+flowChoice()+'<span>只连播本组未看的讲解。遇到随堂题、章末题或计划终点就停下。</span></div>'+
       pace(next)+
       '<details class="deepHelp"><summary>怎样安排时间、检查进度？</summary><p>每集正课后，先用“本集一问”回忆重点。再看辨析、追问、按页推演和分步精讲，答随堂题，最后换个条件亲自判断。第 59 集后再走一遍 49 个过程。</p>'+
       '<p>问答和推演以最近一次提交为准。章末解题记录观看进度，请先用自己的话回答，再播放核对。每阶段实作还要写下理由、完成自评。看过或答对的步骤会自动跳过。</p>'+
-      '<p>学完本次计划时，若看过按页推演，可以换个例子检验自己。优先回想本次标过的题。在“学习记录”里打开再练清单，可查看全部标记。</p><p>视频时间按完整片段估算，另留作答、暂停和写作时间。先导片、第 76 集、错题补讲和'+href('#fieldwork','书车结业推演')+'不计入精学进度。只想看正课和做每集两题，可回到'+href('#learn','按顺序学')+'。</p></details>'+
+      '<p>学完本次计划时，若看过按页推演，可以换个例子检验自己。优先回想本次标过的题。在“学习记录”里打开再练清单，可查看全部标记。</p><p>视频时间按完整片段估算，另留作答、暂停和写作时间。先导片、第 76 集、错题补讲、'+href('#zoom','细看')+'和'+href('#fieldwork','书车结业推演')+'不计入精学进度。只想看正课和做每集两题，可回到'+href('#learn','按顺序学')+'。</p></details>'+
       textbook()+
       '<div class="deepHead"><h2>阶段 '+pad(n)+' · '+esc(stage.name)+'</h2><label>切换阶段<select id="deepStage">'+options+'</select></label></div>'+
       '<p class="muted">'+esc(stage.goal)+'</p><div class="deepGroups">'+stageGroups+'</div>'+
       '<nav class="stageNext" aria-label="精学阶段">'+(n>1?btn(stageURL(n-1),'上一阶段','chevron-left','sm'):href('#welcome','先看导学'))+
         (n<10?btn(stageURL(n+1),'下一阶段','chevron-right','soft sm'):btn('#film/76','选学第 76 集','play','soft sm'))+'</nav>';
     main.querySelector('#deepStage').onchange=e=>{location.hash=stageURL(e.target.value)};
+    main.querySelector('.flowSetting input').onchange=setFlow;
     pacing(which);
     return '全书精学 · 阶段 '+pad(n)
   }
   function close(){
+    cancelFlow();
     banner?.remove();active=[];current=null;banner=null;old='';delete main.dataset.guided
   }
   function resolve(hash){
@@ -387,11 +461,19 @@ function init({main,book,save,icon,btn,esc,join,href,heading,bar,clock,pad,time,
     if(video){move(find('.lensScreen'));if(video.getAttribute('aria-pressed')!=='true')video.click()}
     else move(find('.clipToggle,#relaySeen'))
   }
-  function mount(){
+  function mount(auto=false,speed){
     if(!current)return;
     const bar=document.createElement('nav');bar.className='deepBar';bar.setAttribute('aria-label','全书精学进度');
     banner=bar;main.prepend(bar);update();
-    // 精学一次只走一项。保留普通看片模式的设置，防止它跳过本次练习。
+    // 普通看片的设置留在原处。精学按当前学习组和计划边界判断能否接播。
+    flowControls();
+    if(auto){
+      const screen=main.querySelector('.lensScreen'),rate=screen?.querySelector('.lensControls select');
+      if(rate&&rate.value!==speed&&Array.from(rate.options).some(v=>v.value===speed)){
+        rate.value=speed;rate.dispatchEvent(new Event('change'))
+      }
+      if(screen&&screen.getBoundingClientRect().bottom>window.innerHeight)screen.scrollIntoView({block:'start'})
+    }
     const area=main.querySelector('.clipPath .clipNext');
     if(area)area.hidden=true;
     const q=current.key;
@@ -405,7 +487,7 @@ function init({main,book,save,icon,btn,esc,join,href,heading,bar,clock,pad,time,
     const solution=main.querySelector('.solveAnswer');
     if(solution)solution.open=true
   }
-  return {directory,resolve,close,mount,update,forward,stopChain,active:()=>!!current}
+  return {directory,resolve,close,mount,update,forward,stopChain,ended,active:()=>!!current}
 }
-root.RouteMastery={plan,init,session,readSession,resolveSession,estimate};
+root.RouteMastery={plan,init,following,session,readSession,resolveSession,estimate};
 })(typeof window==='undefined'?globalThis:window);

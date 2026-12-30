@@ -32,6 +32,10 @@
 
 “这次有多少时间？”可安排 15、30、45 或 60 分钟。先看预计学到哪儿，再点“按计划开始”。关掉页面后可以继续本次计划，最后一步留一分钟回想。若本次看过按页推演，先做其中一道回想题，优先复习标过“还想再练”的题。取消计划不会清空已学记录。按原速整段计算，作答额外预留时间。拟定时从全书首次缺项开始，按序跳过已完成项，在本阶段内优先停在问答或一组学习的结尾。单条内容过长时保留整条并提示可暂停。时间是估计值，用户可自行调整。恢复计划后不会因为提前答对几道题就自动延长计划。
 
+“连播到练习前”默认关闭，在精学页和有下一段的短片下方都可以设置。只在同组内按序接播概念辨析、再问一步、按页推演与分步精讲，跳过看完的片段，沿用上一段的倍速。遇到答题就停，即使已经答对。限时计划还会在本次最后一步停下。只在片尾显示下一段提示，留 3 秒决定是否继续。点“先停在这里”、拖动进度、打开搜索、切换标签页或离开窗口会取消接播。标记看完不触发连播。
+
+`node tools/route/testweb.cjs --flow` 检查全表的 1,227 处衔接和 427 个停止点，模拟八种衔接和暂停操作。加 `--full` 会在浏览器模拟环境按组逐段播放到片尾，并核对每段完成后的记录。
+
 [顺序表](../../web/route/mastery.js) 由各课原始条目生成。入口 `#focus/study/185/6.2.1` 对应普通课堂的 `#study/185/6.2.1`。离开精学继续普通看片时，恢复原来设置的连续播放。全书精学只用于在线课堂和离线课堂 ZIP，独立 MP4 可以自行选择播放顺序。
 
 `node --expose-gc tools/route/testweb.cjs --mastery --full` 验证每一个入口和前后步骤，跨章、阶段衔接，选修、已学和跳过的处理，题目订正、推演改条件及导入旧备份。省略 `--full` 检查整份顺序表和代表性的交互。
@@ -382,6 +386,10 @@ node tools/route/concepts.cjs
 node tools/route/cases.cjs
 node tools/route/handoff.cjs
 node tools/route/pages.cjs
+node tools/route/closeups.cjs
+node tools/route/checkpoints.cjs
+node tools/route/explain.cjs
+node tools/route/fieldwork.cjs
 node tools/route/mistakes.cjs
 node tools/route/assets.cjs
 node tools/route/guide.cjs

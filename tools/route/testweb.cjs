@@ -141,6 +141,163 @@ async function inFilmTest(full=false){
    win.requestAnimationFrame=raf;win.cancelAnimationFrame=caf;win.performance.now=clock;delete doc.hidden
  }
 }
+async function flowTest(full=false){
+ const {RouteMastery:api}=win;
+ const {rows}=api.plan(win),list=Array.from(rows),row=key=>list.find(r=>r.key===key),plain=r=>r.key;
+ const kinds=['concept','case','page','detail'],isClip=r=>kinds.includes(r.type);
+ const selected='[name=flow]',playing=()=>$('.lensStart')?.getAttribute('aria-pressed')==='true';
+ const focus=k=>'#focus/'+k;
+ const applied=()=>!!$('.deepFlow.waiting')&&!$('.flowWait').hidden;
+ const blank=()=>({version:1,progress:{},marks:[],prefs:{auto:true,flow:true},answers:{}});
+ const restore=async record=>{
+   await jump('#mine');win.confirm=()=>true;
+   const txt=JSON.stringify(record),file={size:txt.length,text:async()=>txt};
+   Object.defineProperty($('#backup'),'files',{value:[file]});trigger($('#backup'),'change');
+   await wait();await wait()
+ };
+ const fresh=blank(),pairs=[];
+ const seen=(r,target)=>{
+    const [type,...suffix]=r.key.split('/');
+    if(type==='study')(target.pages??={})[suffix.join('/')]=true;
+    else if(type==='explain')(target.details??={})[suffix.join('/')]=true;
+    else (target.clips??={})['#'+r.key]=true
+ };
+ let boundaries=0;
+ for(const [i,r]of list.entries()){
+   const expected=[];
+   if(isClip(r))for(let j=i+1;j<list.length&&list[j].group===r.group&&isClip(list[j]);j++)expected.push(list[j]);
+   const planned=[r,...expected.slice(0,2)];
+   assert.deepEqual(Array.from(api.following(r,fresh),plain),expected.map(plain),r.key);
+   assert.deepEqual(Array.from(api.following(r,fresh,planned),plain),expected.slice(0,2).map(plain),r.key);
+   assert.equal(api.following(r,fresh,[list[0]]).length,0);
+   if(!isClip(r))continue;
+   if(!expected.length){boundaries++;continue}
+   const earlier=blank();seen(expected[0],earlier);
+   assert.deepEqual(Array.from(api.following(r,earlier),plain),expected.slice(1).map(plain));
+   if(expected.length>1)assert.equal(api.following(r,fresh,[r,expected[1]]).length,0);
+   pairs.push([r,expected[0]])
+ }
+ assert.equal(pairs.length,1227);assert.equal(boundaries,427);
+ assert.equal(new Set(pairs.map(([a,b])=>a.type+'-'+b.type)).size,8);
+ const raf=win.requestAnimationFrame,caf=win.cancelAnimationFrame,now=win.performance.now;
+ const timeout=win.setTimeout,clear=win.clearTimeout;
+ let frame=null,t=0,timer=null,hidden=false;
+ const token=9966632;
+ win.requestAnimationFrame=fn=>{frame=fn;return 8};win.cancelAnimationFrame=()=>{frame=null};win.performance.now=()=>t;
+ win.setTimeout=(fn,ms,...args)=>{if(ms!==3000)return timeout.call(win,fn,ms,...args);assert(!timer,'不能重复预约下段');timer=fn;return token};
+ win.clearTimeout=id=>{if(id===token)timer=null;else clear.call(win,id)};
+ Object.defineProperty(doc,'hidden',{get:()=>hidden,configurable:true});
+ const finish=()=>{
+   if(!playing())click('.lensStart');
+   assert(playing());assert(frame,'应有下一帧');const fn=frame;frame=null;
+   t+=720000;fn(t);assert(!playing(),'片尾应停播');assert(!frame);
+   assert.equal($('.clipToggle').getAttribute('aria-pressed'),'true')
+ };
+ const run=async next=>{
+   assert(applied()&&timer,'应显示下一段名称和暂停键');assert($('.flowWait span').textContent.includes(row(next).title));
+   const moved=new Promise(ok=>win.addEventListener('hashchange',ok,{once:true}));
+   t+=3000;timer();assert.equal(win.location.hash,focus(next));assert(!timer);
+   await Promise.race([moved,new Promise((_,bad)=>{const timeout=setTimeout(()=>bad(Error('未跳转 '+next)),20000);timeout.unref()})]);await wait();
+   assert.equal(win.location.hash,focus(next));assert(playing(),'接续时未自动播放 '+next);
+   assert.equal($('.deepNow b').textContent,row(next).label);assert($('#main').dataset.guided);
+   assert(!applied());assert(!timer)
+ };
+ try{
+   await jump('#mastery');assert(!$(selected).checked);
+   await jump(focus('concept/001'));assert(!playing());assert(!$(selected).checked);finish();assert(!timer);
+   await jump('#mastery');click(selected);assert.equal(data().prefs.flow,true);
+   await jump(focus('concept/001'));assert($(selected).checked);
+   click('.clipToggle');assert(!timer);click('.clipToggle');assert(!timer);
+   set('.lensControls input',10000);assert(!timer);click('.lensStops button');assert(!timer);
+   for(const stop of ['button','hidden','escape','wheel','range','dialog','blur','full','touch','unseen','seek','timeout','history']){
+     finish();assert(timer&&applied(),stop);
+     if(stop==='button')click('.flowWait button');
+     if(stop==='hidden'){hidden=true;trigger(doc,'visibilitychange');hidden=false;trigger(doc,'visibilitychange')}
+     if(stop==='escape')key('Escape');
+     if(stop==='wheel')trigger(doc,'wheel');
+     if(stop==='range')set('.lensControls input',1.25);
+     if(stop==='dialog'){click('[data-do="find"]');assert($('#lookup').open);click('[data-do="close"]')}
+     if(stop==='blur')trigger(win,'blur');
+     if(stop==='full')trigger(doc,'fullscreenchange');
+     if(stop==='touch')trigger(doc,'touchmove');
+     if(stop==='unseen'){click('.clipToggle');assert(!data().clips['#concept/001'])}
+     if(stop==='seek')click('.lensStops button');
+     if(stop==='timeout'){t+=5100;timer()}
+     if(stop==='history')await jump(focus('concept/001'));
+     assert(!timer&&!applied(),stop);assert.equal(win.location.hash,focus('concept/001'));assert(!playing());
+   }
+   assert(data().prefs.flow);assert(!data().prefs.auto);
+   const canvas=$('.lensCanvas'),rect=canvas.getBoundingClientRect;
+   canvas.getBoundingClientRect=()=>({top:-600,bottom:-270,height:330});finish();assert(!timer);
+   canvas.getBoundingClientRect=rect;finish();assert(timer);
+   canvas.getBoundingClientRect=()=>({top:1024,bottom:1354,height:330});timer();assert(!timer&&!applied());
+   canvas.getBoundingClientRect=rect;
+   click(selected);finish();assert.equal(data().prefs.flow,false);assert(!timer);
+   click(selected);assert(data().prefs.flow);
+   click('.lensExpand');assert($('.lensScreen').classList.contains('inWindow'));finish();assert(timer);
+   click('.flowWait button');assert(!timer);click('.lensExpand');assert(!doc.body.classList.contains('lensCinema'));
+   set('.lensControls select',1.5,'change');
+   finish();await run('concept/002');finish();await run('study/185/6.2.1');
+   assert.equal($('.lensControls select').value,'1.5');
+   t+=1000;frame(t);assert(Math.abs(+$('.lensControls input').value-1.5)<.001);
+   set('.lensControls select',.75,'change');
+   finish();await run('study/186/6.2.1');
+   finish();await run('explain/6.2.1');assert(!$(selected));
+   assert.equal($('.lensControls select').value,'0.75');
+   t+=1000;frame(t);assert(Math.abs(+$('.lensControls input').value-.75)<.001);finish();
+   assert(!timer&&!applied());assert.equal($('[data-deep-next]').hash,focus('check/6.2.1'));
+   assert.equal(Object.keys(data().answers).length,0);
+   await jump(focus('case/001'));$('.caseQuestion details').open=true;finish();assert(!timer);
+   $('.caseQuestion details').open=false;finish();await run('study/187/6.2.3');$('.studyRecall details').open=true;finish();assert(!timer);
+   await jump(focus('solve/10/15'));assert(!$(selected));finish();assert(!timer&&$('.solveAnswer').open);
+   const first=fresh;first.session={minutes:15,keys:['concept/001','concept/002']};
+   await restore(first);await jump(focus('concept/001'));assert($(selected).checked);
+   finish();await run('concept/002');assert(!$(selected));finish();assert(!timer);
+   assert.equal($('[data-deep-next]').hash,'#mastery');assert.equal(data().session.keys.length,2);
+   await jump(focus('study/185/6.2.1'));assert(!$(selected));finish();assert(!timer);
+   const skip=blank();skip.answers={'u/6.2.1':{pick:win.RouteIndex.units['6.2.1'].quiz[0]}};
+   seen(row('study/185/6.2.1'),skip);seen(row('concept/002'),skip);
+   await restore(skip);assert(data().answers['u/6.2.1'].correct);
+   await jump(focus('concept/001'));assert($('.flowHelp').textContent.includes('2 段'));
+   finish();await run('study/186/6.2.1');finish();await run('explain/6.2.1');finish();
+   assert(!timer);assert.equal($('[data-deep-next]').hash,focus('case/001'));
+   await jump('#concept/001');assert(!$(selected));assert(!$('[name=clipChain]').checked);finish();assert(!timer);
+   await jump('#study/185/6.2.1');assert(!$(selected));assert(!$('#pageChain').checked);finish();assert(!timer);
+   await jump('#film/01');assert(!$(selected)&&$('[name=auto]').checked);
+   const malformed=blank();malformed.prefs.flow='true';await restore(malformed);
+   await jump('#mastery');assert(!$(selected).checked);
+   const old=blank();delete old.prefs.flow;await restore(old);await jump('#mastery');assert(!$(selected).checked);
+   const back=win.Path2D;win.Path2D=undefined;await jump(focus('concept/001'));assert(!$(selected));win.Path2D=back;
+   const types=new Set();let sample=0;
+   // 完整模式逐组试播，普通模式覆盖所有跨类型交接。
+   const freshStart=blank();await restore(freshStart);
+   for(const [a,b] of pairs){
+     const key=a.type+'-'+b.type;
+     if(!full&&types.has(key))continue;
+     if(!playing()||win.location.hash!==focus(a.key))await jump(focus(a.key));
+     assert($(selected)?.checked,'缺少连播选项 '+a.key);
+     finish();await run(b.key);
+     assert(a.done(data())&&!b.done(data()),a.key+' 不应提前标记下一段');
+     if(!api.following(b,freshStart).length){finish();assert(!timer&&!$(selected),b.key+' 未停在练习前')}
+     types.add(key);sample++;
+     if(full&&sample%200===0)console.log('精学连播',sample,'/',pairs.length,b.key)
+   }
+   assert.equal(types.size,8);assert.equal(sample,full?1227:8);
+   if(full){
+     for(const [i,r] of list.entries())if(isClip(r)&&!isClip(list[i-1])&&!isClip(list[i+1])){
+       await jump(focus(r.key));finish();assert(!timer&&!$(selected))
+     }
+     const completed=data();
+     assert(list.filter(isClip).every(r=>r.done(completed)),'所有短片都应停在实际放完之后')
+   }
+   await jump('#mastery');assert($(selected).checked);click(selected);assert.equal(data().prefs.flow,false);
+   console.log('精学顺序逐项检查 2,639 步，1,227 个连续衔接，427 个停止点。已试播 '+sample+' 处，核对限时计划、已学跳过、练习保留、手动标记、隐藏、搜索、倍速、暂停和进度兼容。')
+ }finally{
+   await jump('#mastery');delete doc.hidden;
+   win.requestAnimationFrame=raf;win.cancelAnimationFrame=caf;win.performance.now=now;win.setTimeout=timeout;win.clearTimeout=clear
+ }
+}
+
 async function masteryTest(full=false){
  const {RouteIndex:D,RouteLab:L,RoutePractice:P,RouteTransfer:V,RouteHandoff:H}=win;
  const {rows,parts,byURL,groups,chapters}=win.RouteMastery.plan(win);
@@ -1935,6 +2092,7 @@ async function visitAll(){
 (async()=>{
  for(const tag of all('script[src]'))run(tag.getAttribute('src'));
  if(process.argv.includes('--explain')){await explainTest(process.argv.includes('--full'));assert.equal(errors.length,0);return}
+ if(process.argv.includes('--flow')){await flowTest(process.argv.includes('--full'));assert.equal(errors.length,0);return}
  if(process.argv.includes('--mastery')){await masteryTest(process.argv.includes('--full'));assert.equal(errors.length,0);return}
  if(process.argv.includes('--exercises')){await exerciseTest(process.argv.includes('--full'));assert.equal(errors.length,0);return}
  if(process.argv.includes('--lab')){await labTest(process.argv.includes('--full'));assert.equal(errors.length,0);return}
