@@ -146,7 +146,7 @@ function resolveSession(p,saved){
 const marker='#focus/';
 const address=r=>marker+r.key;
 const stageURL=n=>'#mastery/'+n;
-function init({main,book,save,icon,btn,esc,join,href,heading,bar,clock,pad,time}){
+function init({main,book,save,icon,btn,esc,join,href,heading,bar,clock,pad,time,note}){
   let cached=null,current=null,banner=null,old='';
   const get=()=>cached||(cached=plan(root));
   const done=r=>r.done(book());
@@ -169,6 +169,18 @@ function init({main,book,save,icon,btn,esc,join,href,heading,bar,clock,pad,time}
     if(r.type==='quiz'||r.type==='concept'||r.type==='case')return '回想刚才的判断。如果换一个条件，你的结论还成立吗？';
     return r.group.f.question
   };
+  // 只用本次实际学过的页，优先重练学员标过的那一题。未看逐页推演时沿用课末提问。
+  function review(plan){
+    const pages=plan.filter(r=>r.type==='page').reverse();
+    const picked=pages.find(r=>book().retry?.[r.key.slice(6)])||pages[0];
+    if(picked&&note){
+      const [,page,code]=picked.key.split('/');
+      const question=note(page,code,'合书回想 · 第 '+page+' 页');
+      if(question)return '<div class="paceRecall">'+question+'<div class="line">'+
+        href('#'+picked.key,'回看这段推演')+href('#pages/retry','再练清单')+'</div></div>'
+    }
+    return '<p>'+esc(reminder(plan.at(-1)))+'</p>'
+  }
   function pace(next){
     const plan=resolveSession(get(),book().session),end=plan.at(-1),resume=first(plan);
     if(end){
@@ -177,7 +189,7 @@ function init({main,book,save,icon,btn,esc,join,href,heading,bar,clock,pad,time}
         '<div class="paceBody"><h2 id="paceHeading">'+esc(title)+'</h2>'+
         (resume?'<p>接着学 '+esc(prefix(resume)+' · '+label(resume))+'</p>'+
           '<p class="muted">学到 '+esc(prefix(end)+' · '+end.label)+' 后停下来回想。剩余约 '+Math.ceil(estimate(plan.filter(r=>!done(r)))/60)+' 分钟。</p>':
-          '<p>'+esc(reminder(end))+'</p>')+
+          review(plan))+
         '<details><summary>查看这 '+plan.length+' 步</summary><ol>'+
         join(plan,r=>'<li>'+href(address(r),prefix(r)+' · '+label(r))+'<small>'+(done(r)?'已完成':'待学')+'</small></li>')+'</ol></details></div>'+
         '<div class="paceButtons">'+(resume?btn(address(resume),'继续本次计划','play','sm soft'):'')+
@@ -276,7 +288,7 @@ function init({main,book,save,icon,btn,esc,join,href,heading,bar,clock,pad,time}
       pace(next)+
       '<details class="deepHelp"><summary>怎样安排时间、检查进度？</summary><p>每集正课后，先用“本集一问”回忆重点。再看辨析、追问、按页推演和分步精讲，答随堂题，最后换个条件亲自判断。第 59 集后再走一遍 49 个过程。</p>'+
       '<p>问答和推演以最近一次提交为准。章末解题记录观看进度，请先用自己的话回答，再播放核对。每阶段实作还要写下理由、完成自评。看过或答对的步骤会自动跳过。</p>'+
-      '<p>视频时间按完整片段估算，另留作答、暂停和写作时间。先导片、第 76 集和按需出现的错题补讲不计入精学进度。只想看正课和做每集两题，可回到'+href('#learn','按顺序学')+'。</p></details>'+
+      '<p>学完本次计划时，若看过按页推演，可以换个例子检验自己。优先回想本次标过的题。在“学习记录”里打开再练清单，可查看全部标记。</p><p>视频时间按完整片段估算，另留作答、暂停和写作时间。先导片、第 76 集和按需出现的错题补讲不计入精学进度。只想看正课和做每集两题，可回到'+href('#learn','按顺序学')+'。</p></details>'+
       textbook()+
       '<div class="deepHead"><h2>阶段 '+pad(n)+' · '+esc(stage.name)+'</h2><label>切换阶段<select id="deepStage">'+options+'</select></label></div>'+
       '<p class="muted">'+esc(stage.goal)+'</p><div class="deepGroups">'+stageGroups+'</div>'+

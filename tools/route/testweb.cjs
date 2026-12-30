@@ -153,9 +153,26 @@ async function masteryTest(full=false){
  click('[data-quiz="u/6.2.1"] [data-answer="'+D.units['6.2.1'].quiz[0]+'"]');
  assert.equal($('.deepBar [data-deep-next]').hash,'#mastery');
  assert.equal($('#afterAnswers [data-next-action]').hash,'#mastery');
- await jump('#mastery');assert($('.pace.finished'));assert.equal(lead(),'#focus/film/06');
+ await jump('#mastery');assert($('.pace.finished'));assert(!$('.paceRecall'));assert.equal(lead(),'#focus/film/06');
  click(stop);assert.equal($('#paceBudget').value,'30');assert.equal(lead(),'#focus/film/06');
  await jump('#focus/check/6.2.1');assert.equal($('.deepBar [data-deep-next]').hash,'#focus/film/06');
+ // 回看本次已完成的计划时，出一题刚学过的例子。标记、翻看和取消均不计为新进度。
+ const complete={...whole,session:{minutes:15,keys:same(quarter)}};
+ const studies=quarter.filter(r=>r.type==='page');assert(studies.length>=2);
+ const ask=step=>win.RouteRecall.find(([key])=>key===step.key.slice(6))[2];
+ await restore(complete);await jump('#mastery');
+ assert.equal($('.paceRecall .recallPrompt').textContent,ask(studies.at(-1)));
+ assert.equal($('.paceRecall .line:last-child a').hash,'#'+studies.at(-1).key);
+ assert(!$('.paceRecall details').open);click('.paceRecall summary');assert($('.paceRecall details').open);
+ const recalled=data();
+ click('.paceRecall .recallPin');
+ assert.deepEqual(data(),{...recalled,retry:{[studies.at(-1).key.slice(6)]:true}});
+ click('.paceRecall .recallPin');assert.deepEqual(data(),recalled);
+ const reviewKey=studies[0].key.slice(6);
+ await restore({...complete,retry:{[reviewKey]:true}});await jump('#mastery');
+ assert.equal($('.paceRecall .recallPrompt').textContent,ask(studies[0]));
+ assert.equal($('.paceRecall .recallPin').getAttribute('aria-pressed'),'true');
+ click(stop);assert(!$('.paceRecall'));assert.deepEqual(data().retry,{[reviewKey]:true});
  const stale={...whole,prefs:{studyMinutes:42},session:{minutes:15,keys:['<script>','film/01']}};
  await restore(stale);await jump('#mastery');assert(!$('.pace'));assert(!data().prefs.studyMinutes);
  await restore(fresh);await jump('#mastery');
@@ -1139,6 +1156,9 @@ async function explainTest(full=false){
    const f=r.film,n=f.nodes[0],id=f.id;
    await jump(hash(r));
    assert.equal($('.lensQueue .studyRow[aria-current]').hash,hash(r));
+   assert.equal($('.recallPin').dataset.retry,key(r));assert(!$('.recallReply').open);
+   assert.equal($('.recallPrompt').textContent,cards.get(key(r)).ask);
+   assert.equal($('.recallReply p').textContent,cards.get(key(r)).answer);
    assert.equal($('.caseOrigin a').hash,'#film/'+id+'/'+r.origin);
    assert.equal($('.caseOrigin a:nth-child(2)').hash,'#unit/'+r.code+'/paragraph/'+r.offset);
    assert.equal(all('.conceptExplanation').length,n.steps.length);
@@ -1184,10 +1204,59 @@ async function pageTest(exhaustive=false){
  assert.equal(study.length,788);
  assert.equal(new Set(study.map(key)).size,788);
  const prior=data(),old=prior.version?JSON.parse(JSON.stringify(prior)):{version:1,progress:{},answers:{},marks:[],prefs:{}};
- delete old.pages;
+ delete old.pages;delete old.retry;
  await load(old);assert.deepEqual(data().pages,{});
  const base=data();
  const records={'639/21.3':true,'731/6.2.3':true,'1/1.1.1':'yes','2/1.1.1':1,constructor:true};
+ const cards=new Map(Array.from(win.RouteRecall,([id,label,ask,answer])=>[id,{label,ask,answer}]));
+ assert.equal(cards.size,788);
+ assert.deepEqual(data().retry,{});
+ await load({...base,retry:records});assert.deepEqual(data().retry,{'639/21.3':true});
+ await load(base);
+ await jump('#glossary');set('#termQuery','ＢＶＣ');
+ assert.equal($('.termPagesList a').hash,'#study/546/18.7.1');
+ set('#termQuery','IT 审计风险');
+ assert.deepEqual(all('.termPagesList a').map(a=>a.hash),['#study/82/3.2.1','#study/83/3.2.1']);
+ set('#termQuery','RBS');assert($('#termResults>.termChapter:first-child'));
+ await jump('#pages');
+ for(const [word,where]of [['ＥＡＣ','352/11.6.2'],['gb/t 36 073','107/4.2.1'],['bvc','546/18.7.1']]){
+   set('#pageWord',word);assert.equal($('.studyRow').hash,'#study/'+where);assert($('.studyRow .recallHint'))
+ }
+ click('#flipStudy');assert.equal(win.location.hash,'#pages/cards');
+ assert.equal($('.recallPin').dataset.retry,'546/18.7.1');
+ set('#pageWord','IT 审计风险');
+ const audit=$('.recallPin').dataset.retry;assert(/^8[23]\/3\.2\.1$/.test(audit));
+ assert.equal($('.recallPrompt').textContent,cards.get(audit).ask);
+ assert(!$('.recallReply').open);click('.recallReply summary');assert($('.recallReply').open);
+ assert.equal($('.recallReply p').textContent,cards.get(audit).answer);
+ assert.equal($('.recallTerms').textContent.trim().slice(4),cards.get(audit).label);
+ click('.recallPin');assert.equal($('.recallPin').getAttribute('aria-pressed'),'true');
+ assert.deepEqual(data(),{...base,retry:{[audit]:true}});
+ click('#nextRecall');
+ assert(!$('.recallReply').open);assert.notEqual($('.recallPin').dataset.retry,audit);
+ assert.equal(doc.activeElement,$('.recallPrompt'));
+ const second=$('.recallPin').dataset.retry;click('.recallPin');
+ click('#prevRecall');assert.equal($('.recallPin').dataset.retry,audit);
+ click('#pageRetry');assert.equal(win.location.hash,'#pages/retry');
+ assert.equal($('.recallFlip a').hash,'#study/'+audit);
+ await jump($('.recallFlip a').hash);
+ assert.equal($('.recallPin').getAttribute('aria-pressed'),'true');
+ assert.equal($('.recallLinks>a').hash,'#pages/retry');
+ assert.equal($('.clipToggle').getAttribute('aria-pressed'),'false');
+ await jump($('.recallLinks>a').hash);
+ click('.recallPin');click('#nextRecall');
+ assert.equal($('.recallPin').dataset.retry,second);
+ click('.recallPin');click('#nextRecall');assert(!$('.recallPin'));
+ assert($('.pageList').textContent.includes('再练清单还是空的'));
+ click('#pageReset');assert.equal(win.location.hash,'#pages/cards');
+ assert($('.recallPin'));assert(!$('#pageRetry').checked);
+ click('#flipStudy');assert.equal(win.location.hash,'#pages');assert.equal(all('.studyRow').length,24);
+ await jump('#page/546/18.7.1');click('.ref.spot .recallPin');
+ assert.deepEqual(data().retry,{'546/18.7.1':true});
+ await jump('#mine');assert($('a[href="#pages/retry"]').textContent.includes('1 题'));
+ await jump('#pages/retry');assert.equal($('.recallPin').dataset.retry,'546/18.7.1');
+ await jump('#study/546/18.7.1');click('.recallPin');
+ assert.deepEqual(data(),base);
  await load({...base,pages:records});assert.deepEqual(data().pages,{'639/21.3':true});
  await jump('#book/187');assert.equal($('.pageQuery .studyPoint').hash,'#study/187/6.2.3');
  await jump('#page/187/6.2.3');assert.equal($('.ref.spot .studyPoint').hash,'#study/187/6.2.3');
@@ -1248,6 +1317,7 @@ async function pageTest(exhaustive=false){
  await jump('#study/639/21.3');
  click('.lensStart');click('[data-do="find"]');
  assert.equal($('.lensStart').getAttribute('aria-pressed'),'false');
+ set('#lookup input','IT 审计风险');assert($('.result[href="#study/82/3.2.1"]'));assert($('.result[href="#study/83/3.2.1"]'));
  set('#lookup input','639');assert(all('.result').some(a=>a.hash==='#study/639/21.3'));
  set('#lookup input','插值答案与精算值');assert(all('.result').some(a=>a.hash==='#study/639/21.3'));
  click('[data-do="close"]');
@@ -1285,7 +1355,7 @@ async function pageTest(exhaustive=false){
  assert.deepEqual(data(),state);
  await load(old);assert.deepEqual(data().pages,{});await load(state);assert.deepEqual(data().pages,state.pages);
  await load(base);
- console.log('按页推演已验证 '+selected.length+' 段播放页、'+nums+' 处图解定位、页码检索、章节和集数筛选、窄屏题干、回到正课、连播、进度隔离及旧记录兼容。')
+ console.log('按页推演已验证 '+selected.length+' 段播放页、'+nums+' 处图解定位、页码和术语检索、合书回想、再练清单、章节和集数筛选、窄屏题干、回到正课、连播、进度隔离及旧记录兼容。')
 }
 async function sequenceTest(){
  const start=data(),initial=JSON.stringify(start);

@@ -322,7 +322,7 @@ function pageTest(){
     const links=all('main a');
     for(const a of links){
       const p=a.getAttribute('href');
-      assert(/^(?:index\.html(?:#film\/\d\d\/[\d.]+)?|#pages(?:\/(?:(?:chapter\/)?\d+))?|#study\/\d+\/[\d.]+)$/.test(p),p)
+      assert(/^(?:index\.html(?:#film\/\d\d\/[\d.]+)?|#pages(?:\/(?:cards|retry|(?:chapter\/)?\d+))?|#study\/\d+\/[\d.]+)$/.test(p),p)
     }
     $('.lensStops button').click();
     assert.equal($('.conceptExplanation.current button b').textContent,r.film.nodes[0].steps[0].title);
@@ -333,13 +333,30 @@ function pageTest(){
     assert.equal($('#pageKind').value,'e'+r.film.id);
     assert($('.studyRow[href="#study/'+id+'"]').classList.contains('clipSeen'));
   }
+  go('#pages/cards');
+  assert.equal(w.RouteRecall.length,788);
+  $('#pageWord').value='ＩＴ审计风险';$('#pageWord').dispatchEvent(new w.Event('input'));
+  assert(!$('.recallReply').open);$('.recallReply summary').click();assert($('.recallReply').open);
+  const first=$('.recallPin').dataset.retry;
+  assert(/^8[23]\/3\.2\.1$/.test(first));
+  $('.recallPin').click();assert.equal($('.recallPin').getAttribute('aria-pressed'),'true');
+  if(!local)assert.deepEqual(JSON.parse(w.localStorage.getItem('zhixu.pm.offline.pages.1.retry')),{[first]:true});
+  $('#nextRecall').click();assert(!$('.recallReply').open);assert.notEqual($('.recallPin').dataset.retry,first);
+  go('#pages/retry');assert.equal($('.recallPin').dataset.retry,first);
+  assert.equal($('.recallFlip a').hash,'#study/'+first);
+  go('#study/'+first);assert.equal($('.recallPin').getAttribute('aria-pressed'),'true');
+  assert.equal($('.clipToggle').getAttribute('aria-pressed'),'false');
+  assert.equal($('.recallLinks>a').hash,'#pages/retry');
+  go('#pages/retry');$('.recallPin').click();$('#nextRecall').click();
+  assert(!$('.recallPin'));assert($('.pageList').textContent.includes('再练清单还是空的'));
+  if(!local)assert.deepEqual(JSON.parse(w.localStorage.getItem('zhixu.pm.offline.pages.1.retry')),{});
   go('#pages/p/639');
   assert.equal($('.studyRow').hash,'#study/639/21.3');
   $('#pageUnseen').click();assert(!$('.studyRow'));
   go('#pages/chapter/21');assert.equal($('#pageKind').value,'c21');
   assert.deepEqual(errors,[]);w.close()
  }
- console.log('单文件按页推演通过。按页、章、集找题，正课锚点、三步动画、解释、观看记录与受限存储正常。')
+ console.log('单文件按页推演通过。合书回想、再练清单、按页、章、集找题，正课锚点、三步动画、解释、观看记录与受限存储正常。')
 }
 function run(){
  if(process.argv.includes('--repairs')){

@@ -5,6 +5,40 @@ const {compile,records,summary,screen,visible,fps}=require('./pages.cjs');
 const index=JSON.parse(fs.readFileSync(path.join(__dirname,'../../web/route/index-data.js'),'utf8').split(/^[^=]+=/)[1].trim().slice(0,-1));
 const all=compile(true),source=records();
 const info=summary(all);
+// 推演、讲义与回想题共用印刷页和小节号。不能凭数组位置猜对应关系。
+const sandbox={window:{RoutePages:all}};
+for(const name of ['page-recall','pages']){
+  const file=fs.readFileSync(path.join(__dirname,'../../web/route',name+'.js'),'utf8');
+  assert(!/<\/script/i.test(file),name);
+  require('node:vm').runInNewContext(file,sandbox)
+}
+const recall=Array.from(sandbox.window.RouteRecall),keys=all.map(r=>r.page+'/'+r.code);
+assert.deepEqual(recall.map(a=>a[0]).sort(),keys.sort());
+assert.equal(new Set(recall.map(a=>a[2])).size,788);
+assert.equal(new Set(recall.map(a=>a[3])).size,788);
+const keywords=new Map(),norm=s=>s.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+const study=sandbox.window.RoutePageStudy.init({main:{addEventListener(){}},movies:{player:()=>({})},esc:String,join:(a,fn)=>a.map(fn).join(''),book:()=>({}),stages:[],films:[],toc:[],pad:String,icon:()=>''});
+for(const [key,label,ask,answer]of recall){
+  assert(ask.length>=18&&/[？。]$/.test(ask)&&answer.length>=45,key);
+  assert(study.note(...key.split('/')).includes('data-retry="'+key+'"'),key);
+  for(const tag of label.split('、')){
+    assert(tag.trim()===tag&&tag&&!/[<>]/.test(tag),key+' '+tag);
+    const q=norm(tag);
+    if(!keywords.has(q))keywords.set(q,new Set());
+    keywords.get(q).add('#study/'+key)
+  }
+}
+assert(keywords.size>2300);
+for(const [q,expected]of keywords){
+  const picks=[];
+  study.search(q,picks);
+  assert.deepEqual(new Set(picks.filter(v=>v[0]===0).map(v=>v[4])),expected,q);
+  const {html,count}=study.glossary(q);
+  assert(count>=expected.size,q);
+  for(const url of expected)assert(html.includes('href="'+url+'"'),q+' '+url)
+}
+assert.equal(study.note(731,'1.1.1'),'');
+console.log('回想题与参考思路各 788 条，'+keywords.size+' 个不同检索词均可定位到对应的按页推演。');
 assert.deepEqual([info.questions,info.actions,info.visuals,info.props,info.frames,info.cues],[788,2364,319,433,785194,5335]);
 const list=n=>Array.from({length:n},(_,k)=>k);
 const values=(q,field)=>[...new Set(q.map(r=>r[field]))].sort((a,b)=>a-b);
@@ -187,4 +221,49 @@ const data=[[20,11,8],[16,16,10],[12,12,12]];
 const regret=data.map(row=>row.map((v,j)=>Math.max(...data.map(line=>line[j]))-v));
 assert.deepEqual(trio(788),regret.map(row=>Math.max(...row)));
 assert.deepEqual(show(788,2).filter(x=>/^\d$/.test(x)).slice(0,9).map(number),regret.flat());
+
+// 回想题另给条件，不从三步动画复用数值。逐项对回参考思路，防止更新题干后仍显示旧答案。
+const refs=new Map(recall.map(([key,,,answer])=>[key,answer]));
+function reviewMath(key,...values){
+  const result=refs.get(key);
+  for(const value of values)assert(result?.includes(String(value)),key+' 回想题缺少 '+value)
+}
+const routeChannels=n=>n*(n-1)/2;
+reviewMath('231/7.2.3',120-95,95-80);
+reviewMath('232/7.2.3',260-90);
+reviewMath('307/10.5.2',2+5,9-5,9-5-2);
+reviewMath('309/10.5.2',Math.max(8-2,7),Math.max(8+2,7));
+reviewMath('318/10.7.2',Math.min(11,13)-4-Math.max(3,6));
+reviewMath('322/10.7.2',3**2+4**2,Math.hypot(3,4));
+reviewMath('329/10.8.3','负 '+(120-96),96/120);
+reviewMath('331/10.9',(7+8+12)/3,(7+4*8+12)/6);
+reviewMath('332/10.9',2*(5200-4000)/(8-5));
+reviewMath('341/11.4.1',80*.75,80*1.75,80*.95,Math.round(80*1.1));
+reviewMath('350/11.6.2',20*.6,20*.5,13);
+reviewMath('351/11.6.2','负 '+(13-10),(10/13).toFixed(2));
+reviewMath('353/11.6.2',60/50);
+reviewMath('356/11.7',(2+5+14)/3,(2+4*5+14)/6);
+reviewMath('368/12.3.3',72/80*100+'%');
+reviewMath('430/14.6',routeChannels(12),routeChannels(14),routeChannels(14)-routeChannels(12));
+reviewMath('455/15.6.2',420/500*100+'%',175/500*100+'%');
+reviewMath('456/15.6.2','负 '+(.2*5));
+const contract=Math.min(20+2+(25-20)*.6,24);
+reviewMath('494/16.6.1',contract,'亏损 '+(25-contract));
+reviewMath('495/16.6.1',23+2,23+2-(23-20)*.4);
+reviewMath('544/18.7.1',30/24,24/30);
+reviewMath('545/18.7.1',70+25,'负 '+(70+25-90));
+reviewMath('607/21.1.1',(100/1.1).toFixed(2));
+reviewMath('608/21.1.1',Math.round(12000*(1+3*.05)));
+reviewMath('609/21.1.1',Math.round(10000*1.05**2),Math.round(10000*(1+2*.05)));
+reviewMath('610/21.1.2',2+(90-30-40)/50);
+reviewMath('612/21.1.2',Math.round(-100+66/1.1+60.5/1.1**2)+' 万元');
+reviewMath('615/21.1.2',1+40/50);
+reviewMath('620/21.2.2',3+4-1);
+reviewMath('628/21.2.4',1000+800);
+reviewMath('637/21.2.7',-20*.2+50*.5+100*.3);
+reviewMath('638/21.2.7',80-10,95-30);
+reviewMath('639/21.3',root.toFixed(4),root.toFixed(2));
+reviewMath('668/23.1.3',20+4-2,30-(20+4-2));
+reviewMath('673/23.1.4',6/40*100+'%',6/8*100+'%');
+reviewMath('702/23.3.4',80*.3+90*.7);
 console.log('已核对第 1–730 页，788 个问题、2,364 步、5,335 条字幕、433 幅图解的定位与关键算例。');

@@ -138,6 +138,7 @@ def build(index,web,mode,packages=None):
         'KIND':STYLES[mode],'BRAND':art(web/'brand.svg'),'BANNER':art(web/'art/banner.webp'),
         'ACTIONS':actions,'FIRST':first,'STAGES':''.join(stages),'EXTRA':extra,
         'DURATION':'约 '+duration(sum(f['duration']for f in core)),
+        'RECALL':link(ref('按页推演','pages/cards'),'合书回想')+' 或者打开'+link(ref('按页推演','pages/retry'),'再练清单'),
         'CHAPTERS':''.join(chapters),'PACK_LINK':link('#packs','离线包')if library else '',
         'PACKS':packlist(index,packages) if library else ''
     }
@@ -176,6 +177,7 @@ def check(html,available,mode):
     assert ('packs'in p.ids)==library
     names=set(available)
     movies=set()
+    reviews=set()
     sections={'pages/chapter/':set(),'details/chapter/':set(),'exercises/':set()}
     pdf=set()
     prefix=TITLE+'/'if library else ''
@@ -192,6 +194,10 @@ def check(html,available,mode):
             pdf.add(int(dest.split('=')[1]))
             continue
         if web:assert path=='index.html'
+        if dest in ('pages/cards','pages/retry'):
+            assert path==('index.html' if web else prefix+'按页推演.html')
+            reviews.add(dest)
+            continue
         if web and dest in ('mastery','learn','mine','book','welcome'):continue
         film=re.fullmatch(r'(focus/)?film/(\d\d)',dest)
         if film:
@@ -203,6 +209,7 @@ def check(html,available,mode):
         key,sub=dest.rsplit('/',1)
         sections[key+'/'].add(int(sub))
         if not web:assert path==prefix+{'pages/chapter':'按页推演','details/chapter':'分步精讲','exercises':'章末解题'}[key]+'.html'
+    assert reviews=={'pages/cards','pages/retry'}
     assert movies=={f'{n:02d}'for n in range(1 if web else 0,77)}
     assert all(s==set(range(1,25))for s in sections.values())
     assert pdf==set(range(25,35))|(set() if web else set(range(4,23,2)))

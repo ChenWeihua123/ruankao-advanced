@@ -111,7 +111,7 @@ def main():
               'tools/route/checkpoints.cjs','tools/route/checkpoints.txt','tools/route/checkpoints-video.cjs',
               'tools/route/testcheckpoints.cjs','tools/route/checkpoints.html','信息系统项目管理师/小约的项目课/章末解题.md',
               'web/route/checkpoints.css','web/route/checkpoints.js','web/route/checkpoint-art.js','web/route/checkpoint-stories.js',
-              'web/route/pages.js','web/route/page-art.js','web/route/pages.css','web/route/page-stories.js',
+              'web/route/pages.js','web/route/page-recall.js','web/route/page-art.js','web/route/pages.css','web/route/page-stories.js',
               'tools/route/mistakes.cjs','tools/route/mistakes.txt','tools/route/challenge.txt','tools/route/repair.txt',
               'tools/route/proof-repairs.cjs','tools/route/testmistakes.cjs','web/route/mistakes.js',
               'tools/route/testlab.cjs','tools/route/lab.html','web/route/lab.css','web/route/lab.js',

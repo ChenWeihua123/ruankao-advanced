@@ -147,3 +147,10 @@
  .paceButtons{display:flex;flex-wrap:wrap;align-items:center}
 }
 @media(max-width:375px){.deepNow span{white-space:normal;text-align:right}}
+
+.paceRecall{margin:14px 0}
+.paceRecall .studyRecall{margin-bottom:6px}
+.paceRecall>.line{flex-wrap:wrap;gap:8px 18px}
+.paceRecall .recallPrompt{margin:10px 0}
+.paceRecall .recallReply p{margin:0 0 10px}
+.paceRecall .recallBar{flex-wrap:wrap}

@@ -169,7 +169,7 @@ def packages(movies):
                 for p,(_,h)in audio.items():assert listing[p]==h
                 for p in ('explanations.js','explain-art.js','explain.js','mastery.css','mastery.js','checkpoint-stories.js','checkpoints.js','checkpoints.css','checkpoint-art.js'):assert listing[p]==digest(ROOT/'web/route'/p)
                 for p in ('lab-scenes.js','lab.js','lab-art.js','lab.css','course.js','index.html','remedy.js','mistakes.js','repair-art.js'):assert listing[p]==digest(ROOT/'web/route'/p)
-                for p in ('page-stories.js','pages.css','pages.js','page-art.js','welcome-art.js','films/00.js','relay.css','relay.js','handoff.js','handoff-art.js'):assert listing[p]==digest(ROOT/'web/route'/p)
+                for p in ('page-stories.js','page-recall.js','pages.css','pages.js','page-art.js','welcome-art.js','films/00.js','relay.css','relay.js','handoff.js','handoff-art.js'):assert listing[p]==digest(ROOT/'web/route'/p)
                 assert {'concepts.js','cases.js','case-art.js','再问一步.md','workbook.pdf'} <= names
                 assert listing['cases.js']==digest(ROOT/'web/route/cases.js')
                 assert all(listing['字幕/'+k+'.srt']==r['subtitle_sha256']for k,r in primary_map.items())

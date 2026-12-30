@@ -28,6 +28,62 @@ function init({main,icon,btn,esc,join,clock,href,pad,stages,films,toc,book,save,
   const list=id=>episodes.get(id)||[];
   const fmt=r=>clock(Math.ceil(r.film.duration));
   const query=searchText||(s=>String(s).normalize('NFKC').toLowerCase().replace(/\s+/g,''));
+  // 一页可能有多段推演，检索、回想和重练都沿用同一个“页/小节”定位键。
+  const cards=new Map((window.RouteRecall||[]).map(([key,label,ask,answer])=>{
+    const tags=label.split('、');
+    return [key,{label,ask,answer,tags,terms:tags.map(query),prompt:query(ask),body:query(answer)}]
+  }));
+  const videoIndex=new Map(rows.map(r=>{
+    const lines=textOf(r);
+    return [keyOf(r),{lines,title:query(r.film.title),body:lines.map(query)}]
+  }));
+  const retry=r=>book().retry?.[keyOf(r)]===true;
+  const markedCount=()=>Object.keys(book().retry||{}).length;
+  const pinLabel=value=>value?'移出再练清单':'还想再练';
+  const modeLink=()=>href('#pages/retry','再练清单 · '+markedCount()+' 题');
+  function recall(r,solo=false,title='合书回想'){
+    const key=keyOf(r),card=cards.get(key);
+    if(!card)return '';
+    return '<section class="card studyRecall'+(solo?' soloRecall':'')+'">'+
+      '<div class="line recallBar"><span>'+icon('circle-help',18)+(solo?'第 '+r.page+' 页 · '+esc(r.code):esc(title))+'</span>'+
+      '<button class="recallPin" type="button" data-retry="'+esc(key)+'" aria-pressed="'+retry(r)+'">'+pinLabel(retry(r))+'</button></div>'+
+      '<p class="recallPrompt">'+esc(card.ask)+'</p>'+
+      '<details class="recallReply"><summary>核对思路'+icon('chevron-down',16)+'</summary><p>'+esc(card.answer)+'</p>'+
+      '<div class="recallTerms">相关词　'+esc(card.label)+'</div></details></section>'
+  }
+  function note(page,code,title){
+    const r=map.get(page+'/'+code);
+    return r?recall(r,false,title):''
+  }
+  main.addEventListener('click',event=>{
+    const b=event.target.closest?.('[data-retry]');
+    if(!b)return;
+    const key=b.dataset.retry,r=map.get(key);
+    if(!r||!cards.has(key))return;
+    const data=book(),value=!retry(r);
+    if(!data.retry)data.retry={};
+    if(value)data.retry[key]=true;else delete data.retry[key];
+    save();
+    b.setAttribute('aria-pressed',String(value));b.textContent=pinLabel(value);
+    for(const node of main.querySelectorAll('[data-retry-total]'))node.textContent=markedCount();
+    const link=$('.recallBack');if(link)link.innerHTML=modeLink()
+  });
+  function glossary(q){
+    if(!q)return {count:0,html:''};
+    const selected=[];
+    for(const [key,card]of cards){
+      const r=map.get(key);
+      if(!r)continue;
+      const exact=card.terms.includes(q);
+      const idx=exact?card.terms.indexOf(q):card.terms.findIndex(t=>t.includes(q));
+      if(idx>=0)selected.push({r,title:card.tags[idx],exact})
+    }
+    if(!selected.length)return {count:0,html:''};
+    selected.sort((a,b)=>Number(b.exact)-Number(a.exact)||a.r.page-b.r.page);
+    const html='<details class="card termPages" open><summary><b>按页推演</b><span class="micro">'+selected.length+' 段</span>'+icon('chevron-down')+'</summary>'+
+      '<div class="termPagesList">'+join(selected,({r,title})=>'<a href="'+url(r)+'"><span>第 '+r.page+' 页</span><b>'+esc(title)+'</b><span>'+esc(r.film.title)+'</span>'+icon('chevron-right',15)+'</a>')+'</div></details>';
+    return {count:selected.length,html}
+  }
   const seen=r=>book().pages?.[keyOf(r)]===true;
   const done=group=>group.filter(seen).length;
   const first=group=>group.find(r=>!seen(r))||group[0];
@@ -59,70 +115,138 @@ function init({main,icon,btn,esc,join,clock,href,pad,stages,films,toc,book,save,
   function record(){
     const left=rows.find(r=>!seen(r));
     return '<div class="workLink">'+icon('book-open',20)+href('#pages','按页推演 · 已看 '+count(rows)+' 段')+
-      (left&&done(rows)?href(url(left),'补看第 '+left.page+' 页'):'')+'</div>'
+      (left&&done(rows)?href(url(left),'补看第 '+left.page+' 页'):'')+'</div>'+
+      '<div class="workLink">'+icon('rotate-ccw',20)+href('#pages/cards','合书回想')+modeLink()+'</div>'
   }
   function search(q,picks){
     const exact=/^(?:第)?(\d+)页?$/.exec(q);
     for(const r of rows){
       const f=r.film,hit=Number(exact?.[1])===r.page;
       if(!hit&&exact)continue;
-      const title=hit||query(f.title).includes(q),line=title?textOf(r)[0]:textOf(r).find(t=>query(t).includes(q));
-      if(!title&&!line)continue;
-      picks.push([hit?2:title?4:9,f.id,'按页推演 · 第 '+r.page+' 页 · '+f.title,line,url(r),r.origin])
+      const card=cards.get(keyOf(r)),tag=card&&!hit&&(card.terms.includes(q)||card.terms.some(t=>t.includes(q)));
+      const video=videoIndex.get(keyOf(r)),title=hit||video.title.includes(q);
+      const match=video.lines[title?0:video.body.findIndex(t=>t.includes(q))];
+      const fromCard=card&&(tag||card.prompt.includes(q)||card.body.includes(q));
+      if(!match&&!fromCard)continue;
+      const exactTag=tag&&card.terms.includes(q);
+      const name='按页推演 · 第 '+r.page+' 页 · ';
+      if(exactTag||tag&&!title||!match){
+        const label=tag?card.tags[exactTag?card.terms.indexOf(q):card.terms.findIndex(t=>t.includes(q))]:f.title;
+        picks.push([exactTag?0:tag?5:11,f.id,name+label+' · 回想题',tag||card.prompt.includes(q)?card.ask:card.answer,url(r),r.origin])
+      }else picks.push([hit?2:title?4:9,f.id,name+f.title,match,url(r),r.origin])
     }
   }
-  function item(r,active=false,mini=false){
-    const f=r.film;
+  function item(r,active=false,mini=false,word=''){
+    const f=r.film,card=cards.get(keyOf(r));
+    const show=word&&card&&(card.prompt.includes(word)||card.body.includes(word)||card.terms.some(t=>t.includes(word)));
     return '<a class="conceptRow studyRow'+(seen(r)?' clipSeen':'')+'" href="'+url(r)+'"'+(active?' aria-current="page"':'')+'>'+
       '<span class="conceptNum" aria-label="第 '+r.page+' 页">'+r.page+'</span>'+
-      '<span><b>'+esc(f.title)+'</b><small>'+(mini?esc(r.code):'第 '+f.id+' 集 · '+esc(r.code)+' '+esc(r.topic))+
+      '<span><b>'+esc(f.title)+'</b>'+(show?'<small class="recallHint">'+esc(card.label)+'</small>':'')+'<small>'+(mini?esc(r.code):'第 '+f.id+' 集 · '+esc(r.code)+' '+esc(r.topic))+
       '<span class="pageTick">'+(seen(r)?' · 已看':'')+'</span></small></span><time>'+fmt(r)+'</time></a>'
   }
-  let filter={hash:'',text:'',kind:'',left:false,size:24},chain='';
+  let filter={},chain='';
   const allEpisodes=films.filter(f=>list(f.id).length);
   const choices=[['','全部'],...stages.filter(q=>q.id<=10).map(q=>['s'+q.id,'阶段 '+pad(q.id)+' · '+q.name]),
     ...toc.filter(q=>q.n<=24).map(q=>['c'+q.n,'第 '+pad(q.n)+' 章 · '+q.name]),
     ...allEpisodes.map(f=>['e'+f.id,'第 '+f.id+' 集 · '+f.title])];
-  const topic=new Map(rows.map(r=>[keyOf(r),query([r.film.title,r.topic,r.code,...textOf(r),r.film.nodes[0].takeaway].join(' '))]));
+  const topic=new Map(rows.map(r=>{
+    const card=cards.get(keyOf(r)),video=videoIndex.get(keyOf(r));
+    return [keyOf(r),[video.title,query(r.topic),query(r.code),...video.body,query(r.film.nodes[0].takeaway)]
+      .concat(card?[...card.terms,card.prompt,card.body]:[]).join('\n')]
+  }));
   function directory(v,part){
     const route=v==='chapter'?'c'+Number(part):v==='stage'?'s'+Number(part):/^\d+$/.test(v)?'e'+pad(+v):'';
     const initial=choices.some(([val])=>val===route)?route:'';
-    const hash=location.hash;
-    if(filter.hash!==hash)filter={hash,text:v==='p'&&/^\d+$/.test(part)?part:'',kind:initial,left:false,size:24};
+    const hash=location.hash.startsWith('#pages')?location.hash:'#pages';
+    if(filter.hash!==hash)filter={hash,text:v==='p'&&/^\d+$/.test(part)?part:'',kind:initial,left:false,size:24,
+      again:v==='retry',card:v==='cards'||v==='retry',pos:0};
+    if(v==='cards'||v==='retry'){
+      filter.card=true;
+      if(v==='retry')filter.again=true
+    }
     const seenCount=done(rows);
-    main.innerHTML=crumbs()+'<div class="topicTitle"><h1>按页推演</h1><p class="lead">第 4 版正文 1–730 页，共 788 段无声字幕动画。每段先读题，再跟小约走三步，最后看全景。</p></div>'+
-      '<section class="card pad pageSearch"><div class="lensFilters line"><input type="search" id="pageWord" autocomplete="off" placeholder="输入页码、知识点或小节号" aria-label="正文页码、知识点或小节号" value="'+esc(filter.text)+'">'+
+    main.innerHTML=crumbs()+'<div class="topicTitle"><h1>按页推演</h1><p class="lead">第 4 版正文 1–730 页，共 788 段无声字幕动画。每段先读题，再跟小约走三步，最后看全景。选“合书回想”换个例子，按题中条件先自己说出理由，再核对思路。</p></div>'+
+      '<section class="card pad pageSearch"><div class="lensFilters line"><input type="search" id="pageWord" autocomplete="off" placeholder="输入页码、术语、缩写或小节号" aria-label="正文页码、知识点或小节号" value="'+esc(filter.text)+'">'+
       '<select id="pageKind" aria-label="按阶段、章或集筛选">'+join(choices,([key,name])=>'<option value="'+key+'"'+(filter.kind===key?' selected':'')+'>'+esc(name)+'</option>')+'</select>'+
-      '<label><input id="pageUnseen" type="checkbox"'+(filter.left?' checked':'')+'>只看未学</label><button id="pageReset" class="link">清除筛选</button></div>'+
-      '<div class="line pageExamples"><span>试着搜</span>'+join(['187','时差','EAC','639'],word=>'<button class="pageExample" data-find-page="'+word+'">'+(isNaN(+word)?word:'第 '+word+' 页')+'</button>')+
+      '<label><input id="pageUnseen" type="checkbox"'+(filter.left?' checked':'')+'>只看未学</label>'+
+      '<label><input id="pageRetry" type="checkbox"'+(filter.again?' checked':'')+'>还想再练（<span data-retry-total>'+markedCount()+'</span>）</label>'+
+      '<button id="pageReset" class="link">清除筛选</button></div>'+
+      '<div class="line pageExamples"><span>试着搜</span>'+join(['187','时差','EAC','IT 审计风险','639'],word=>'<button class="pageExample" data-find-page="'+word+'">'+(isNaN(+word)?word:'第 '+word+' 页')+'</button>')+
       '<span>已看 '+seenCount+' / '+rows.length+' 段</span></div></section>'+
-      '<div class="pageReport line"><p aria-live="polite" role="status"></p><div class="line"></div></div>'+
+      '<div class="pageReport line"><p aria-live="polite" role="status"></p><div class="line">'+
+      '<button id="flipStudy" type="button" class="btn sm" aria-pressed="'+filter.card+'">合书回想</button><span id="startStudy"></span></div></div>'+
       '<div class="lensList pageList"></div><div class="pageMore"></div>';
-    const input=$('#pageWord'),kind=$('#pageKind'),left=$('#pageUnseen'),grid=$('.pageList'),show=$('.pageMore');
+    const input=$('#pageWord'),kind=$('#pageKind'),left=$('#pageUnseen'),again=$('#pageRetry');
+    const grid=$('.pageList'),show=$('.pageMore'),flip=$('#flipStudy');
+    function cardsView(group){
+      if(!group.length)return;
+      filter.pos=Math.min(filter.pos,group.length-1);
+      const r=group[filter.pos];
+      grid.innerHTML='<div class="pageRecallOne"><div class="line recallFlip"><span class="micro">合书回想 · 第 '+(filter.pos+1)+' / '+group.length+' 题</span>'+
+        href(url(r),'看这段推演')+'</div>'+recall(r,true)+
+        '<div class="line recallFlip"><button class="btn sm" id="prevRecall" type="button"'+(filter.pos?'':' disabled')+'>上一题</button>'+
+        '<button class="btn sm soft" id="nextRecall" type="button">'+(filter.pos+1<group.length?'下一题':filter.again?'更新清单':'回到第一题')+'</button></div></div>';
+      const move=dir=>{
+        filter.pos=(filter.pos+dir+group.length)%group.length;
+        // 在卡片上取消标记后仍可读完。翻页时才从清单移除，顺序以未移除的卡片为准。
+        if(filter.again){
+          const active=group[filter.pos];
+          const keep=group.filter(retry);
+          const idx=keep.indexOf(active);
+          filter.pos=idx<0?0:idx
+        }
+        fill(false);
+        const prompt=$('.recallPrompt');
+        if(prompt){prompt.tabIndex=-1;prompt.focus({preventScroll:true});prompt.scrollIntoView({block:'nearest'})}
+        else flip.focus()
+      };
+      $('#prevRecall').onclick=()=>move(-1);$('#nextRecall').onclick=()=>move(1)
+    }
     function fill(reset=true){
-      Object.assign(filter,{text:input.value,kind:kind.value,left:left.checked,size:reset?24:filter.size});
+      Object.assign(filter,{text:input.value,kind:kind.value,left:left.checked,again:again.checked,size:reset?24:filter.size,pos:reset?0:filter.pos});
+      if(reset){
+        // 切换目录模式时保留筛选。看完动画回到列表时，地址仍能打开同一种模式。
+        const mode=filter.card?(filter.again?'#pages/retry':'#pages/cards'):'#pages';
+        if((filter.card||['#pages/cards','#pages/retry'].includes(filter.hash))&&filter.hash!==mode){
+          filter.hash=mode;
+          try{history.replaceState(history.state,'',mode)}catch{}
+        }
+      }
+      flip.setAttribute('aria-pressed',String(filter.card));
+      flip.textContent=filter.card?'返回动画目录':'合书回想';
       const needle=query(input.value),exact=/^(?:第)?(\d+)页?$/.exec(needle);
       const type=kind.value[0],id=Number(kind.value.slice(1));
-      const group=rows.filter(r=>(!left.checked||!seen(r))&&
+      const group=rows.filter(r=>(!left.checked||!seen(r))&&(!again.checked||retry(r))&&
         (type==='s'?byId.get(r.film.id).stage===id:type==='c'?r.chapter===id:type==='e'?Number(r.film.id)===id:true)&&
         (!needle||(exact?r.page===Number(exact[1]):topic.get(keyOf(r)).includes(needle))));
       if(type==='c'||exact)group.sort((a,b)=>a.page-b.page||a.key-b.key);
+      if(needle&&!exact){
+        const rank=r=>cards.get(keyOf(r))?.terms.includes(needle)?0:videoIndex.get(keyOf(r)).title.includes(needle)?1:2;
+        group.sort((a,b)=>rank(a)-rank(b))
+      }
       const r=first(group),extra=group.length-filter.size;
-      $('.pageReport p').textContent=(type==='c'||exact?'按正文页码':'按正课顺序')+' · '+group.length+' 段'+(group.length?' · 共约 '+Math.ceil(group.reduce((s,r)=>s+r.frames,0)/1440)+' 分钟':'');
-      $('.pageReport .line').innerHTML=r?btn(url(r),seen(r)?'从头重看':done(group)?'从未看处继续':'从这里开始','circle-play','sm soft'):'';
-      grid.innerHTML=group.length?join(group.slice(0,filter.size),r=>item(r)):'<p class="muted">没有符合条件的推演。可清除筛选，或输入正文页码 1–730。</p>';
+      const by=needle&&!exact?'按相关度':type==='c'||exact?'按正文页码':'按正课顺序';
+      $('.pageReport p').textContent=by+' · '+group.length+(filter.card?' 道回想题':' 段'+(group.length?' · 共约 '+Math.ceil(group.reduce((s,r)=>s+r.frames,0)/1440)+' 分钟':''));
+      $('#startStudy').innerHTML=r&&!filter.card?btn(url(r),seen(r)?'从头重看':done(group)?'从未看处继续':'从这里开始','circle-play','sm soft'):'';
+      grid.classList.toggle('recallStudy',filter.card);
+      if(group.length&&filter.card){
+        show.innerHTML='';cardsView(group);return
+      }
+      const empty=again.checked&&!markedCount()?'再练清单还是空的。清除筛选，选一道题，点“还想再练”就能把它放进来。':'没有符合条件的内容。可清除筛选，或输入正文页码 1–730。';
+      grid.innerHTML=group.length?join(group.slice(0,filter.size),r=>item(r,false,false,exact?'':needle)):'<p class="muted">'+empty+'</p>';
       show.innerHTML=extra>0?'<button class="btn sm">再显示 '+Math.min(extra,24)+' 段</button>':'';
       if(extra>0)$('button',show).onclick=()=>{
         const old=filter.size;filter.size+=24;fill(false);
         grid.children[old]?.focus({preventScroll:true})
       }
     }
-    input.oninput=()=>fill();kind.onchange=left.onchange=()=>fill();
+    flip.onclick=()=>{filter.card=!filter.card;fill()};
+    input.oninput=()=>fill();kind.onchange=left.onchange=again.onchange=()=>fill();
     $('#pageReset').onclick=()=>{
-      input.value='';kind.value='';left.checked=false;fill();input.focus()
+      input.value='';kind.value='';again.checked=left.checked=false;fill();input.focus()
     };
     for(const e of main.querySelectorAll('[data-find-page]'))e.onclick=()=>{
-      kind.value='';input.value=e.dataset.findPage;left.checked=false;fill()
+      kind.value='';input.value=e.dataset.findPage;again.checked=left.checked=false;fill()
     };
     fill(false);return index
   }
@@ -148,6 +272,8 @@ function init({main,icon,btn,esc,join,clock,href,pad,stages,films,toc,book,save,
       (next?'<label><input type="checkbox" id="pageChain"'+(chain===f.id?' checked':'')+'>连播本集推演</label>':'')+'</div>'+
       '<a class="clipNext" href="'+destURL+'"><b>'+esc(destText)+'</b><span>'+esc(next?next.film.title:movies?sibling?.title||'查看已学内容':lesson.title)+'</span>'+icon('arrow-right',17)+'</a><div class="clipMissed"></div></section>'+
       '<div class="line caseOrigin">'+watchLink(r)+(!standalone?href('#page/'+keyOf(r),'打开本页的随课讲义'):'')+href('#pages/chapter/'+r.chapter,'按第 '+r.chapter+' 章页码复习')+'</div>'+
+      recall(r)+'<div class="line recallLinks">'+href(filter.card&&filter.hash?filter.hash:'#pages/cards',filter.card?'回到合书回想':'合书回想')+
+      '<span class="recallBack">'+modeLink()+'</span></div>'+
       '<details class="card pad lensText studyScript"><summary>展开三步讲解与结论</summary><ol>'+article+'</ol>'+
       '<p class="lensResult"><b>全景回看</b>'+esc(n.takeaway)+'</p></details></div>'+
       '<aside><section class="card lensQueue"><h2>第 '+f.id+' 集 · '+esc(lesson.title)+'</h2>'+join(all,m=>item(m,m===r,true))+'</section>'+
@@ -175,7 +301,7 @@ function init({main,icon,btn,esc,join,clock,href,pad,stages,films,toc,book,save,
     if(!$('.lensCanvas'))$('.studyScript').open=true;
     return '第 '+r.page+' 页 · '+title
   }
-  return {point,lesson,record,search,directory,watch,pause:viewer.pause,destroy:viewer.destroy}
+  return {point,lesson,note,record,glossary,search,directory,watch,pause:viewer.pause,destroy:viewer.destroy}
 }
 window.RoutePageStudy={init,read};
 })();

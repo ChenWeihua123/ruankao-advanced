@@ -136,6 +136,14 @@ function routeTest(){
     go('#exercises/1');assert.equal(all('.studyRow.clipSeen').length,11);
     go('#exercises/21');assert.equal($('#exChapter').value,'21')
   }else{
+  go('#pages/cards');
+  $('#pageWord').value='BVC';$('#pageWord').dispatchEvent(event('input'));
+  assert.equal($('.recallPin').dataset.retry,'546/18.7.1');$('.recallPin').click();
+  go('#pages/retry');assert.equal($('.recallFlip a').hash,'#study/546/18.7.1');
+  go($('.recallFlip a').hash);assert($('video'));assert(!$('.recallReply').open);
+  assert.equal($('.recallPin').getAttribute('aria-pressed'),'true');
+  assert.deepEqual(JSON.parse(w.localStorage.getItem('zhixu.pm.movies.pages.1.retry')),{'546/18.7.1':true});
+  $('.recallPin').click();assert.equal($('.recallPin').getAttribute('aria-pressed'),'false');
   go('#pages/p/639');assert.equal($('.studyRow').hash,'#study/639/21.3');
   go('#pages/01');assert.equal(all('.studyRow.clipSeen').length,4);
   go('#pages/chapter/21');assert.equal($('#pageKind').value,'c21');

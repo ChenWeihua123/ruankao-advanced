@@ -128,7 +128,7 @@ def film_data(k):
     return json.loads(full[full.index('={')+1:].strip().rstrip(';'))
 
 def validate_web(data):
-    assert {'explanations.js','explain-art.js','explain.js','mastery.css','mastery.js','checkpoint-stories.js','checkpoints.js','checkpoints.css','checkpoint-art.js','lab.css','lab.js','lab-art.js','lab-scenes.js','remedy.css','remedy.js','mistakes.js','repair-art.js','page-stories.js','pages.js','pages.css','page-art.js','handoff.js','handoff-art.js','relay.js','relay.css','welcome-art.js','films/00.js','course.css','index.html','index-data.js','search.js','movie.js','practice.js','player.js','notebook.js','variant.js','variant.css','transfer.js','lens.js','concepts.js','lens-art.js','cases.js','case-art.js','lens.css','workbook.pdf','terms.js','read-index.js','brand.svg'}<=set(data)
+    assert {'explanations.js','explain-art.js','explain.js','mastery.css','mastery.js','checkpoint-stories.js','checkpoints.js','checkpoints.css','checkpoint-art.js','lab.css','lab.js','lab-art.js','lab-scenes.js','remedy.css','remedy.js','mistakes.js','repair-art.js','page-stories.js','page-recall.js','pages.js','pages.css','page-art.js','handoff.js','handoff-art.js','relay.js','relay.css','welcome-art.js','films/00.js','course.css','index.html','index-data.js','search.js','movie.js','practice.js','player.js','notebook.js','variant.js','variant.css','transfer.js','lens.js','concepts.js','lens-art.js','cases.js','case-art.js','lens.css','workbook.pdf','terms.js','read-index.js','brand.svg'}<=set(data)
     assert set(re.findall(r'(?:href|src)="([^"#:]+)"',(WEB/'index.html').read_text(encoding='utf-8')))<=set(data)
     for k,(size,h)in voice().items():
         assert data[k].stat().st_size==size and digest(data[k])==h,k
@@ -204,6 +204,7 @@ def info(online,films):
         text+='“分步精讲”把 402 个正文学习项拆成 487 段无声动画，共 1,700 个动作。可逐步暂停或从全景回顾。\n'
         if not online:text+='也可单独打开 分步精讲.html，或从第 01–74 集下方进入。可直接观看内置动画，另有按章整理的字幕版 MP4。\n'
         text+='“按页推演”对应第 4 版正文 1–730 页。788 段无声字幕动画可按需选看，不计入主线进度。\n'
+        text+='在“按页推演”里点“合书回想”，用另一道题检验自己的判断。点“还想再练”可存入再练清单，观看记录单独保存。\n'
         if not online:text+='打开 按页推演.html，输入页码、知识点或小节号。也可从第 01–74 集的“按页推演”进入。\n'
         text+='学完第 59 集后可做“49 个过程贯通练习”。11 段无声动画按情境停下，答完再继续。\n'
         if not online:text+='打开 贯通练习.html 可逐段答题、回看正课。单独观看请开 视频/49个过程贯通练习.mp4，含作答时间与解析。\n'
@@ -338,7 +339,8 @@ def detail_page(rows=None):
 
 def study_page(rows=None):
     template=standalone('pages.html',[('__PAGES_CSS__','pages.css'),('__STORY__','page-stories.js'),
-                                      ('__SHARED_ART__','case-art.js'),('__ART__','page-art.js'),('__PAGES__','pages.js')])
+                                      ('__SHARED_ART__','case-art.js'),('__ART__','page-art.js'),
+                                      ('__RECALL__','page-recall.js'),('__PAGES__','pages.js')])
     content=dict(films=[{k:f[k]for k in ('id','stage','title')}for f in FILMS],stages=STAGES,
                  toc=[{k:q[k]for k in ('n','name')}for q in INDEX['toc']])
     raw=json.dumps(content,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('&','\\u0026')
@@ -915,6 +917,7 @@ def page_assets(rows):
           '按正课第 01–74 集的学习顺序，共 74 部无声 MP4。每部内的一道题对应一个章节标记。',
           '先看正课，遇到难点再按页查找。第 75 集是毕业推演，第 76 集为大纲选修。',
           '全部解压后打开 index.html，可按页码、关键词、集数、阶段和教材章序查找 788 个问题。',
+          '点“合书回想”，在对应页的另一道题里说出理由，再展开“核对思路”。点“还想再练”可单独标记，之后勾选同名筛选项。',
           '每道题先自己回答，再跟着小约走三步，看最后的全景。连播仅限本集，回看正课的链接需要联网和相应权限。',
           '可以直接打开 MP4，或用播放器打开“按页推演.m3u8”。同名 SRT 供检索，如字幕重叠可关闭外部字幕。',
           '如果想从教材第 1 页开始查找，请用下方的页码表，或查看“页码与时间.tsv”。',

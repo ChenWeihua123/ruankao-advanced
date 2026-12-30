@@ -14,7 +14,7 @@
 
 三家图书馆共用预约服务，为什么读者还得排 20 分钟？跟着蓝色预约单“小约”，用 12 周把晚高峰平均等候时间降到 5 分钟以内。先约定成功的标准，再做立项、范围、排期、预算与技术决策，最后用试运行数据决定能否验收。
 
-想按一条路线学完教材细节，可选[全书精学](https://zhixu-pm-route.lattercroft2.chatgpt.site/#mastery)。看完一集，跟着清单做题、看相关页的动画、亲手改条件。每章的相关内容都讲完后，集中核对本章练习。点“稍后学”会保留待办，已有的观看、作答和实作记录可以接着用。
+想按一条路线学完教材细节，可选[全书精学](https://zhixu-pm-route.lattercroft2.chatgpt.site/#mastery)。看完一集，跟着清单做题、看相关页的动画、亲手改条件。每章的相关内容都讲完后，集中核对本章练习。点“稍后学”会保留待办，已有的观看、作答和实作记录可以接着用。展开“这次有多少时间？”，按 15、30、45 或 60 分钟选一组内容。
 
 第一次学，点“先看导学”，先试算并行工期和两家馆的平均等候时间。点[按顺序学](https://zhixu-pm-route.lattercroft2.chatgpt.site/#learn)，按 10 个阶段看完 01–75 集。第 75 集独立复盘，第 76 集选学职业道德和专业英语。全套 9 小时 43 分 24 秒。每集先答一道情境题，再看条件改变后答案是否相同。提交后跟着三步字幕动画核对判断。每阶段写一份项目记录。学习进度、错题和笔记可在浏览器里备份。
 
@@ -28,7 +28,7 @@
 
 需要看清某一步，打开[分步精讲](https://zhixu-pm-route.lattercroft2.chatgpt.site/#details)。比如跟着小约[调整两家馆的供货量](https://zhixu-pm-route.lattercroft2.chatgpt.site/#explain/21.2.2/2)，看总费用怎样从 205 降到 145。讲义中 1,700 段正文细讲都有可定位的动作，可以停在结果上复算，也能回到讲义读完整说明。
 
-读教材时有疑问，打开[按页推演](https://zhixu-pm-route.lattercroft2.chatgpt.site/#pages)，输入第 4 版正文页码 1–730。比如看[第 322 页的工期估算](https://zhixu-pm-route.lattercroft2.chatgpt.site/#study/322/10.7.2)，先算均值和方差，再比较两个不同的概率区间。第 59 集后，可以做[一笔超时预约](https://zhixu-pm-route.lattercroft2.chatgpt.site/#relay)，亲自决定 49 个过程怎样衔接。
+读教材时有疑问，打开[按页推演](https://zhixu-pm-route.lattercroft2.chatgpt.site/#pages)，输入第 4 版正文页码 1–730。比如看[第 322 页的工期估算](https://zhixu-pm-route.lattercroft2.chatgpt.site/#study/322/10.7.2)，先算均值和方差，再比较两个不同的概率区间。想检验自己能否举一反三，从[合书回想](https://zhixu-pm-route.lattercroft2.chatgpt.site/#pages/cards)搜页码或术语，换个例子独立作答。第 59 集后，可以做[一笔超时预约](https://zhixu-pm-route.lattercroft2.chatgpt.site/#relay)，亲自决定 49 个过程怎样衔接。
 
 做完书中练习，打开[章末解题](https://zhixu-pm-route.lattercroft2.chatgpt.site/#exercises)，按[教材题号](信息系统项目管理师/小约的项目课/章末解题.md)找 238 个讲解片段。比如[比较两种赶工方案](https://zhixu-pm-route.lattercroft2.chatgpt.site/#solve/10/15)，或[复算内部收益率](https://zhixu-pm-route.lattercroft2.chatgpt.site/#solve/21/3)。答题前先暂停，讲解后展开“核对教材”看原题对应的作答思路。
 

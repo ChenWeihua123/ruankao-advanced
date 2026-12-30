@@ -28,6 +28,7 @@ body{padding:16px 0 50px}
 <script>__STORY__</script>
 <script>__SHARED_ART__</script>
 <script>__ART__</script>
+<script>__RECALL__</script>
 <script>__PAGES__</script>
 __MEDIAPLAYER__
 <script>
@@ -42,11 +43,19 @@ const join=(arr,fn)=>arr.map(fn).join('');
 const href=(a,t)=>'<a class="link" href="'+esc(a)+'">'+esc(t)+'</a>';
 const btn=(a,t,k='',cls='')=>'<a class="btn '+cls+'" href="'+esc(a)+'">'+(k?icon(k):'')+esc(t)+'</a>';
 const {films,stages,toc}=__LIST__;
-const data={pages:{}};
+const data={pages:{},retry:{}};
 let target='';
 const warn=()=>{document.querySelector('#noSave').hidden=false};
-try{data.pages=RoutePageStudy.read(JSON.parse(localStorage.getItem(key)||'{}'))}catch{warn()}
-function save(){try{localStorage.setItem(key,JSON.stringify(data.pages))}catch{warn()}}
+// 保留旧版观看记录的键。回想题的标记独立保存。
+for(const [field,suffix] of [['pages',''],['retry','.retry']]){
+  try{data[field]=RoutePageStudy.read(JSON.parse(localStorage.getItem(key+suffix)||'{}'))}catch{warn()}
+}
+function save(){
+  try{
+    localStorage.setItem(key,JSON.stringify(data.pages));
+    localStorage.setItem(key+'.retry',JSON.stringify(data.retry))
+  }catch{warn()}
+}
 const pages=RoutePageStudy.init({main,icon,esc,join,clock,btn,href,pad,films,stages,toc,book:()=>data,save,
   standalone:true,movies:window.RoutePageMovies,open:url=>{target=url;location.hash=url}});
 function route(){
