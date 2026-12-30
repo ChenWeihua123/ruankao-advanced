@@ -75,10 +75,10 @@ function open(opts={}){
 }
 function control(){
  const {w,$,all,v,files,clips,frames,act,go,read,tick,seek,close,stats}=open();
- assert.equal(clips.length,1570);assert.equal(frames,2232771);
+ assert.equal(clips.length,2057);assert.equal(frames,3021873);
  assert.equal(clips.filter(c=>c.origin&&c.id!==c.origin).length,181);
- assert.equal(clips.filter(c=>c.recall).length,1569);
- assert.equal(files.length,206);assert.equal(clips.reduce((s,x)=>s+x.cues.length,0),19003);
+ assert.equal(clips.filter(c=>c.recall).length,2056);
+ assert.equal(files.length,206);assert.equal(clips.reduce((s,x)=>s+x.cues.length,0),24377);
  assert.equal(all('#stage option').length,12);
  assert.equal($('#title').textContent,clips[0].title);assert.equal(v.getAttribute('src'),'视频/00.mp4');
  assert.equal(+$('#seek').max,3817);assert.equal($('#prev').disabled,true);
@@ -215,7 +215,7 @@ function sequence(full){
  const {w,$,all,v,clips,files,go,read,act,tick,stats,close}=open();
  act('#useFiles');act('#think');act('#auto');act('#cc');
  const selected=full?clips:clips.filter((c,i)=>i<40||clips[i+1]?.stage!==c.stage||clips[i-1]?.stage!==c.stage||
-   i>clips.length-7||['study/322/10.7.2','solve/10/15','relay/11','relay/1','case/188','change/74','change/23'].includes(c.key));
+   i>clips.length-7||['study/322/10.7.2','explain/21.2.2/2','solve/10/15','relay/11','relay/1','case/188','change/74','change/23'].includes(c.key));
  let last='',count=0,steps=0;
  for(const c of selected){
    if(w.location.hash!=='#'+c.key){assert(!full||!count,c.key);go(c.key)}
@@ -228,10 +228,18 @@ function sequence(full){
    }else assert($('#recall').hidden&&c.id==='00');
    if(c.origin)assert.equal($('#origin').getAttribute('href'),'index.html#film/'+c.origin+'/'+c.at);
    else assert(!$('#origin'));
-   assert.equal(v.getAttribute('src'),files[c.index].file,c.key);assert(!v.hidden);
-   assert.equal($('#original').getAttribute('href'),files[c.index].file+'#t='+c.from/24+','+c.until/24);
+   if(c.index===null){
+     assert(c.key.startsWith('explain/'));assert(v.hidden);assert(!$('canvas').hidden);
+     assert($('#original').hidden&&$('#srt').hidden);assert(!$('#original').hasAttribute('href'));
+     assert($('#links a[href="分步精讲.html#'+c.key+'"]'));
+     assert.equal($('#mode').textContent,'内置动画 · 字幕');
+   }else{
+     assert.equal(v.getAttribute('src'),files[c.index].file,c.key);assert(!v.hidden);
+     assert(!$('#original').hidden&&!$('#srt').hidden);
+     assert.equal($('#original').getAttribute('href'),files[c.index].file+'#t='+c.from/24+','+c.until/24)
+   }
    assert.equal(+$('#seek').max,c.until-c.from);
-   assert(Math.abs(v.currentTime-c.from/24)<.015,c.key);
+   if(c.index!==null)assert(Math.abs(v.currentTime-c.from/24)<.015,c.key);
    assert(!$('#title').textContent.includes('undefined'));
    assert.equal($('#list button[aria-current]').dataset.key,c.key);
    assert.equal($('#series').value,c.id);
@@ -252,7 +260,7 @@ function sequence(full){
    if(full&&count%200===0)console.log('已检查片首、片尾与下一段',count,'/',clips.length,c.key)
  }
  if(full){
-   assert.equal(steps,77);assert.equal($('progress').value,1566);assert($('#todo').disabled);
+   assert.equal(steps,77);assert.equal($('progress').value,2053);assert($('#todo').disabled);
    assert.deepEqual(read().seen,clips.map(r=>r.key));assert.equal(read().key,'change/76');assert($('#next').disabled)
  }
  console.log('离线放映',count,'段，切换与媒体事件',stats());close()
@@ -278,7 +286,7 @@ function drawing(full){
    assert.equal($('#mode').textContent,'内置动画 · 字幕',c.key);
    n++;if(full&&n%200===0)console.log('内置动画',n,'/',source.length,c.key)
  }
- if(full)assert.equal(n,1482);
+ if(full)assert.equal(n,1969);
  console.log('已检查按需绘制、题面与字幕',n,'段，画布',stats());close()
 }
 (async()=>{

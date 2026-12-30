@@ -125,7 +125,7 @@ def film_data(k):
     return json.loads(full[full.index('={')+1:].strip().rstrip(';'))
 
 def validate_web(data):
-    assert {'mastery.css','mastery.js','checkpoint-stories.js','checkpoints.js','checkpoints.css','checkpoint-art.js','lab.css','lab.js','lab-art.js','lab-scenes.js','remedy.css','remedy.js','mistakes.js','repair-art.js','page-stories.js','pages.js','pages.css','page-art.js','handoff.js','handoff-art.js','relay.js','relay.css','welcome-art.js','films/00.js','course.css','index.html','index-data.js','search.js','movie.js','practice.js','player.js','notebook.js','variant.js','variant.css','transfer.js','lens.js','concepts.js','lens-art.js','cases.js','case-art.js','lens.css','workbook.pdf','terms.js','read-index.js','brand.svg'}<=set(data)
+    assert {'explanations.js','explain-art.js','explain.js','mastery.css','mastery.js','checkpoint-stories.js','checkpoints.js','checkpoints.css','checkpoint-art.js','lab.css','lab.js','lab-art.js','lab-scenes.js','remedy.css','remedy.js','mistakes.js','repair-art.js','page-stories.js','pages.js','pages.css','page-art.js','handoff.js','handoff-art.js','relay.js','relay.css','welcome-art.js','films/00.js','course.css','index.html','index-data.js','search.js','movie.js','practice.js','player.js','notebook.js','variant.js','variant.css','transfer.js','lens.js','concepts.js','lens-art.js','cases.js','case-art.js','lens.css','workbook.pdf','terms.js','read-index.js','brand.svg'}<=set(data)
     assert set(re.findall(r'(?:href|src)="([^"#:]+)"',(WEB/'index.html').read_text(encoding='utf-8')))<=set(data)
     for k,(size,h)in voice().items():
         assert data[k].stat().st_size==size and digest(data[k])==h,k
@@ -162,6 +162,7 @@ def learner_notes(variant):
             s=s.replace(']('+BASE+'#unit/','](index.html#unit/').replace(']('+BASE+'#change/','](index.html#change/')
             s=s.replace(']('+BASE+'#route)','](index.html)').replace(']('+BASE+'#welcome)','](视频/00.mp4)')
             s=s.replace(']('+BASE+'#case','](index.html#case')
+            s=s.replace(']('+BASE+'#details','](分步精讲.html#details').replace(']('+BASE+'#explain/','](分步精讲.html#explain/')
             s=s.replace(']('+BASE+'#study/','](按页推演.html#study/').replace(']('+BASE+'#pages','](按页推演.html#pages')
             s=s.replace(']('+BASE+'#page/','](按页推演.html#explain/')
             if name=='按页找课.md':
@@ -175,7 +176,7 @@ def learner_notes(variant):
             s=s.replace('# 小约的项目课\n','# 小约的项目课\n\n'+intro+'\n',1)
         for url in URL.findall(s):
             path=url.split('#')[0]
-            assert not path.startswith(('.', '/')) and (path.startswith('https://')or path in lessons or path in {'workbook.pdf','index.html','视频/00.mp4','贯通练习.html','按页推演.html','动手推演.html','章末解题.html',''}or path.startswith('字幕/')),(name,url)
+            assert not path.startswith(('.', '/')) and (path.startswith('https://')or path in lessons or path in {'workbook.pdf','index.html','视频/00.mp4','贯通练习.html','分步精讲.html','按页推演.html','动手推演.html','章末解题.html',''}or path.startswith('字幕/')),(name,url)
         links[name]=s.encode()
     assert len(links)==12
     return links
@@ -192,10 +193,12 @@ def info(online,films):
         if not online:
             text+='要依次学完全部影片，请打开 按顺序看全套.html。先导片、正课和 49 个过程练习由本包内的 MP4 播放，其余短片内置动画。\n'
             text+='可单独看一段，或勾选阶段内连播。默认在章末、变式和过程练习揭晓答案前停下。请在每阶段结束后做手册实作。\n'
-            text+='放映进度单独保存。全套影片时间表.tsv 可核对 1,570 个片段的片内位置，帧从零计，每秒 24 帧。\n'
+            text+='放映进度单独保存。全套影片时间表.tsv 对照 1,570 个 MP4 片段和 487 段内置精讲。帧从零计，每秒 24 帧。\n'
         if not online:text+='打开 动手推演.html 或从第 01–75 集下方进入。独立 MP4 不包含可调控件。\n'
         text+='“章末解题”按第 4 版的 24 章编排，共 238 项三步讲解，可按题号、页码和知识点查找。\n'
         if not online:text+='打开 章末解题.html 可离线观看并核对，练习另有按章合并的独立 MP4 包。\n'
+        text+='“分步精讲”把 402 个正文学习项拆成 487 段无声动画，共 1,700 个动作。可逐步暂停或从全景回顾。\n'
+        if not online:text+='也可单独打开 分步精讲.html，或从第 01–74 集下方进入。分步精讲由页面绘制，无单独 MP4。\n'
         text+='“按页推演”对应第 4 版正文 1–730 页。788 段无声字幕动画可按需选看，不计入主线进度。\n'
         if not online:text+='打开 按页推演.html，输入页码、知识点或小节号。也可从第 01–74 集的“按页推演”进入。\n'
         text+='学完第 59 集后可做“49 个过程贯通练习”。11 段无声动画按情境停下，答完再继续。\n'
@@ -303,6 +306,16 @@ def relay_page():
     assert '视频/'+RELAY+'.mp4'in template
     return template.encode()
 
+def detail_page():
+    template=standalone('details.html',[('__PAGES_CSS__','pages.css'),('__STORY__','explanations.js'),
+                                        ('__SHARED_ART__','case-art.js'),('__SHARED_PAGES__','page-art.js'),
+                                        ('__ART__','explain-art.js'),('__DETAIL__','explain.js')])
+    content=dict(films=[{k:f[k]for k in ('id','stage','title')}for f in FILMS],stages=STAGES,
+                 toc=[{k:q[k]for k in ('n','name')}for q in INDEX['toc']])
+    raw=json.dumps(content,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('&','\\u0026')
+    assert template.count('__LIST__')==1
+    return template.replace('__LIST__',raw).encode()
+
 def study_page(rows=None):
     template=standalone('pages.html',[('__PAGES_CSS__','pages.css'),('__STORY__','page-stories.js'),
                                       ('__SHARED_ART__','case-art.js'),('__ART__','page-art.js'),('__PAGES__','pages.js')])
@@ -368,12 +381,16 @@ def page(films):
         template=template.replace(needle,'<a class="btn" href="视频/00.mp4">先看导学 · 02:39</a>'+needle)
     if films==FILMS:
         assert template.count(needle)==1
-        template=template.replace(needle,'<a class="btn" href="按顺序看全套.html">按顺序看全套</a><a class="btn" href="贯通练习.html">49 个过程贯通练习</a><a class="btn" href="按页推演.html">按页推演</a><a class="btn" href="动手推演.html">动手推演</a><a class="btn" href="章末解题.html">章末解题</a>'+needle)
+        template=template.replace(needle,'<a class="btn" href="按顺序看全套.html">按顺序看全套</a><a class="btn" href="贯通练习.html">49 个过程贯通练习</a><a class="btn" href="按页推演.html">按页推演</a><a class="btn" href="分步精讲.html">分步精讲</a><a class="btn" href="动手推演.html">动手推演</a><a class="btn" href="章末解题.html">章末解题</a>'+needle)
         button='<a class="btn" id="studyEpisode" hidden>'
         episode='const more=$(\'#studyEpisode\');'
         assert template.count(button)==template.count(episode)==1
-        template=template.replace(button,'<a class="btn" id="labEpisode" hidden>动手推演 · 自己改条件</a> '+button)
+        template=template.replace(button,'<a class="btn" id="labEpisode" hidden>动手推演 · 自己改条件</a> <a class="btn" id="explainEpisode" hidden>分步精讲</a> '+button)
         template=template.replace(episode,episode+"""
+ const explain=$('#explainEpisode');
+ explain.hidden=Number(f.id)>74;
+ if(explain.hidden)explain.removeAttribute('href');
+ else explain.href='分步精讲.html#details/'+f.id;
  const lab=$('#labEpisode');
  lab.hidden=Number(f.id)>75;
  if(lab.hidden)lab.removeAttribute('href');
@@ -381,16 +398,18 @@ def page(films):
     return template.replace('__LIBRARY__',raw).encode()
 
 def screening_files(movies=None):
-    """同一页按精学次序播放 206 部合集的 1,570 个片段，另附逐帧时间表。"""
+    """按精学次序播放 206 部影片的 1,570 个片段以及 487 段分步精讲，另附逐帧时间表。"""
     import subprocess
     plan=json.loads(subprocess.check_output(['node',str(Path(__file__).with_name('screening.cjs'))]))
     files=plan['files']
     clips=plan['clips']
-    assert len(files)==206 and len(clips)==1570 and plan['frames']==2232771 and plan['fps']==24
-    assert sum(len(c['cues'])for c in clips)==19003
+    assert len(files)==206 and len(clips)==2057 and plan['frames']==3021873 and plan['fps']==24
+    assert sum(len(c['cues'])for c in clips)==24377
+    assert sum(c['index']is None for c in clips)==487
+    assert sum(len(c['cues'])for c in clips if c['index']is not None)==19003
     out=StringIO(newline='')
     tab=csv.writer(out,delimiter='\t',lineterminator='\r\n')
-    tab.writerow(['顺序','阶段','学习至第几集','类型','主题','关联教材章','页码','学习项或过程','原讲解集号','回看起点','相对影片位置','起点','终点（不含）','起始帧','结束帧（不含）','总帧数','字幕条数','放映位置'])
+    tab.writerow(['顺序','阶段','学习至第几集','类型','主题','关联教材章','页码','学习项或过程','原讲解集号','回看起点','相对影片位置或内置动画','起点','终点（不含）','起始帧','结束帧（不含）','总帧数','字幕条数','放映位置'])
     def stamp(frame):
         ms=round(frame*1000/24)
         return f'{ms//3600000:02}:{ms//60000%60:02}:{ms//1000%60:02}.{ms%1000:03}'
@@ -409,13 +428,18 @@ def screening_files(movies=None):
         assert paths=={r['path']:(r['frames'],r['subtitles'])for r in movies}
     for n,c in enumerate(clips,1):
         start,end=c['from'],c['until']
-        assert 0<=start<end<=files[c['index']]['frames']
+        if c['index']is None:
+            assert c['key'].startswith('explain/') and start==0 and end==round(c['film']['duration']*24)
+            source='分步精讲.html#'+c['key']
+        else:
+            assert 0<=start<end<=files[c['index']]['frames']
+            source=files[c['index']]['file']
         tab.writerow([n,plan['stages'][c['stage']],c['id'],c['label'],c['title'],' '.join(map(str,c['chapters'])),c.get('page',''),
-                      c.get('unit',''),c.get('origin',''),stamp(round(c['at']*24))if 'at'in c else '',files[c['index']]['file'],stamp(start),stamp(end),start,end,end-start,len(c['cues']),
+                      c.get('unit',''),c.get('origin',''),stamp(round(c['at']*24))if 'at'in c else '',source,stamp(start),stamp(end),start,end,end-start,len(c['cues']),
                       '按顺序看全套.html#'+c['key']])
     template=Path(__file__).with_name('screening.html').read_text(encoding='utf-8')
     graphics='\n'.join((WEB/(n+'.js')).read_text(encoding='utf-8')for n in
-                       ['movie','lens-art','case-art','page-art','repair-art','lab-art','checkpoint-art'])
+                       ['movie','lens-art','case-art','page-art','explain-art','repair-art','lab-art','checkpoint-art'])
     safe=json.dumps(plan,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('&','\\u0026')
     assert template.count('__SCREEN_PLAN__')==template.count('__SCREEN_ART__')==1
     assert '</script'not in graphics.lower()
@@ -444,6 +468,7 @@ def projection(films):
         content.update(screening_files())
         content.update(relay_files())
         content['按页推演.html']=study_page()
+        content['分步精讲.html']=detail_page()
         content['动手推演.html']=lab_page()
         content['章末解题.html']=exercise_page()
     return content

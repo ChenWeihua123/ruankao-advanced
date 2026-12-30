@@ -102,7 +102,7 @@
 .deepChapter{display:grid;grid-template-columns:minmax(188px,1.8fr) minmax(460px,4fr) auto;align-items:center;gap:10px;padding:12px 16px;background:#fff;border:1px solid var(--line);border-radius:14px}
 .deepChapter small{display:block;color:var(--muted);font-size:13px}
 .deepChapter>.btn{justify-self:end}
-.deepCounts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;text-align:center;line-height:1.5;font-size:13px}
+.deepCounts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;text-align:center;line-height:1.5;font-size:13px}
 .deepCounts a,.deepCounts span{padding:6px 2px;color:var(--muted);background:#f5f8fb;border-radius:8px}
 .deepCounts b{display:block;color:var(--blue);font-size:14px}
 .deepCounts .complete b,.deepCounts .complete{color:var(--teal);background:#f0f9f6}
@@ -120,7 +120,7 @@
  .deepCounts b{font-size:13px}
  .deepActions .btn{flex:1;min-width:0;width:auto}
 }
-@media(max-width:439px){
+@media(max-width:590px){
  .deepCounts{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
  .deepChapter .btn .icon{display:none}
 }

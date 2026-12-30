@@ -39,10 +39,20 @@ function plan(data){
       add('page','study/'+key,'第 '+r.page+' 页',r.film.title,s=>s.pages?.[key]===true,r.film.duration,r.chapter)
     }
   }
+  // 正文精讲跟着对应学习项走，避免按教材编号排序打断正课。
+  const details=new Map();
+  for(const r of data.RouteExplanations||[]){
+    if(!details.has(r.code))details.set(r.code,[]);
+    details.get(r.code).push(r)
+  }
   function explain(c){
     const u=units[c];
     for(const r of data.RouteCases)if(r.code===c)clip('case','再问一步',r);
     pages(c);
+    for(const r of details.get(c)||[]){
+      const caption='分步精讲 · '+c+(r.count>1?' · '+r.part+'/'+r.count:'');
+      add('detail','explain/'+r.key,caption,r.film.title,s=>s.details?.[r.key]===true,r.film.duration,r.chapter)
+    }
     if(u.quiz)question('u',c,'随堂题 · '+c,u.caption||u.name)
   }
   for(const f of core){
@@ -85,7 +95,7 @@ function plan(data){
     const ids=new Set(ch.units.map(c=>units[c].film));
     const items=rows.filter(r=>r.type==='film'?ids.has(r.group.f.id):r.chapter===ch.n);
     return {ch,last:end.get(ch.n),items,columns:[
-      ['正课','film'],['辨析与追问','concept','case'],['按页推演','page'],['随堂题','quiz'],['章末解题','solve']
+      ['正课','film'],['辨析与追问','concept','case'],['按页推演','page'],['分步精讲','detail'],['随堂题','quiz'],['章末解题','solve']
     ].map(([name,...types])=>({name,rows:items.filter(r=>types.includes(r.type))}))}
   });
   return {parts,groups,rows,byURL,chapters}
@@ -158,7 +168,7 @@ function init({main,book,icon,btn,esc,join,href,heading,bar,clock,pad,time}){
       '<section class="card deepResume"><div><p class="eyebrow">'+(next?'接着学 · 阶段 '+pad(next.group.f.stage):'全书已完成')+'</p>'+
         '<h2>'+esc(head)+'</h2><p class="muted">已完成 '+count+' / '+rows.length+' 步 · 记录与主线共用</p>'+bar(count,rows.length)+'</div>'+
         (next?btn(address(next),count?'从未完成处继续':'从第 01 集开始','play','primary'):btn('#practice','回顾实作手册','notebook-pen','primary'))+'</section>'+
-      '<details class="deepHelp"><summary>怎样安排时间、检查进度？</summary><p>75 集正课后，先用“本集一问”回忆重点。再看辨析、追问和逐页讲解，答随堂题，最后换个条件亲自判断。第 59 集后再走一遍 49 个过程。</p>'+
+      '<details class="deepHelp"><summary>怎样安排时间、检查进度？</summary><p>每集正课后，先用“本集一问”回忆重点。再看辨析、追问、按页推演和分步精讲，答随堂题，最后换个条件亲自判断。第 59 集后再走一遍 49 个过程。</p>'+
       '<p>问答和推演以最近一次提交为准。章末解题记录观看进度，请先用自己的话回答，再播放核对。每阶段实作还要写下理由、完成自评。看过或答对的步骤会自动跳过。</p>'+
       '<p>视频时间按完整片段估算，另留作答、暂停和写作时间。先导片、第 76 集和按需出现的错题补讲不计入精学进度。只想看正课和做每集两题，可回到'+href('#learn','按顺序学')+'。</p></details>'+
       textbook()+

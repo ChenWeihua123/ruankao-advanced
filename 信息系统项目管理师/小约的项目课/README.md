@@ -10,9 +10,11 @@
 
 想从断点继续时，打开[按顺序学](https://zhixu-pm-route.lattercroft2.chatgpt.site/#learn)。它会找到主线最早未完成的一步，带你回到影片、题目或实作。只想续播上次没看完的影片，可用首页上的“继续第几集”。
 
-要按一条路线把全书细节学完，点[全书精学](https://zhixu-pm-route.lattercroft2.chatgpt.site/#mastery)。先看正课、答“本集一问”，再跟着小约看辨析、逐页推演和追问。答完随堂题，换个条件，再亲手改变条件试一试。每章涉及的正课都学过后才集中核对章末题。学完一阶段，写一份实作。已看、已答对和已完成的记录与主线共用。也可展开“按教材查缺”，从每章未看完的动画或尚未答对的随堂题接着学。
+要按一条路线把全书细节学完，点[全书精学](https://zhixu-pm-route.lattercroft2.chatgpt.site/#mastery)。先看正课、答“本集一问”，再跟着小约看辨析、追问、逐页推演和分步精讲。答完随堂题，换个条件，再亲手改变条件试一试。每章涉及的正课都学过后才集中核对章末题。学完一阶段，写一份实作。已看、已答对和已完成的记录与主线共用。也可展开“按教材查缺”，从每章未看完的动画或尚未答对的随堂题接着学。
 
 答错时可以点“看错题补讲”。小约先标出你选的那一项，再带你回到题目里找证据、作判断。看完点“回原题再答”，提交新答案后才会更改学习记录。也可以从[错题复习](https://zhixu-pm-route.lattercroft2.chatgpt.site/#mine/wrong)重看。补讲是按需播放的无声字幕动画。
+
+想把推导看清楚，可以打开[分步精讲](https://zhixu-pm-route.lattercroft2.chatgpt.site/#details)。402 个正文学习项的 1,700 段讲解按项目路线编成 487 段无声动画，合计 9 小时 7 分 59 秒。从随课讲义可以直接定位到对应动作。例如，[沿闭回路调整运量](https://zhixu-pm-route.lattercroft2.chatgpt.site/#explain/21.2.2/2)，或[看怎样用最少的线覆盖零](https://zhixu-pm-route.lattercroft2.chatgpt.site/#explain/21.2.3/at/3)。
 
 碰到书上的具体问题，可查[按页推演](https://zhixu-pm-route.lattercroft2.chatgpt.site/#pages)。第 4 版正文 1–730 页，共 788 段三步动画，合计 9 小时 5 分 16 秒。这些无声短片与随课讲义中的页内问题一一对应，可按页、章、小节或集号选看。不计入主线进度。
 

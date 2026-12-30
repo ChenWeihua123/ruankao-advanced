@@ -26,6 +26,8 @@
 
 想把一个问题算透，打开[再问一步](https://zhixu-pm-route.lattercroft2.chatgpt.site/#cases)。按课序编排的 191 段无声字幕动画覆盖全书 144 节。可以先试试[为什么同一项目有三种完工估算](https://zhixu-pm-route.lattercroft2.chatgpt.site/#case/130)，看完再回答下面的追问。
 
+需要看清某一步，打开[分步精讲](https://zhixu-pm-route.lattercroft2.chatgpt.site/#details)。比如跟着小约[调整两家馆的供货量](https://zhixu-pm-route.lattercroft2.chatgpt.site/#explain/21.2.2/2)，看总费用怎样从 205 降到 145。讲义中 1,700 段正文细讲都有可定位的动作，可以停在结果上复算，也能回到讲义读完整说明。
+
 读教材时有疑问，打开[按页推演](https://zhixu-pm-route.lattercroft2.chatgpt.site/#pages)，输入第 4 版正文页码 1–730。比如看[第 322 页的工期估算](https://zhixu-pm-route.lattercroft2.chatgpt.site/#study/322/10.7.2)，先算均值和方差，再比较两个不同的概率区间。第 59 集后，可以做[一笔超时预约](https://zhixu-pm-route.lattercroft2.chatgpt.site/#relay)，亲自决定 49 个过程怎样衔接。
 
 做完书中练习，打开[章末解题](https://zhixu-pm-route.lattercroft2.chatgpt.site/#exercises)，按[教材题号](信息系统项目管理师/小约的项目课/章末解题.md)找 238 个讲解片段。比如[比较两种赶工方案](https://zhixu-pm-route.lattercroft2.chatgpt.site/#solve/10/15)，或[复算内部收益率](https://zhixu-pm-route.lattercroft2.chatgpt.site/#solve/21/3)。答题前先暂停，讲解后展开“核对教材”看原题对应的作答思路。

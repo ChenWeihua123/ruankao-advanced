@@ -7,7 +7,7 @@ function catalog(){
   // 所有课程资料按离线课堂相同方式装入独立上下文，避免污染绘图模块。
   const data=vm.createContext({});
   data.window=data;
-  for(const name of ['index-data','films/00','concepts','cases','page-stories','checkpoint-stories','handoff','practice','transfer','notebook','lab-scenes','mastery']){
+  for(const name of ['index-data','films/00','concepts','cases','page-stories','explanations','checkpoint-stories','handoff','practice','transfer','notebook','lab-scenes','mastery']){
     const filename=path.join(web,name+'.js');
     vm.runInContext(fs.readFileSync(filename,'utf8'),data,{filename})
   }
@@ -95,6 +95,16 @@ function catalog(){
       assert.equal(pos,frames)
     }
   }
+  // 正文精讲是课堂内置动画，不虚构外部影片位置。每段的帧号从本段起算。
+  for(const r of data.RouteExplanations){
+    const key='explain/'+r.key,n=r.film.nodes[0];
+    cut(key,null,0,r.frames);
+    Object.assign(pool.get(key),{
+      film:r.film,cues:r.film.subs,takeaway:n.takeaway,unit:r.code,
+      origin:r.film.id,at:r.origin,topic:r.topic,page:r.page,
+      recall:{prompt:'请用自己的话解释“'+r.film.title+'”。',answer:n.takeaway}
+    })
+  }
   function use(key,id,stage,label,title,chapter=0){
     const row=pool.get(key);
     assert(row,key);
@@ -124,15 +134,18 @@ function catalog(){
   for(const entry of RouteConcepts.filter(q=>q.film.id==='76'))use('concept/'+entry.key,'76',11,'概念辨析',entry.film.title);
   use('change/76','76',11,'换个条件',RouteTransfer['76'].question);
   assert.equal(pool.size,0,[...pool.keys()].slice(0,5).join(','));
-  assert.equal(clips.length,1570);assert.equal(files.length,206);
+  assert.equal(clips.length,2057);assert.equal(files.length,206);
   assert.equal(new Set(files.map(x=>x.file)).size,files.length);
   const frames=clips.reduce((n,x)=>n+x.until-x.from,0);
-  assert.equal(frames,files.reduce((n,x)=>n+x.frames,0));assert.equal(frames,2232771);
+  const embedded=clips.filter(c=>c.index===null);
+  assert.equal(embedded.length,487);assert(embedded.every(c=>c.key.startsWith('explain/')&&c.film&&c.from===0));
+  assert.equal(embedded.reduce((n,c)=>n+c.until,0),789102);
+  assert.equal(files.reduce((n,x)=>n+x.frames,0),2232771);assert.equal(frames,3021873);
   for(let i=1;i<clips.length;i++)assert(+clips[i].id>=+clips[i-1].id,clips[i].key);
   assert.equal(clips.at(-4).key,'change/75');
   assert.equal(clips.filter(c=>c.origin&&c.id!==c.origin).length,181);
-  assert.equal(clips.filter(c=>c.recall).length,1569);
-  assert.equal(clips.reduce((n,c)=>n+c.cues.length,0),19003);
+  assert.equal(clips.filter(c=>c.recall).length,2056);
+  assert.equal(clips.reduce((n,c)=>n+c.cues.length,0),24377);
   return {fps,frames,files,clips,stages:['先导',...stages.map(s=>s.name)]}
 }
 if(require.main===module)process.stdout.write(JSON.stringify(catalog()));

@@ -203,7 +203,7 @@ details .row{margin-top:10px}
   <p id="warning" role="alert"></p>
   <details id="manual">
    <summary>离线放映与文件位置</summary>
-   <p>解压全套视频包，保留“视频”目录。先导片、第 01 至 76 集和过程贯通练习用包内 MP4 播放。其他短片默认直接绘制动画，无需联网。解题与辨析等短片有字幕，没有旁白。第 22、66 集各有一段计时练习。</p>
+   <p>解压全套视频包，保留“视频”目录。先导片、第 01 至 76 集和过程贯通练习用包内 MP4 播放。487 段分步精讲由本页直接绘制。其余短片可选用内置动画或另配的合辑。解题与辨析等短片有字幕，没有旁白。第 22、66 集各有一段计时练习。</p>
    <p>想直接看所有 MP4，可把五份额外合辑分别解压到“小约的项目课-变式练习”“小约的项目课-概念辨析”“小约的项目课-再问一步”“小约的项目课-按页推演”和“小约的项目课-章末解题”。这些文件夹和存放本页的文件夹放在同一级，再勾选“短片优先用 MP4”。找不到额外合辑时自动回到内置动画。</p>
    <p>计时只针对当前段。选择“揭晓前暂停”会在变式、贯通和章末解题的解法出现前停下。连播只在本阶段内前进，完成后请在学习手册里做实作。选修单列。看完仅表示看过，可去正课页检验自己实际掌握了多少。</p>
    <p id="fileline"></p>
@@ -345,14 +345,14 @@ function review(c){
  const box=$('#recall'),q=c.recall;
  box.hidden=!q;box.open=false;
  if(!q)return;
- const type={film:'本集一问',concept:'试着解释',case:'再问一步',study:'回答页内问题',solve:'按教材原题核对',change:'换个条件',relay:'交给下一位的是什么'};
+ const type={film:'本集一问',explain:'复述要点',concept:'试着解释',case:'再问一步',study:'回答页内问题',solve:'按教材原题核对',change:'换个条件',relay:'交给下一位的是什么'};
  box.querySelector('summary').textContent=type[kind(c)]+' · 先答再看';
  $('#question').textContent=q.prompt;
  $('#options').replaceChildren(...(q.choices||[]).map((t,i)=>element('p','ABC'[i]+'　'+t)));
  $('#key').open=false;$('#answer').textContent=q.answer
 }
 function nav(){
- const c=current,next=clips[ix+1],film=kind(c)==='film',file=files[c.index].file;
+ const c=current,next=clips[ix+1],film=kind(c)==='film',file=files[c.index]?.file;
  document.title=c.title+' · 小约的项目课';
  $('#title').textContent=c.title;
  $('#crumb').textContent=(c.stage&&c.stage<=10?'阶段 '+stageName(c.stage)+'　':'')+
@@ -372,21 +372,27 @@ function nav(){
    link('index.html#recall/'+c.id,'本集一问');
    if(c.id!=='76')link('动手推演.html#lab/'+c.id,'动手推演');
    if(!film){
-     const page={relay:'贯通练习',study:'按页推演',solve:'章末解题'}[kind(c)];
+     const page={relay:'贯通练习',explain:'分步精讲',study:'按页推演',solve:'章末解题'}[kind(c)];
      link((page||'index')+'.html#'+c.key,'单独练这一段')
    }
  }else link('index.html#film/01','从第 01 集开始');
  if(c.stage>0&&c.stage<=10)link('workbook.pdf#page='+(c.stage*2+1),'本阶段清单');
- $('#fileline').textContent=file+'　'+clock(c.from/fps)+' 至 '+clock(c.until/fps)+'　'+(c.film?'可选合辑':'本包内');
- $('#original').href=file+'#t='+c.from/fps+','+c.until/fps;
- $('#srt').href=(file.startsWith('视频/')?file.replace('视频/','字幕/'):file).replace(/\.mp4$/,'.srt');
+ $('#original').hidden=$('#srt').hidden=!file;
+ if(file){
+   $('#fileline').textContent=file+'　'+clock(c.from/fps)+' 至 '+clock(c.until/fps)+'　'+(c.film?'可选合辑':'本包内');
+   $('#original').href=file+'#t='+c.from/fps+','+c.until/fps;
+   $('#srt').href=(file.startsWith('视频/')?file.replace('视频/','字幕/'):file).replace(/\.mp4$/,'.srt');
+ }else{
+   $('#fileline').textContent='分步精讲 · 本页内置动画 · '+clock(c.until/fps);
+   $('#original').removeAttribute('href');$('#srt').removeAttribute('href')
+ }
  $('#jump').replaceChildren();$('#script').open=false;$('#transcript').replaceChildren();lastTranscript=null;
  if(!film){
    const node=c.film?.nodes[0],shift=c.playFrom||0;
    let items=node?node.steps.map(s=>[s.at+shift/fps,s.title]):c.cues.slice(1,-2).map(q=>[q[0],q[2].split(/[　\n]/)[0]]);
    if(node)items.push([node.recap+shift/fps,'看全景']);
    if(kind(c)==='relay')items.push([c.cues.at(-2)[0],'交接判断']);
-   for(const [t,title]of [[0,kind(c)==='change'?'先作答':'开头'],...items]){
+   for(const [t,title]of (kind(c)==='explain'?items:[[0,kind(c)==='change'?'先作答':'开头'],...items])){
      const answer=kind(c)==='change'||kind(c)==='solve';
      const b=element('button',answer&&t>0&&title!=='看全景'?'第 '+$('#jump').children.length+' 步':title);b.dataset.frame=Math.round(t*fps);b.onclick=()=>seek(+b.dataset.frame);$('#jump').append(b)
    }
@@ -559,7 +565,7 @@ function seek(frame){
 }
 function useText(){
  mode='text';canvas.hidden=true;video.hidden=true;graphics=null;ready=true;
- baseNote='当前浏览器无法显示画面，先按时间阅读字幕。也可从离线说明打开原始 MP4。';
+ baseNote='当前浏览器无法显示画面，先按时间阅读字幕。'+(current.index==null?'可从分步精讲打开逐步讲解。':'也可从离线说明打开原始 MP4。');
  tell(baseNote,true);state();captions()
 }
 function fallback(automatic=playing){
@@ -567,23 +573,23 @@ function fallback(automatic=playing){
  video.hidden=true;canvas.hidden=false;ready=true;moving=false;
  if(!current.film)useText();
  else{
-   mode='drawing';const art={study:window.PageArt,case:window.CaseArt,solve:window.CheckpointArt,concept:window.ConceptArt}[kind(current)];
+   mode='drawing';const art={explain:window.ExplainArt,study:window.PageArt,case:window.CaseArt,solve:window.CheckpointArt,concept:window.ConceptArt}[kind(current)];
    try{
      const ctx=canvas.getContext('2d',{alpha:false});
      if(!ctx||!window.Path2D)throw Error('no canvas');
      graphics=TicketMovie.painter(ctx,window.Path2D,false,art);
-     baseNote=$('#useFiles').checked?'未能读取这一段的合辑，已切换到内置动画。':'';
+     baseNote=current.index!==null&&$('#useFiles').checked?'未能读取这一段的合辑，已切换到内置动画。':'';
      tell(baseNote);paint();state()
    }catch{useText()}
  }
  paint();state();if(automatic)play()
 }
 function load(automatic){
- const active=token,c=current,src=files[c.index].file;
+ const active=token,c=current,src=files[c.index]?.file;
  video.onloadedmetadata=video.onended=video.onseeked=video.onerror=null;
  video.hidden=true;canvas.hidden=true;readout.hidden=true;
  graphics=null;lastPaint=-1;oldCue=-2;moving=false;baseNote='';
- if(c.film&&!$('#useFiles').checked){fallback(automatic);return}
+ if(c.film&&(!src||!$('#useFiles').checked)){fallback(automatic);return}
  mode='loading';ready=false;queuePlay=automatic;state();tell('正在载入影片…');
  const valid=()=>active===token&&video.getAttribute('src')===src;
  video.onerror=()=>{if(valid())fallback(mode==='loading'?queuePlay:playing)};
@@ -638,7 +644,7 @@ $('#mark').onclick=()=>setSeen(!seen.has(current.key));
 $('#cc').onchange=()=>{oldCue=-2;captions()};
 $('#seek').oninput=e=>seek(+e.target.value);
 $('#rate').onchange=()=>{video.playbackRate=speed()};
-$('#useFiles').onchange=()=>{if(current.film)select(ix,pos,playing)};
+$('#useFiles').onchange=()=>{if(current.film&&current.index!==null)select(ix,pos,playing)};
 $('#think').onchange=()=>{if(held&&!$('#think').checked){held=false;answered=true;state();tell(baseNote)}};
 $('#sound').onclick=()=>{video.muted=!video.muted;state()};
 $('#expand').onclick=full;$('#expand').hidden=!$('#theater').requestFullscreen;
