@@ -107,6 +107,8 @@ def main():
               'web/route/pages.js','web/route/page-art.js','web/route/pages.css','web/route/page-stories.js',
               'tools/route/mistakes.cjs','tools/route/mistakes.txt','tools/route/challenge.txt','tools/route/repair.txt',
               'tools/route/proof-repairs.cjs','tools/route/testmistakes.cjs','web/route/mistakes.js',
+              'tools/route/testlab.cjs','tools/route/lab.html','web/route/lab.css','web/route/lab.js',
+              'web/route/lab-art.js','web/route/lab-scenes.js',
               'web/route/remedy.js','web/route/remedy.css','web/route/repair-art.js',
               'web/route/handoff.js','web/route/handoff-art.js','web/route/relay.js','web/route/relay.css',
               'tools/route/handoff.txt','tools/route/handoff.cjs','tools/route/handoff-video.cjs','tools/route/relay.html',

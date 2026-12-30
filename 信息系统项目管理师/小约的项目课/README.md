@@ -26,6 +26,8 @@
 
 互动课堂另有 76 段变式题字幕动画，合计约 30 分钟。两道逐集问题与随堂题合计 581 道选择题，题后解析可回看相关镜头。用搜索框可查教材编号、正文段落、字幕和缩写。
 
+想验证改动一个条件会怎样，点开[动手推演](https://zhixu-pm-route.lattercroft2.chatgpt.site/#lab)。第 01–75 集各一道。比如在[两条关键路径](https://zhixu-pm-route.lattercroft2.chatgpt.site/#lab/23)上先压缩甲支，再压缩共同准备。在[三馆验收](https://zhixu-pm-route.lattercroft2.chatgpt.site/#lab/75)中切换全体平均和逐馆平均。每次先选答案，再看三步无声动画。换一组条件作答后，可以并排核对两次结论。最后一次判断单独保存，不会影响主线完成情况。
+
 遇到容易混淆的概念，打开本集下方的“概念辨析”或点[术语表](https://zhixu-pm-route.lattercroft2.chatgpt.site/#glossary)里的“看短片”。[189 段无声字幕短片](https://zhixu-pm-route.lattercroft2.chatgpt.site/#concepts)涵盖 537 个术语，共 1 小时 49 分 44 秒，可按需选看，不计入正课时长。
 
 想独立解题时，点[再问一步](https://zhixu-pm-route.lattercroft2.chatgpt.site/#cases)。全书 144 节对应 191 段推演，共 1 小时 51 分 47 秒。每段都有一个追问和参考答案，便于检查自己换个条件后还能不能讲明白。

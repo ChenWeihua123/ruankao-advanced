@@ -42,6 +42,110 @@ const run=src=>win.eval(read(src)+'\n//# sourceURL='+src);
 doc.head.append=function(s){const src=new URL(s.src);assert.equal(src.origin,win.location.origin);assert(/^\/route\/((films|notes)\/\d\d|search|read-index)\.js$/.test(src.pathname));run(src.pathname.slice(7));s.onload()};
 const set=(q,val,kind='input')=>{const el=$(q);assert(el);el.value=String(val);trigger(el,kind)};
 const ctrl=name=>'[data-v="'+name+'"]';
+async function labTest(full=false){
+ const {rows,build}=win.RouteLab,idx=win.RouteIndex;
+ const prior=data(),old=prior.version?JSON.parse(JSON.stringify(prior)):{version:1,progress:{},answers:{},marks:[],prefs:{}};
+ const save=async raw=>{
+   await jump('#mine');win.confirm=()=>true;
+   const value=JSON.stringify(raw),file={size:value.length,text:async()=>value};
+   Object.defineProperty($('#backup'),'files',{value:[file]});trigger($('#backup'),'change');await wait();await wait()
+ };
+ delete old.labs;await save(old);assert.deepEqual(data().labs,{});
+ await save({...old,labs:{'01':{values:[8,0],pick:0},'23':{values:[7,3],pick:1},'72':{values:[4,6],pick:60},
+   '74':{values:[25.87],pick:0},'75':{values:[7,0],pick:'0'},'76':{values:[7,0],pick:0},constructor:{}}});
+ assert.deepEqual(data().labs,{'01':{values:[8,0],pick:0}});
+ await save(old);
+ const before=data();await jump('#learn');const initial=$('.learnFocus .btn').hash;assert($('.learnLinks a[href="#lab"]'));
+ await jump('#route');assert($('.stageCheck a[href="#lab/stage/1"]'));
+ await jump('#book');assert($('.clipDirectory a[href="#lab"]'));
+ await jump('#lab');assert.equal(all('.labRow').length,75);assert.equal(all('.labChapter').length,10);
+ for(const n of [1,7,10]){
+   await jump('#lab/stage/'+n);
+   assert.deepEqual(all('.labRow').map(a=>a.hash),Array.from(idx.films.filter(f=>f.stage===n),f=>'#lab/'+f.id))
+ }
+ for(const id of ['01','24','75','76']){
+   await jump('#film/'+id);
+   if(id==='76')assert(!$('.labEntry'));else assert.equal($('.labEntry .btn').hash,'#lab/'+id)
+ }
+ const fallback=win.Path2D;
+ win.Path2D=undefined;await jump('#lab/01');click('.labPick');
+ assert(!$('.lensCanvas'));assert($('.lensStops').hidden);assert.equal(all('.conceptExplanation').length,3);win.Path2D=fallback;
+ await jump('#lab/74');
+ const input='[data-lab-number="0"]',slide='[data-lab-field="0"]';
+ assert.equal(+$(input).value,25.87);assert.equal(+$(slide).value,2587);
+ for(const invalid of ['','-2','100','20.128']){
+   set(input,invalid);assert($('.labPick').disabled);assert(!$('.lensCanvas'))
+ }
+ set(input,'25.78');assert(!$('.labPick').disabled);assert.equal(+$(slide).value,2578);assert($('#labPrompt').textContent.includes('25.78%'));
+ set(slide,2587);assert.equal(+$(input).value,25.87);
+ assert($('.labBack a[href="#study/639/21.3"]'));
+ const raf=win.requestAnimationFrame,caf=win.cancelAnimationFrame,now=win.performance.now;
+ let frame,t=0;win.requestAnimationFrame=fn=>{frame=fn;return 8};win.cancelAnimationFrame=()=>{frame=null};
+ win.performance.now=()=>t;
+ const reduce=win.matchMedia;
+ win.matchMedia=q=>({matches:/reduced-motion/.test(q)});
+ const seen=Array.from(rows).filter(r=>full||['01','06','14','23','25','44','52','56','72','73','74','75'].includes(r.id));
+ try{
+   let moves=0,answers=0;
+   for(const r of seen){
+     const url='#lab/'+r.id;
+     await jump(url);assert(!frame);assert(!$('.lensScreen'));
+     assert.equal($('main h1').textContent,r.title);
+     assert.equal(all('[data-lab-field]').length,r.fields.length);
+     const first=build(r,r.initial,idx),second=build(r,r.trial[1],idx);
+     assert.equal($('#labPrompt').textContent,first.prompt);
+     const wrong=(first.answer+1)%first.choices.length;
+     click(all('.labPick')[wrong]);answers++;
+     assert.equal(all('.labPick.right').length,1);assert.equal(all('.labPick.missed').length,1);
+     assert(all('.labPick').every(el=>el.disabled));assert.equal(+$('.labPick.right').dataset.labPick,first.answer);
+     assert($('.labReveal').textContent.includes(first.verdict));assert($('.labTake').textContent.includes(first.tip));
+     assert.equal(data().labs[r.id].pick,wrong);assert.deepEqual(data().labs[r.id].values,Array.from(r.initial));
+     assert.equal(all('.conceptExplanation').length,3);assert.equal(all('.lensStops button').length,4);
+     assert.equal($('.labBack a').hash,'#unit/'+r.code);
+     assert($('.lensCanvas'));
+     Object.defineProperty($('.lensCanvas'),'clientWidth',{value:354,configurable:true});trigger(win,'resize');
+     for(const [i,b]of all('[data-case-figure]').entries()){
+       click(b);assert(!frame);
+       const at=+$('.lensControls input').value,step=first.film.nodes[0].steps[i];
+       assert(at>step.at&&at<(first.film.nodes[0].steps[i+1]?.at??first.film.nodes[0].recap));
+       assert($('.lensCap b').textContent.includes(step.title));
+       assert.equal($('.lensCap span').textContent,first.steps[i].caption);
+       assert.equal($('.lensStops [aria-pressed=true]').textContent,step.title);moves++
+     }
+     click(all('.lensStops button').at(-1));assert.equal($('.lensCap span').textContent,first.verdict);
+     click('.lensStart');assert(frame);click('[data-lab-trial]');assert(!frame);assert(!$('.lensCanvas'));
+     assert.equal($('#labPrompt').textContent,second.prompt);
+     assert.deepEqual(all('[data-lab-field]').map(el=>+el.value),Array.from(r.trial[1]));
+     click(all('.labPick')[second.answer]);answers++;assert(!$('.labPick.missed'));
+     assert.equal($('.labCompare>div:first-of-type p:last-child').textContent,first.verdict);
+     assert.equal($('.labCompare>div:last-of-type p:last-child').textContent,second.verdict);
+     const retry=$('.labDetails .pair a').hash;assert.equal(retry,url+'/'+r.trial[1].join(','));
+     click('[data-lab-again]');assert(!$('.lensCanvas'));assert(!$('.labPick').disabled);
+     await jump(retry);assert(!$('.lensCanvas'));assert.equal($('#labPrompt').textContent,second.prompt);
+     click('[data-lab-reset]');assert.equal($('#labPrompt').textContent,first.prompt);
+     assert.deepEqual(all('[data-lab-field]').map(el=>+el.value),Array.from(r.initial));
+     const sel=fieldNodes=>fieldNodes.map(el=>+el.value);
+     for(const [i,f]of r.fields.entries()){
+       const q='[data-lab-field="'+i+'"]',dst=r.initial[i]===f[3]?f[2]:f[3];
+       set(q,dst,f[6]?'change':'input');
+       const values=sel(all('[data-lab-field]'));assert.equal(values[i],dst);
+       assert.equal($('#labPrompt').textContent,r.solve(values).prompt)
+     }
+     assert(!$('.labPick').disabled);assert(!$('.lensScreen'));assert(!errors.length)
+   }
+   await jump('#lab/74');click('.labPick');assert(frame);key('/');assert(!frame);
+   set('#lookup input','把答案代回现金流');await wait();await wait();assert($('.result[href="#lab/74"]'));
+   await jump('#lab/23');click('.labPick');assert(frame);const fn=frame;frame=null;t+=120000;fn(t);assert(!frame);assert.equal($('.lensStart').textContent,'重播');
+   await jump('#lab');assert.equal(all('.labBadge').length,seen.length);
+   for(const key of ['answers','clips','relay','pages','work','progress','last'])assert.deepEqual(data()[key],before[key],key);
+   const snapshot=data();await jump('#mine');assert($('.clipRecord a[href="#lab"]'));
+   await save(old);assert.deepEqual(data().labs,{});await save(snapshot);assert.deepEqual(data().labs,snapshot.labs);
+   await jump('#learn');assert.equal($('.learnFocus .btn').hash,initial);
+   console.log('动手推演通过 '+seen.length+' 集、'+answers+' 次判断、'+moves+' 次图解定位。可改值、并排复核、窄屏读字幕、备份恢复，主线进度保持独立。')
+ }finally{
+   win.matchMedia=reduce;win.performance.now=now;win.requestAnimationFrame=raf;win.cancelAnimationFrame=caf
+ }
+}
 async function repairTest(full=false){
  const rows=win.RouteMistakes,keys=Object.keys(rows),d='#remedy',opened=d+'[open]';
  assert.equal(keys.length,581);
@@ -1020,6 +1124,7 @@ async function visitAll(){
 }
 (async()=>{
  for(const tag of all('script[src]'))run(tag.getAttribute('src'));
+ if(process.argv.includes('--lab')){await labTest(process.argv.includes('--full'));assert.equal(errors.length,0);return}
  if(process.argv.includes('--learn')){await pathTest(process.argv.includes('--full'));return}
  if(process.argv.includes('--repair')){await repairTest(process.argv.includes('--full'));return}
  if(process.argv.includes('--all-films')){await visitAll();assert.equal(errors.length,0);return}

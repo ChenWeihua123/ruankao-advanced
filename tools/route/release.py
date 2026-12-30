@@ -10,7 +10,7 @@ from zipfile import ZipFile
 
 from package import (FILMS, OUT, PRODUCT, NAME, ROOT, STAGES, CACHE, GUIDES,
                      checked_video, digest, drill_plan, short_plan, case_plan, CASES, film_data,
-                     stage_films, voice, HASHES, hash_stream, RELAY, relay_plan, relay_page, study_page,
+                     stage_films, voice, HASHES, hash_stream, RELAY, relay_plan, relay_page, study_page, lab_page,
                      page_plan, page_assets)
 
 DOCS=ROOT/'docs'
@@ -145,6 +145,8 @@ def packages(movies):
                     assert movies[-1]['path']==NAME+'/视频/'+RELAY+'.mp4'
                     mp4['视频/'+RELAY+'.mp4']=movies[-1]
                     assert listing['字幕/'+RELAY+'.srt']==movies[-1]['subtitle_sha256']
+                    assert listing['动手推演.html']==digest(lab_page())
+                    assert 'href="动手推演.html"' in bundle.read('index.html').decode()
                     assert listing['按页推演.html']==digest(study_page())
                     assert 'href="按页推演.html"' in bundle.read('index.html').decode()
                     assert listing['贯通练习.html']==digest(relay_page())
@@ -153,6 +155,7 @@ def packages(movies):
                 assert '学习路线.m3u8'in names and 'workbook.pdf'in names
             elif kind=='离线课堂':
                 for p,(_,h)in audio.items():assert listing[p]==h
+                for p in ('lab-scenes.js','lab.js','lab-art.js','lab.css','course.js','index.html','remedy.js','mistakes.js','repair-art.js'):assert listing[p]==digest(ROOT/'web/route'/p)
                 for p in ('page-stories.js','pages.css','pages.js','page-art.js','welcome-art.js','films/00.js','relay.css','relay.js','handoff.js','handoff-art.js'):assert listing[p]==digest(ROOT/'web/route'/p)
                 assert {'concepts.js','cases.js','case-art.js','再问一步.md','workbook.pdf'} <= names
                 assert listing['cases.js']==digest(ROOT/'web/route/cases.js')

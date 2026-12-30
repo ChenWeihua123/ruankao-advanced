@@ -7,7 +7,7 @@
   "scripts": {
     "test": "node validation/check-web.cjs",
     "test:classroom": "node animation/parent.cjs && node animation/testweb.cjs all",
-    "test:route": "node route/terms.cjs --check && node route/transfer.cjs --check && node route/concepts.cjs --check && node route/cases.cjs --check && node route/handoff.cjs --check && node route/testcases.cjs && node route/testpages.cjs && node route/testpagesmedia.cjs && node route/testmistakes.cjs && node route/testweb.cjs --repair && node route/testweb.cjs --learn && node route/testweb.cjs && node route/testoffline.cjs && node route/testdrills.cjs && node route/testshorts.cjs && python3 -B route/testrelease.py",
+    "test:route": "node route/terms.cjs --check && node route/transfer.cjs --check && node route/concepts.cjs --check && node route/cases.cjs --check && node route/handoff.cjs --check && node route/testcases.cjs && node route/testpages.cjs && node route/testpagesmedia.cjs && node route/testmistakes.cjs && node route/testlab.cjs && node route/testweb.cjs --lab && node route/testweb.cjs --repair && node route/testweb.cjs --learn && node route/testweb.cjs && node route/testoffline.cjs && node route/testdrills.cjs && node route/testshorts.cjs && python3 -B route/testrelease.py",
     "test:animation": "node validation/check-animation.cjs"
   },
   "dependencies": {

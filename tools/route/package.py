@@ -125,7 +125,7 @@ def film_data(k):
     return json.loads(full[full.index('={')+1:].strip().rstrip(';'))
 
 def validate_web(data):
-    assert {'remedy.css','remedy.js','mistakes.js','repair-art.js','page-stories.js','pages.js','pages.css','page-art.js','handoff.js','handoff-art.js','relay.js','relay.css','welcome-art.js','films/00.js','course.css','index.html','index-data.js','search.js','movie.js','practice.js','player.js','notebook.js','variant.js','variant.css','transfer.js','lens.js','concepts.js','lens-art.js','cases.js','case-art.js','lens.css','workbook.pdf','terms.js','read-index.js','brand.svg'}<=set(data)
+    assert {'lab.css','lab.js','lab-art.js','lab-scenes.js','remedy.css','remedy.js','mistakes.js','repair-art.js','page-stories.js','pages.js','pages.css','page-art.js','handoff.js','handoff-art.js','relay.js','relay.css','welcome-art.js','films/00.js','course.css','index.html','index-data.js','search.js','movie.js','practice.js','player.js','notebook.js','variant.js','variant.css','transfer.js','lens.js','concepts.js','lens-art.js','cases.js','case-art.js','lens.css','workbook.pdf','terms.js','read-index.js','brand.svg'}<=set(data)
     assert set(re.findall(r'(?:href|src)="([^"#:]+)"',(WEB/'index.html').read_text(encoding='utf-8')))<=set(data)
     for k,(size,h)in voice().items():
         assert data[k].stat().st_size==size and digest(data[k])==h,k
@@ -166,6 +166,7 @@ def learner_notes(variant):
             s=s.replace(']('+BASE+'#page/','](按页推演.html#explain/')
             if name=='按页找课.md':
                 s=s.replace('点随课问题查看讲义','点随课问题展开分步解释').replace('[在课堂中输入页码]('+BASE+'#book)','[在本地输入页码](按页推演.html)')
+            s=s.replace(']('+BASE+'#lab','](动手推演.html#lab')
             s=s.replace(']('+BASE+'#relay','](贯通练习.html#relay')
             s=s.replace(']('+BASE+'#concept','](index.html#concept').replace(']('+BASE+'#term/','](index.html#term/')
         if name=='README.md':
@@ -173,7 +174,7 @@ def learner_notes(variant):
             s=s.replace('# 小约的项目课\n','# 小约的项目课\n\n'+intro+'\n',1)
         for url in URL.findall(s):
             path=url.split('#')[0]
-            assert not path.startswith(('.', '/')) and (path.startswith('https://')or path in lessons or path in {'workbook.pdf','index.html','视频/00.mp4','贯通练习.html','按页推演.html',''}or path.startswith('字幕/')),(name,url)
+            assert not path.startswith(('.', '/')) and (path.startswith('https://')or path in lessons or path in {'workbook.pdf','index.html','视频/00.mp4','贯通练习.html','按页推演.html','动手推演.html',''}or path.startswith('字幕/')),(name,url)
         links[name]=s.encode()
     assert len(links)==11
     return links
@@ -186,6 +187,8 @@ def info(online,films):
     text='小约的项目课   /   信息系统项目管理师   /   第 4 版学习路线\n\n'
     text+=f'本包包含第 {a} 至 {b} 集，共 {len(films)} 集。请将整个压缩包解压到本地文件夹，保持相对位置。\n'
     if films==FILMS:
+        text+='主线每集配一道可改条件的“动手推演”。先选答案，再看小约按条件演示。答完两组不同条件，可以比较两次结果。\n'
+        if not online:text+='打开 动手推演.html 或从第 01–75 集下方进入。独立 MP4 不包含可调控件。\n'
         text+='“按页推演”对应第 4 版正文 1–730 页。788 段无声字幕动画可按需选看，不计入主线进度。\n'
         if not online:text+='打开 按页推演.html，输入页码、知识点或小节号。也可从第 01–74 集的“按页推演”进入。\n'
         text+='学完第 59 集后可做“49 个过程贯通练习”。11 段无声动画按情境停下，答完再继续。\n'
@@ -274,6 +277,18 @@ def standalone(filename,assets):
     assert 'src="'not in template
     return template
 
+def lab_page():
+    template=standalone('lab.html',[('__LAB_CSS__','lab.css'),('__STORY__','lab-scenes.js'),
+                                    ('__SHARED_ART__','case-art.js'),('__PAGES_ART__','page-art.js'),
+                                    ('__REPAIR_ART__','repair-art.js'),('__ART__','lab-art.js'),('__LAB__','lab.js')])
+    compact={'films':[{k:f[k]for k in ('id','title','stage','codes')}for f in FILMS],
+             'units':{k:{w:v[w]for w in ('chapter','page','name','caption','at')if w in v}for k,v in UNITS.items()},
+             'byPage':INDEX['byPage'],'stages':STAGES}
+    text=json.dumps(compact,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('&','\\u0026')
+    assert template.count('__LIST__')==1
+    return template.replace('__LIST__',text).encode()
+
+
 def relay_page():
     template=standalone('relay.html',[('__RELAY_CSS__','relay.css'),('__STORY__','handoff.js'),
                                       ('__ART__','handoff-art.js'),('__RELAY__','relay.js')])
@@ -345,7 +360,16 @@ def page(films):
         template=template.replace(needle,'<a class="btn" href="视频/00.mp4">先看导学 · 02:39</a>'+needle)
     if films==FILMS:
         assert template.count(needle)==1
-        template=template.replace(needle,'<a class="btn" href="贯通练习.html">49 个过程贯通练习</a><a class="btn" href="按页推演.html">按页推演</a>'+needle)
+        template=template.replace(needle,'<a class="btn" href="贯通练习.html">49 个过程贯通练习</a><a class="btn" href="按页推演.html">按页推演</a><a class="btn" href="动手推演.html">动手推演</a>'+needle)
+        button='<a class="btn" id="studyEpisode" hidden>'
+        episode='const more=$(\'#studyEpisode\');'
+        assert template.count(button)==template.count(episode)==1
+        template=template.replace(button,'<a class="btn" id="labEpisode" hidden>动手推演 · 自己改条件</a> '+button)
+        template=template.replace(episode,episode+"""
+ const lab=$('#labEpisode');
+ lab.hidden=Number(f.id)>75;
+ if(lab.hidden)lab.removeAttribute('href');
+ else lab.href='动手推演.html#lab/'+f.id;""")
     return template.replace('__LIBRARY__',raw).encode()
 
 def projection(films):
@@ -369,6 +393,7 @@ def projection(films):
         content.update(learner_notes('mp4'))
         content.update(relay_files())
         content['按页推演.html']=study_page()
+        content['动手推演.html']=lab_page()
     return content
 
 def write_folder(content,check=False,folder=PRODUCT):
