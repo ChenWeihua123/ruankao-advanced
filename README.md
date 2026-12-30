@@ -18,6 +18,8 @@
 
 [按顺序学](https://zhixu-pm-route.lattercroft2.chatgpt.site/#learn)带你走完 10 个阶段。先看 01–74 集，每集做两道题，每阶段完成一份实作。第 75 集独立复盘。主线共 9 小时 38 分 33 秒，连同第 76 集选修的职业道德和专业英语，共 9 小时 43 分 24 秒。学习进度、错题和笔记可以导出备份。
 
+想查一个决定后来怎么用，打开正课下方的[三馆项目档案](https://zhixu-pm-route.lattercroft2.chatgpt.site/#logbook/01)。例如，书还没入柜就通知读者怎么办？从[第 16 集的需求跟踪矩阵](https://zhixu-pm-route.lattercroft2.chatgpt.site/#logbook/16)查起，到[第 44 集](https://zhixu-pm-route.lattercroft2.chatgpt.site/#logbook/44)看系统怎样联测，再到[第 59 集](https://zhixu-pm-route.lattercroft2.chatgpt.site/#logbook/59)核对验收证据。每份档案都能跳回讲解原处。片中切换到独立算例时，播放器下方会提示题中条件。
+
 想要逐步学完教材的每个小节，选[全书精学](https://zhixu-pm-route.lattercroft2.chatgpt.site/#mastery)。按 15、30、45 或 60 分钟安排一组内容，勾选“连播到练习前”就可以连续看讲解，到需要作答的地方会停下来。点“稍后学”会保留待办。每章讲完后，还可以按题号核对章末练习。
 
 读图表时，点正课的“看清这一步”或配套短片的“逐步看图”（窄屏显示“看图”），暂停后最多放大到 4 倍。点字幕定位，点“返回”保留暂停位置。

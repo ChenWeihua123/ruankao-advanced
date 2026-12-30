@@ -329,8 +329,9 @@ def main():
     reports=[(VIDEO,tsv(MOVIE_KEYS,content)),(PACKAGES,tsv(ZIP_KEYS,archives))]
     checks=''.join(f'{r["sha256"]}  {r["path"]}\n' for r in content+archives)
     entry=start.build(INDEX,WEB,'library',archives)
-    start.check(entry,{start.CHECKSUM}|{p.relative_to(OUT).as_posix() for p in OUT.rglob('*')if p.is_file()},'library')
-    for name,src in reports+[(OUT/start.CHECKSUM,checks),(OUT/start.ENTRY,entry.decode())]:save(name,src,args.check)
+    logbook=start.logbook(INDEX,WEB)
+    start.check(entry,{start.CHECKSUM,start.LOGBOOK}|{p.relative_to(OUT).as_posix() for p in OUT.rglob('*')if p.is_file()},'library')
+    for name,src in reports+[(OUT/start.CHECKSUM,checks),(OUT/start.LOGBOOK,logbook.decode()),(OUT/start.ENTRY,entry.decode())]:save(name,src,args.check)
     print('核对了',len(content),'个视频和',len(archives),'个压缩包')
     print('画面',sum(r['frames']for r in content),'帧，检查',sum(r['compared']for r in content),'个时间点，字幕',sum(r['subtitles']for r in content),'条。')
 

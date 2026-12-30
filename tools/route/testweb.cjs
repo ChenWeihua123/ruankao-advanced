@@ -42,6 +42,78 @@ const run=src=>win.eval(read(src)+'\n//# sourceURL='+src);
 doc.head.append=function(s){const src=new URL(s.src);assert.equal(src.origin,win.location.origin);assert(/^\/route\/((films|notes)\/\d\d|search|read-index)\.js$/.test(src.pathname));run(src.pathname.slice(7));s.onload()};
 const set=(q,val,kind='input')=>{const el=$(q);assert(el);el.value=String(val);trigger(el,kind)};
 const ctrl=name=>'[data-v="'+name+'"]';
+async function logbookTest(full=false){
+ const rows=win.RouteLogbookData;
+ const D=win.RouteIndex;
+ const route=id=>'#logbook/'+id;
+ const watch=id=>{
+   const r=rows[Number(id)-1];
+   return '#film/'+id+'/'+D.units[r.code].at
+ };
+ const copy=()=>win.localStorage.getItem(saveKey);
+ const before=copy();
+ await jump('#learn');
+ assert.equal($('.logIntroLine a').hash,route('01'));
+ await jump('#about');assert($('a[href="#logbook/01"]'));
+ await jump('#logbook/xx');assert.equal($('.logCard h2').textContent,rows[0].title);
+ const marked=()=>$('.logStage a[aria-current=step]');
+ for(const r of rows){
+   const f=D.films[+r.id-1];
+   await jump(route(r.id));
+   assert.equal(marked().hash,route(r.id));assert.equal($('.logCard h2').textContent,r.title);
+   assert.equal($('.logQuestion').textContent,f.question);assert.equal($('.logActions + .logFacts dd').textContent.includes(r.situation),true);
+   assert.equal($('.logCard .logActions a').hash,watch(r.id));
+   assert.equal($('.logField:first-child a').hash,r.from==='00'?'#welcome':watch(r.from));
+   assert.equal($('.logField:last-child a').hash,r.to!=='00'?watch(r.to):r.id==='75'?'#practice/10':watch('59'));
+   assert.equal(all('.logStages a').length,11);
+   assert.equal(all('.logStage a').length,D.films.filter(x=>x.stage===f.stage).length);
+   assert.equal(all('.logAside a').length,r.spots.length);
+   for(const [i,p] of r.spots.entries())assert.equal(all('.logAside a')[i].hash,'#film/'+r.id+'/'+p.at);
+   const nav=all('.logFoot a').map(x=>x.hash);
+   if(r.id==='75')assert.deepEqual(nav,['#logbook/74','#fieldwork']);
+   else if(r.id==='76')assert.deepEqual(nav,['#logbook/75']);
+   else assert.equal(nav.at(-1),route(rows[+r.id].id));
+   assert.equal(!!$('.logOpen a[href="#tour/'+f.stage+'/'+f.id+'"]'),r.id!=='76');
+   assert.equal(documentContainsBadLink(),false);
+ }
+ function documentContainsBadLink(){return all('main a').some(el=>el.href.includes('undefined')||!el.textContent.trim())}
+ assert.equal(before,copy(),'浏览档案不应创建或修改答题记录');
+ await jump('#route');click('[data-do=find]');await wait();
+ set('#lookup input','三馆项目档案');assert(all('.result').some(a=>a.hash==='#logbook/01'));
+ set('#lookup input','项目章程与假设日志');assert(all('.result').some(a=>a.hash==='#logbook/13'));$('#lookup').close();
+ const selected=full?rows:rows.filter(r=>['01','03','13','22','25','55','56','59','63','66','75','76'].includes(r.id));
+ let count=0;
+ for(const r of selected){
+   await jump(watch(r.id));const card=$('.logLesson'),toggle=$('.logToggle');
+   const active=()=>$('.logFocus').textContent;
+   assert.equal(card.dataset.log,r.id);
+   assert.equal($('audio').currentTime,D.units[r.code].at);assert($('#logFields').hidden);
+   click(toggle);assert.equal(toggle.getAttribute('aria-expanded'),'true');assert(!$('#logFields').hidden);
+   assert.equal($('.logBody .logFoot a').hash,route(r.id));assert.equal(!!$('.logBody .logAside'),!!r.aside);
+   assert.equal(+$('.logBody [data-seek]').dataset.seek,D.units[r.code].at);
+   assert.equal($('.logBody .logField:nth-child(2) dd').textContent,r.decision);
+   for(const [j,p] of r.spots.entries()){
+     const button=all('.logAside button')[j];
+     assert.equal(+button.dataset.seek,p.at);
+     set('[name=position]',p.at-.08);
+     assert(!active().includes(p.note));
+     click(button);await wait();assert.equal($('audio').currentTime,p.at);
+     assert(card.classList.contains('logExample'));assert(active().includes(p.note));
+     assert(!$('#logFields').hidden);click(toggle);assert($('#logFields').hidden);
+     assert(active().includes(p.note));
+     click(ctrl('toggle'));assert(!$('.screen.running'));
+     set('[name=position]',p.until-.04);assert(active().includes(p.note));
+     set('[name=position]',p.until+.01);assert(!active().includes(p.note));
+     set('[name=position]',0);assert.equal(active(),r.title);
+     assert(!card.classList.contains('logExample'));
+     click(toggle);count++;
+   }
+ }
+ await jump('#focus/film/01');assert($('.logLesson'));assert.equal($('#main').dataset.guided,'film');
+ await jump('#welcome');assert(!$('.logLesson'));
+ await jump('#logbook/75');assert(!$('.logLesson'));assert(!$('.logFoot a[href="#logbook/76"]'));
+ console.log('三馆项目档案逐项核对 76 集关联、检索、主线和选修分隔。播放',selected.length,'集，字幕切换与跳转',count,'处。')
+}
 async function clipStillTest(){
  const previous={path:win.Path2D,raf:win.requestAnimationFrame,caf:win.cancelAnimationFrame,now:win.performance.now};
  const active=()=>$('.lensScreen .stillDialog[open]');
@@ -2387,6 +2459,7 @@ async function visitAll(){
 }
 (async()=>{
  for(const tag of all('script[src]'))run(tag.getAttribute('src'));
+ if(process.argv.includes('--logbook')){await logbookTest(process.argv.includes('--full'));assert.equal(errors.length,0);return}
  if(process.argv.includes('--explain')){await explainTest(process.argv.includes('--full'));assert.equal(errors.length,0);return}
  if(process.argv.includes('--flow')){await flowTest(process.argv.includes('--full'));assert.equal(errors.length,0);return}
  if(process.argv.includes('--mastery')){await masteryTest(process.argv.includes('--full'));assert.equal(errors.length,0);return}

@@ -9,6 +9,7 @@
 | 用途 | 文件或入口 | 内容 |
 | --- | --- | --- |
 | 在线顺序学习 | [项目课](https://zhixu-pm-route.lattercroft2.chatgpt.site/) | [先导片](https://zhixu-pm-route.lattercroft2.chatgpt.site/#welcome)、75 集主线、1 集选修、实作和可导出的个人进度 |
+| [三馆项目档案](https://zhixu-pm-route.lattercroft2.chatgpt.site/#logbook/01) | 离线互动课堂的 `index.html#logbook/01`，或工作区的 `exports/三馆项目档案.html` | 每集的决定都能点回正课。工作区单页需与 `小约的项目课` 文件夹保持同级，才能调用影片、导览和手册 |
 | [阶段导览](https://zhixu-pm-route.lattercroft2.chatgpt.site/#tour/1) | 全套视频包的 `阶段导览.html`，或在互动课堂分阶段观看 | 10 段无声动画贯穿一条发早的取书提醒。共 75 道衔接问题，可回看对应正课 |
 | [全书精学](https://zhixu-pm-route.lattercroft2.chatgpt.site/#mastery) | 网页或离线课堂的首页 | 将正课、逐页动画、练习和实作排成一条路线。答对、看完与实作状态沿用同一份备份。可勾选“连播到练习前”，下一道题出现前自动停下。按章回顾排在本章最后一节正课之后。时间有限时，展开“这次有多少时间？”，按 15、30、45 或 60 分钟安排一组，学完回想一分钟 |
 | [按顺序学](https://zhixu-pm-route.lattercroft2.chatgpt.site/#learn) | 网页或离线课堂的首页 | 从最早缺少的正课、课后两题或阶段实作继续。直接点“继续第几集”可续播 |

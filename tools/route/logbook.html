@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>三馆项目档案 · 小约的项目课</title>
+<style>__THEME__
+__LOG_CSS__
+body{padding:16px 0 50px}
+.logHeader{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:10px;color:var(--blue);font-weight:650}
+</style>
+</head>
+<body>
+<header class="wrap logHeader"><a href="从这里开始.html">知序　小约的项目课</a><a class="btn sm" href="小约的项目课/index.html">正课与自测</a></header>
+<main class="wrap" id="main" tabindex="-1"></main>
+<noscript>请用启用 JavaScript 的浏览器查看档案。也可先打开“从这里开始.html”，按阶段选课。</noscript>
+<script>__ICONS__</script>
+<script>__RECORDS__</script>
+<script>__LOGBOOK__</script>
+<script>
+(function(){
+'use strict';
+const main=document.querySelector('#main');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const pad=n=>String(n).padStart(2,'0');
+const clock=s=>[Math.floor(s/60),Math.floor(s%60)].map(pad).join(':');
+const icon=(k,z=18)=>'<svg width="'+z+'" height="'+z+'" viewBox="0 0 24 24" class="icon" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+(window.CourseIcons[k]||'')+'</svg>';
+const book=RouteLogbook.init({main,icon,esc,clock,standalone:true,...__ROUTE__});
+function route(){
+  window.scrollTo(0,0);
+  const [name,id]=location.hash.slice(1).split('/');
+  document.title=book.page(name==='logbook'?id:null)+' · 小约的项目课';
+  main.focus({preventScroll:true})
+}
+window.addEventListener('hashchange',route);
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="#logbook/"]');
+  if(a&&a.hash===location.hash&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();route()}
+});
+route()
+})();
+</script>
+</body>
+</html>

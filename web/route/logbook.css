@@ -1,0 +1,82 @@
+/* 例题切换只更新播放器外的短句。完整记录在同处展开。 */
+.logLesson{margin-top:13px;background:#eef4f9;color:var(--text);border-radius:13px;font-size:14px}
+.logToggle,.logName,.logActions,.logFoot,.logStages,.logStage a{display:flex;align-items:center}
+.logToggle{width:100%;min-height:46px;gap:12px;padding:10px 15px;text-align:left;border-radius:inherit;line-height:1.6}
+.logToggle>.icon{margin-left:auto;color:var(--blue);flex-shrink:0}
+.logToggle[aria-expanded=true]>.icon{transform:rotate(180deg)}
+.logToggle:hover{background:#0a67c20b}
+.logName{flex:none;gap:7px;font-weight:650;color:var(--blue)}
+.logFocus{overflow-wrap:anywhere;min-width:0}
+.logExample{background:#fff3d9}
+.logExample .logName,.logExample .logToggle>.icon{color:#804600}
+.logExample .logFocus{font-weight:600;color:#653a0a}
+.logBody{border-top:1px solid var(--line);padding:11px 18px 16px;background:var(--paper);border-radius:0 0 13px 13px}
+.logField{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:11px;margin:14px 0}
+.logFacts dt{font-weight:650;color:var(--muted)}
+.logFacts dd{overflow-wrap:anywhere}
+.logPage .link,.logLesson .link{text-align:left;white-space:normal;line-height:1.6}
+.logField .link{display:inline}
+.logAside{background:#fff7e8;border-radius:12px;padding:13px 16px;color:#583912}
+.logAside h4{margin:0 0 3px;font-size:1em}
+.logAside .logActions{margin-top:8px}
+.logActions,.logFoot{flex-wrap:wrap;gap:6px 18px}
+.logActions .link{display:inline-flex;gap:6px;align-items:center}
+.logActions .icon{flex:none}
+.logFoot{padding-top:14px;margin-top:18px;border-top:1px solid var(--line);justify-content:space-between;color:var(--muted);font-size:14px}
+.logIntro h1{font-size:clamp(24px,2.4vw,33px);margin-bottom:10px}
+.logIntro p{line-height:1.75;max-width:58em}
+.logIntro p+p,.logNote{font-size:14px;color:var(--muted);margin-top:5px}
+.logIntro details{margin-top:10px}
+.logIntro summary{font-size:14px;color:var(--blue);font-weight:600;width:fit-content}
+.logIntro details .logActions{font-size:14px;margin:8px 0}
+.logStages{position:relative;gap:7px;overflow:auto;scrollbar-width:thin;padding:7px 4px 10px;margin:12px -4px 14px}
+.logStages a{padding:7px 12px;color:var(--muted);background:white;border:1px solid var(--line);border-radius:10px;white-space:nowrap;font-size:14px;min-height:38px}
+.logStages a[aria-current]{background:var(--blue);border-color:var(--blue);color:white;font-weight:600}
+.logStages a:hover,.logStage a:hover{box-shadow:inset 0 0 0 1px var(--blue)}
+.logLayout{display:grid;grid-template-columns:minmax(0,1fr) clamp(235px,24vw,310px);align-items:start;gap:22px}
+.logCard,.logStage{padding:clamp(16px,2.25vw,30px);min-width:0}
+#record{scroll-margin-top:16px}
+.logCard h2{font-size:clamp(21px,1.8vw,26px);margin:5px 0 1px}
+.logQuestion{color:var(--muted);margin:3px 0 14px}
+.logCard .logActions{font-size:15px}
+.logCard .logFacts{margin:21px 0;border-top:1px solid var(--line)}
+.logCard .logField{margin:17px 0;line-height:1.85}
+.logCard .logField dt{color:var(--teal)}
+.logStage{padding:14px}
+.logStage h2{font-size:17px;margin:4px 10px 9px}
+.logStage a{padding:9px 10px;border-radius:10px;gap:11px;font-size:15px}
+.logStage .num{color:var(--muted);font-size:14px}
+.logStage a[aria-current]{background:var(--soft);font-weight:600}
+.logStage a[aria-current],.logStage a[aria-current] .num{color:var(--blue)}
+.logOpen{margin-top:18px}
+.logNote{margin:19px 0 0}
+@media(min-width:1140px){.logStages{flex-wrap:wrap}}
+@media(max-width:850px){
+ .logLayout{gap:15px}
+ .logCard .logField{grid-template-columns:1fr;gap:2px}
+}
+@media(max-width:760px){
+ .logLayout{grid-template-columns:minmax(0,1fr)}
+ .logCard,.logStage{font-size:15px}
+ .logStage{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr))}
+ .logStage h2{grid-column:1/-1}
+ .logStage a{min-height:44px}
+ .logActions .link,.logFoot .link{min-height:34px}
+ .logActions,.logFoot{gap:4px 12px}
+}
+@media(max-width:590px){
+ .logToggle{display:grid;grid-template-columns:minmax(0,1fr) 18px;gap:0 8px;padding:10px 12px}
+ .logToggle>.icon{grid-area:1/2/3/3}
+ .logFocus{font-size:14px;line-height:1.55;min-height:3.1em}
+ .logField{grid-template-columns:1fr;gap:2px}
+ .logBody{padding:10px 14px 15px}
+ .logAside{padding:12px}
+ .logCard .logField{margin:13px 0}
+ .logCard .logActions{font-size:14px}
+}
+@media print{
+ .logPage .logStages,.logPage .logStage,.logPage .logNote,.logPage .logFoot,.logPage details,.logPage .logOpen{display:none}
+ .logPage .logLayout{display:block}
+ .logCard{box-shadow:none}
+}
+.logIntroLine{margin:12px 0 15px;font-size:14px;color:var(--muted)}

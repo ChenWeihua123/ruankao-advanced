@@ -128,6 +128,7 @@ def film_data(k):
     return json.loads(full[full.index('={')+1:].strip().rstrip(';'))
 
 def validate_web(data):
+    assert {'logbook.js','logbook-data.js','logbook.css'}<=set(data)
     assert {'closeups.js','closeups.css','closeup-art.js','closeups-data.js'}<=set(data)
     assert {'overview.js','overview.css','overview-art.js','overview-data.js'}<=set(data)
     assert {'fieldwork.js','fieldwork.css','fieldwork-art.js','fieldwork-data.js'}<=set(data)

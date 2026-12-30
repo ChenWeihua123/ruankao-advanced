@@ -101,9 +101,9 @@ class Shipment(unittest.TestCase):
     def test_entry(self):
         files={'index.html','workbook.pdf'}
         video=files|{'阶段导览.html','书车结业推演.html','动手推演.html','按顺序看全套.html','分步精讲.html','按页推演.html','章末解题.html','贯通练习.html','全套影片时间表.tsv'}
-        library={start.TITLE+'/'+v for v in video}|{start.CHECKSUM}|set(self.packs)
+        library={start.TITLE+'/'+v for v in video}|{start.CHECKSUM,start.LOGBOOK}|set(self.packs)
         sizes=[{'path':p,'bytes':123456789}for p in self.packs]
-        for mode,items,count in [('web',files,249),('video',video,227),('library',library,247)]:
+        for mode,items,count in [('web',files,250),('video',video,227),('library',library,248)]:
             page=start.build(INDEX,WEB,mode,sizes if mode=='library' else None)
             self.assertEqual(start.check(page,items,mode),count)
             with self.assertRaises(AssertionError):
@@ -121,6 +121,16 @@ class Shipment(unittest.TestCase):
                 start.check(page,{p for p in items if not p.endswith('workbook.pdf')},mode)
         with self.assertRaises(AssertionError):
             start.build(INDEX,WEB,'library',sizes[:-1])
+
+    def test_logbook(self):
+        page=start.logbook(INDEX,WEB).decode()
+        self.assertNotIn('<script src=',page)
+        self.assertIn('window.RouteLogbookData=',page)
+        self.assertIn('三馆试点',page)
+        self.assertIn('第 6 周绩效报告',page)
+        self.assertNotIn('__ROUTE__',page)
+        for f in INDEX['films']:
+            self.assertIn(f['title'],page)
 
     def test_playback_files(self):
         # 合辑内的字幕时间从整部影片起点计，不能误用单题的相对时间。

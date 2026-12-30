@@ -231,6 +231,7 @@ const detailStudy=RouteExplain.init({...clipOpts,book:()=>user,save,toc:D.toc,op
 const lab=RouteLabPlayer.init({...clipOpts,book:()=>user,save,index:D,label,heading});
 const chapterChecks=RouteChapterChecks.init({...clipOpts,book:()=>user,save,toc:D.toc,open:openClip});
 const relay=RouteRelay.init({...clipOpts,book:()=>user,save});
+const logbook=RouteLogbook.init({...clipOpts,units:U});
 const overview=RouteOverview.init({...clipOpts,progress:id=>progress(filmOf(id))});
 const fieldwork=RouteFieldwork.init({...clipOpts,book:()=>user,save,index:D});
 const lens=RouteLens.init({...clipOpts,rows:window.RouteConcepts,terms});
@@ -346,7 +347,7 @@ function searchRows(){
     else if(!role&&norm(label(c)).includes(needle))score=1;
     picks.push([score,u.film,label(c)+(role==='sub'?' · 字幕':''),line,'#film/'+u.film+'/'+t,t])
   }
-  lens.search(needle,picks);cases.search(needle,picks);relay.search(needle,picks);fieldwork.search(needle,picks);overview.search(needle,picks);pageStudy.search(needle,picks);detailStudy.search(needle,picks);lab.search(needle,picks);chapterChecks.search(needle,picks);
+  lens.search(needle,picks);cases.search(needle,picks);relay.search(needle,picks);fieldwork.search(needle,picks);overview.search(needle,picks);logbook.search(needle,picks);pageStudy.search(needle,picks);detailStudy.search(needle,picks);lab.search(needle,picks);chapterChecks.search(needle,picks);
   picks.sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[5]-b[5]);
   const rows=join(picks.slice(0,80),([_,id,title,line,where,t])=>'<a class="result" href="'+esc(where)+'"><span class="micro">第 '+id+' 集 · <time>'+clock(t)+'</time>　'+marked(title,q)+'</span><span>'+marked(line,q)+'</span></a>');
   box.innerHTML='<div class="searchStat micro" role="status">'+(window.RouteSearch?(picks.length?'找到 '+picks.length+' 处'+(picks.length>80?'，先显示相关度最高的 80 处':''):'没有匹配片段，试试更短的关键词。'):'正在载入全文索引…')+'</div>'+rows;
@@ -532,6 +533,7 @@ function tick(t,cc,playing,force){
   const c=current;if(!c)return;
   if(playing){c.touched=true;variant?.pause()}
   if(playing||force)rememberPosition(t,force,playing);
+  c.logbook?.(t);
   const scene=c.film.nodes.findLastIndex(n=>n.at<=t),last=t>=c.film.summary.at;
   const active=last?c.film.nodes.length:Math.max(0,scene);
   if(active!==c.activeNode){
@@ -571,7 +573,7 @@ function lessonView(f,film,notes,at,go,pg,quizFocus,variantFocus=false,readingFo
   const tabs=[['test','本集一问','circle-help','<span class="quizState"></span>'],['notes','随课讲义','book-open'],['transcript','字幕','captions'],['marks','笔记','bookmark','<span id="markCount"></span>']];
   const trail='<nav class="line crumbs" aria-label="位置"><a href="#route">学习路线</a>'+icon('chevron-right',15)+'<a href="#stage/'+f.stage+'">'+esc(stage.name)+'</a>'+icon('chevron-right',15)+'<span>第 '+f.id+' 集</span></nav>';
   const workspace='<div class="studio"><div class="view"><div id="movie"></div><div class="pair controlFoot">'+
-    '<div class="line"><span class="signal"></span><span id="now"></span></div>'+movements(f)+'</div></div>'+
+    '<div class="line"><span class="signal"></span><span id="now"></span></div>'+movements(f)+'</div>'+logbook.lesson(f.id)+'</div>'+
     '<aside class="card contents"><div class="boxhead"><h2>'+icon('list-video',20)+'本集路线</h2><span class="micro">'+clock(f.duration)+'</span></div>'+
     '<div class="clipList" id="clipList">'+clipList(film)+'</div>'+sequence.entry(f.id)+
     '<div class="autobar"><label><input type="checkbox" name="auto" '+(user.prefs.auto?'checked':'')+'>连续播放主线</label><a href="#stage/'+f.stage+'" class="link">返回本阶段'+'</a></div></aside></div>';
@@ -587,6 +589,7 @@ function lessonView(f,film,notes,at,go,pg,quizFocus,variantFocus=false,readingFo
   main.innerHTML=trail+'<div class="filmTitle"><h1><span class="num">'+f.id+'</span>'+esc(f.title)+'</h1><p class="muted">'+esc(f.question)+'</p></div>'+
     workspace+'<div class="under">'+reading+after+'</div>';
   c.cues=all('#transcript .cue');c.parts=all('#clipList>.part,#clipList>.endclip');updateMarks();
+  c.logbook=logbook.mount(f.id);
   c.inFilm=RouteInFilm.build({film,notes,esc,icon,join,clock,choices,
     enabled:()=>user.prefs.pauseQuiz===true,setEnabled:on=>setPref('pauseQuiz',on),
     answer:key=>user.answers[key],
@@ -686,6 +689,7 @@ function pathPage(){
     '<div class="reviewNext"><p>'+(done?'可回顾十份实作，试着独立复盘一次。':'按顺序从最早缺的一步继续。随堂题、短片和第 76 集供选学。')+'</p><div class="line">'+
     (done?doneAction:btn(where,copy,glyph,'primary sm'))+'</div></div></section>'+
     '<a class="deepCall" href="#mastery">'+icon('book-marked',20)+'<span><b>全书精学</b>　想把短片、逐页讲解和章末题一起学完？从已完成处接着走。</span>'+icon('chevron-right',17)+'</a>'+
+    '<p class="logIntroLine">'+href('#logbook/'+(steps[n-1].group.find(r=>!r.ready)?.f.id||steps[n-1].group.at(-1).f.id),'三馆项目档案')+'　从本集追到前面的依据和后面的用法，也能核对例题数据。</p>'+
     '<ol class="learnRows">'+join(steps,r=>{
       const s=r.stage,g=r.group,a=g[0].f,b=g.at(-1).f;
       return '<li class="card learnRow'+(r.ready?' complete':!done&&n===s.id?' ongoing':'')+'"'+(!done&&n===s.id?' aria-current="step"':'')+'>'+
@@ -866,6 +870,7 @@ function about(){
   '<div class="card pad copy guide"><h2>先看结果，再追到每个决定</h2>'+
   para('三馆给了团队 12 周，要把平均等候时间从 20 分钟降到 5 分钟以内。第 01 集先看项目成败，接着倒推谁来负责、系统怎样建、钱和时间怎样用。最后回到同一条队伍，核查承诺是否兑现。')+
   '<div class="line">'+btn('#film/01','从第 01 集开始','play','primary')+btn('#welcome','看先导片 · 02:39','circle-play','soft')+btn('#stage/10','看毕业推演所在阶段','flag')+'</div>'+
+  '<h2>多组数字怎么区分？</h2><p>打开播放器下的“'+href('#logbook/01','三馆项目档案')+'”，可以定位到本集对应的讲解和独立例题。比如第 01 集的自助机从 15 分钟降至 5 分钟，三馆试点从 20 分钟起算。想知道同一份记录用在哪里，可以按档案里的集号回看。</p>'+
   '<h2>想把全书细节一项项学完？</h2><p>'+href('#mastery','全书精学')+'把正课、随堂题、短片、动手推演、章末解题和阶段实作按先后次序排好。看完一段，用精学栏继续。可选 15、30、45 或 60 分钟，按计划开始后，最后一步会提示你回想。途中离开可从“全书精学”继续本次计划。答错后可先看补讲再试一次。点“稍后学”只会跳过本次，清单仍会保留未完成项。</p>'+
   para('在“全书精学”里打开“连播到练习前”，同组的概念辨析、再问一步、按页推演和分步精讲会依次播放。本组连播会沿用当前倍速。每段结束留 3 秒，可以点“先停在这里”。展开追问的参考答案或回想题的思路，片尾就会等你。遇到随堂题、章末题或本次计划终点就停。手动标记看完不会自动跳转。')+
   '<h2>从断点继续，或按顺序补齐</h2>'+para('“继续第几集”回到上次没看完的视频。“按顺序学”从最早没完成的一步开始，带你看一集、答两题，再做阶段实作。跳到后面查资料不影响前面留下的位置。')+btn('#learn','按顺序学','list-checks','soft')+
@@ -977,6 +982,7 @@ async function route(){
       title=libraryModes.find(([k])=>k===mode)[1]
     }else if(r==='mine'){mine(v);title='学习记录'}
     else if(r==='learn'){pathPage();title='按顺序学'}
+    else if(r==='logbook'){title=logbook.page(v)}
     else if(r==='mastery'){title=mastery.directory(v)}
     else if(r==='review'){review(+v);title='复习清单'}
     else if(r==='practice'){desk.page(+v);title='阶段实作'}

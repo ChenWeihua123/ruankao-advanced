@@ -119,6 +119,8 @@ def main():
               'web/route/overview.js','web/route/overview.css','web/route/overview-art.js','web/route/overview-data.js',
               'tools/route/overview.cjs','tools/route/overview.html','tools/route/testoverview.cjs','tools/route/proof-exports.cjs',
               'tools/route/overview.txt','tools/route/overview-answers.txt',
+              'tools/route/logbook.cjs','tools/route/logbook.txt','tools/route/logbook.html','tools/route/testlogbook.cjs',
+              'web/route/logbook.js','web/route/logbook-data.js','web/route/logbook.css',
               'web/route/fieldwork.css','web/route/fieldwork.js','web/route/fieldwork-data.js','web/route/fieldwork-art.js',
               'tools/route/fieldwork.cjs','tools/route/testfieldwork.cjs','tools/route/fieldwork.txt','tools/route/fieldwork.html',
               'web/route/pages.js','web/route/page-recall.js','web/route/page-art.js','web/route/pages.css','web/route/page-stories.js',
