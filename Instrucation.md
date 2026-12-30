@@ -20,6 +20,8 @@
 | 再问一步 | `exports/小约的项目课-再问一步.zip` | 191 段推演合为十部无声字幕影片。可按问题、教材编号与印刷页定位，逐段试答并核对 |
 | 按页推演 | [788 段动画](https://zhixu-pm-route.lattercroft2.chatgpt.site/#pages) | 第 4 版正文逐页配题，按需选看。离线课堂直接进入，全套视频包中打开 `按页推演.html`。使用浏览器实时播放 |
 | 按页推演视频 | `exports/小约的项目课-按页推演.zip` | 74 部无声 MP4 和同名 SRT。书中页码和正课回看位置在“页码与时间.tsv”中，打开本包 `index.html` 可从问题选播 |
+| 章末解题 | [按 24 章看 238 个讲解片段](https://zhixu-pm-route.lattercroft2.chatgpt.site/#exercises) | 用教材题号和印刷页查找。离线课堂在“教材索引”中选“章末解题”，全套视频包中打开 `章末解题.html` |
+| 章末解题视频 | `exports/小约的项目课-章末解题.zip` | 24 部无声 MP4、SRT、播放列表和“题号与时间.tsv”。可从本包的 `index.html` 选题并展开教材核对 |
 | 49 个过程贯通练习 | [一笔超时预约](https://zhixu-pm-route.lattercroft2.chatgpt.site/#relay) | 可在离线课堂逐段做决定，或解压全套视频包打开 `贯通练习.html` 及其中的 MP4 |
 | 打印和勾选 | [44 页 PDF](web/route/workbook.pdf) | 试题和解答分开，带片内时间、二维码和课堂链接 |
 

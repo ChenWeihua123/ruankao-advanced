@@ -159,7 +159,7 @@ function guide(course){
   const chapter=(id,name)=>id>24?'补充 '+(id-24)+'　'+name:'第 '+id+' 章　'+name;
   const writeDoc=(name,parts)=>write(path.join(bookRoot,name),parts.join('\n'));
   const page=u=>u.from!==undefined?u.from+(u.to===u.from?'':'–'+u.to):'大纲补充';
-  const indexDir='## 换个入口复习\n\n[按教材目录](教材内容对照表.md) · [按正文页码](按页找课.md) · [按 2023 版考试大纲](按大纲找课.md) · [49 个过程与 39 项绩效目标](过程与绩效.md) · [逐图逐表回看](图表索引.md) · [术语辨析](术语辨析.md) · [概念辨析短片](概念辨析短片.md) · [再问一步](再问一步.md) · [换个条件](换个条件.md) · [三馆实作](三馆实作手册.md) · [下载学习手册 PDF](../../web/route/workbook.pdf)';
+  const indexDir='## 换个入口复习\n\n[按教材目录](教材内容对照表.md) · [按正文页码](按页找课.md) · [按 2023 版考试大纲](按大纲找课.md) · [49 个过程与 39 项绩效目标](过程与绩效.md) · [逐图逐表回看](图表索引.md) · [术语辨析](术语辨析.md) · [概念辨析短片](概念辨析短片.md) · [再问一步](再问一步.md) · [章末解题](章末解题.md) · [换个条件](换个条件.md) · [三馆实作](三馆实作手册.md) · [下载学习手册 PDF](../../web/route/workbook.pdf)';
   const cards=require('./transfer.cjs').compile(true);
   const {terms,notes:readings}=require('./terms.cjs').generate(true);
   const ordered=Object.values(cards).sort((a,b)=>+a.film.id- +b.film.id);
@@ -247,6 +247,24 @@ function guide(course){
     }
   }
   writeDoc('再问一步.md',workbook);
+  const exercises=require('./checkpoints.cjs').compile(true);
+  const totalStudy=hms(sum(exercises,r=>r.film.duration));
+  const solutions=['# 按题号看章末解题','',
+    '[逐集目录](README.md) · [按教材查讲解](教材内容对照表.md) · '+link('exercises','打开章末解题筛选')+' · '+link('pages','查看正文页内推演'),'',
+    '对照《信息系统项目管理师教程》第 4 版的 24 章练习。题号和印刷页按教材定位，片中用新情境设问。多空题和部分案例拆成几段，同一题号可能出现几次。合计 '+exercises.length+' 个讲解片段，'+totalStudy+'。','',
+    '看正课时先按项目路线学习。做完书中一章练习，再看对应短片。尝试回答开头的问题，顺着三步动作检查推理，最后用一句话复述全景。选“核对教材”可查看原练习的选项或作答思路。','',
+    '三处容易误读的地方','',
+    '- '+link('solve/4/6','第 128 页 · 服务质量')+'。A 与 C 的文字相同，保留原题疑点。',
+    '- '+link('solve/10/9','第 331 页 · 三点估算')+'。题解使用三角分布。改用贝塔权重，结果会不同。',
+    '- '+link('solve/21/3','第 639 页 · 内部收益率')+'。教材给出的选项为 25.87%，按所给现金流复算约为 25.79%，片中分别代入核对。'];
+  for(const c of d.toc.slice(0,24)){
+    const group=exercises.filter(r=>r.chapter===c.n);
+    assert(group.length&&group.every(r=>notes[r.code].bookTasks[r.part-1][0]===r.ref));
+    solutions.push('','## '+chapter(c.n,c.name),'',link('exercises/'+c.n,'本章 '+group.length+' 段')+' · '+unit(notes[group[0].code],'回看正课第 '+group[0].film.id+' 集')+' · '+link('pages/chapter/'+c.n,'按本章页码复习'),'',
+      '| 印刷页 | 教材题号与讲解 | 先想一想 | 时长 |','| ---: | --- | --- | ---: |');
+    for(const r of group)solutions.push('| '+r.page+' | '+link('solve/'+r.chapter+'/'+r.part,r.ref)+' | '+md(r.film.subs[0][2])+' | '+clock(Math.ceil(r.film.duration))+' |')
+  }
+  writeDoc('章末解题.md',solutions);
   const studies=require('./pages.cjs').compile(true);
   const byStudy=new Map(studies.map(r=>[r.page+'/'+r.code,r]));
   const main=['# 小约的项目课','',
@@ -257,6 +275,7 @@ function guide(course){
     '想从断点继续时，打开'+link('learn','按顺序学')+'。它会找到主线最早未完成的一步，带你回到影片、题目或实作。只想续播上次没看完的影片，可用首页上的“继续第几集”。','',
     '答错时可以点“看错题补讲”。小约先标出你选的那一项，再带你回到题目里找证据、作判断。看完点“回原题再答”，提交新答案后才会更改学习记录。也可以从'+link('mine/wrong','错题复习')+'重看。补讲是按需播放的无声字幕动画。','',
     '碰到书上的具体问题，可查'+link('pages','按页推演')+'。第 4 版正文 1–730 页，共 '+studies.length+' 段三步动画，合计 '+hms(sum(studies,r=>r.film.duration))+'。这些无声短片与随课讲义中的页内问题一一对应，可按页、章、小节或集号选看。不计入主线进度。','',
+    '做完一章练习，可按[教材题号](章末解题.md)看'+link('exercises','章末解题')+'。24 章共 '+exercises.length+' 个无声讲解片段，合计 '+totalStudy+'。先独立想一想，再看三步演示，最后展开核对栏。部分多空题和案例分段讲解。','',
     '建议在第 59 集之后做'+link('relay','一笔超时预约')+'。11 段无声动画带你走过 49 个过程。按情境先答题，再点选输入、工具与技术或输出回到正课。练习采用独立的小项目，不沿用主线的工期和预算。','',
     '1. 先看 01–05 集。用自己的话说明要改变谁的处境、谁能决定项目方向、何时判断做得好不好。',
     '2. 顺序学完 06–74 集。答完“本集一问”，再做下方的“换个条件”，用三步字幕动画核对新判断。回看不懂的镜头，展开“随课讲义”核对术语、图表、例子与练习。每个阶段再写一份实作。',
@@ -292,8 +311,8 @@ function guide(course){
     '[按学习路线看课](README.md) · [按教材页码查找]('+pagesFile+') · [查看大纲]('+syllabusFile+')','',
     '《信息系统项目管理师教程》第 4 版，清华大学出版社，2023 年 3 月，ISBN 9787302624318。','',
     '[新版考试用书出版通知](https://gxt.fujian.gov.cn/zwgk/ztjj/fjrkzl/xxfb/ksxx/202303/t20230310_6128921.htm) · [书目信息](https://lib.squ.edu.cn/info/1024/2826.htm) · [公开转载目录](https://baike.baidu.com/item/%E4%BF%A1%E6%81%AF%E7%B3%BB%E7%BB%9F%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E5%B8%88%E6%95%99%E7%A8%8B%EF%BC%88%E7%AC%AC4%E7%89%88%EF%BC%89/63630590)','',
-    '正文共 '+audit.catalog.chapters+' 章、'+audit.catalog.sections+' 节、'+audit.catalog.subsections+' 个子节。每节只计最细一级，得到 402 个正文学习项和 24 组章末练习。按教材目录核对编号、名称和起始页，再与教材书签、印刷正文第 1–730 页及 339 组图表编号交叉检查。教材书签中 8.4 和 10.7 的“制定”按正文写作“制订”。章末练习以不同案例带练，原有 238 道练习的核对材料在随课讲义中。','',
-    '本表说明课程覆盖与定位。讲解按主题重组，延伸细节、条目清单和部分练习解答保留在随课讲义中。课程没有逐句朗读教材，也未复制原书图页。','',
+    '正文共 '+audit.catalog.chapters+' 章、'+audit.catalog.sections+' 节、'+audit.catalog.subsections+' 个子节。每节只计最细一级，得到 402 个正文学习项和 24 组章末练习。按教材目录核对编号、名称和起始页，再与教材书签、印刷正文第 1–730 页及 339 组图表编号交叉检查。教材书签中 8.4 和 10.7 的“制定”按正文写作“制订”。章末练习按题号对应 [238 个解题片段](章末解题.md)，可从每段打开随课核对材料。','',
+    '本表说明课程覆盖与定位。讲解按主题重组，随课讲义提供延伸细节、条目清单与练习核对。课程没有逐句朗读教材，也未复制原书图页。','',
     '下表按教材顺序排。页码范围也计入前置导读、图表和随课问题，个别相邻项会共用一页。点击时间会打开对应视频片段。第 25、26 组为大纲补充。','',
     '| 章名 | 学习项数 | 分布在哪几集 |','| --- | ---: | --- |'];
   for(const c of d.toc){
@@ -303,7 +322,7 @@ function guide(course){
   for(const c of d.toc){
     chart.push('','## '+chapter(c.n,c.name),'','| 编号 | 教材主题 | 书内页码 | 讲解起点 | 看完能解释什么 |','| --- | --- | --- | --- | --- |');
     for(const k of c.units){
-      const u=notes[k];chart.push('| '+k+' | '+(u.kind==='exercise'?'章末练习 · ':'')+md(u.caption)+' | '+page(u)+' | '+unit(u)+' | '+md(u.summary)+' |')
+      const u=notes[k];chart.push('| '+k+' | '+(u.kind==='exercise'?link('exercises/'+c.n,'章末解题')+' · ':'')+md(u.caption)+' | '+page(u)+' | '+unit(u)+' | '+md(u.summary)+' |')
     }
   }
   writeDoc(chapterFile,chart);

@@ -42,6 +42,100 @@ const run=src=>win.eval(read(src)+'\n//# sourceURL='+src);
 doc.head.append=function(s){const src=new URL(s.src);assert.equal(src.origin,win.location.origin);assert(/^\/route\/((films|notes)\/\d\d|search|read-index)\.js$/.test(src.pathname));run(src.pathname.slice(7));s.onload()};
 const set=(q,val,kind='input')=>{const el=$(q);assert(el);el.value=String(val);trigger(el,kind)};
 const ctrl=name=>'[data-v="'+name+'"]';
+async function exerciseTest(full=false){
+ const rows=Array.from(win.RouteChecks),path=r=>'#solve/'+r.chapter+'/'+r.part;
+ const restore=async raw=>{
+   await jump('#mine');win.confirm=()=>true;
+   const value=JSON.stringify(raw),file={size:value.length,text:async()=>value};
+   Object.defineProperty($('#backup'),'files',{value:[file]});trigger($('#backup'),'change');await wait();await wait()
+ };
+ const old={version:1,progress:{},marks:[],prefs:{},answers:{}};
+ await restore(old);assert.deepEqual(data().exercises,{});
+ await restore({...old,exercises:{'10-15':true,'07-05':true,'21-03':'yes','24-08':1,constructor:true}});
+ assert.deepEqual(data().exercises,{'10-15':true});
+ await jump('#learn');const focus=$('.learnFocus .btn').hash;assert($('.learnLinks a[href="#exercises"]'));
+ await jump('#book');assert.equal(all('.chapterBody .exChapterLink').length,24);assert($('.clipDirectory a[href="#exercises"]'));
+ await jump('#exercises');assert.equal(all('.exTile').length,24);assert.equal(all('#exType option').length,7);
+ click('[data-ex-word="639"]');assert.equal(all('.solveRow').length,7);
+ set('#exWord','第 333 页');assert.deepEqual(all('.solveRow').map(a=>a.hash),['#solve/10/14','#solve/10/15']);
+ click('#exLeft');assert.equal(all('.solveRow').length,1);click('#exLeft');
+ set('#exWord','<img src=x>');assert(!$('#exRows img'));assert(!$('.solveRow'));click('#exReset');
+ for(const [kind,n]of Object.entries({选择:150,判断:39,案例:17,简答:1,问答:5,思考:26})){
+   set('#exType',kind,'change');assert.equal(all('.solveRow').length,n,kind)
+ }
+ click('#exReset');
+ await jump('#solve/99/20');assert(!$('.lensCanvas'));assert.equal(all('.exTile').length,24);
+ await jump('#solve/7/5');assert(!$('.lensCanvas'));assert.equal(all('.solveRow').length,4);
+ const fallback=win.Path2D;win.Path2D=undefined;await jump('#solve/21/3');assert(!$('.lensCanvas'));assert($('.solveScript').open);win.Path2D=fallback;
+ const picked=full?rows:rows.filter(r=>r.part===1||['01-07','02-07','10-06','10-14','10-15','18-09','21-03','21-07','24-11'].includes(r.uid));
+ const base=data(),raf=win.requestAnimationFrame,caf=win.cancelAnimationFrame,clock=win.performance.now;
+ let t=0,frame;win.requestAnimationFrame=fn=>{frame=fn;return 4};win.cancelAnimationFrame=()=>{frame=null};win.performance.now=()=>t;
+ const tick=async to=>{
+   assert(frame);const fn=frame;frame=null;t+=100000;
+   const moved=to?new Promise(ok=>win.addEventListener('hashchange',()=>ok(),{once:true})):null;fn(t);
+   if(to){
+     assert.equal(win.location.hash,to);
+     await Promise.race([moved,new Promise((_,bad)=>{const timer=setTimeout(()=>bad(Error('解题未连播')),15000);timer.unref()})]);
+     await wait()
+   }
+ };
+ try{
+   await jump('#solve/21/3');click('.lensStart');click('[data-do="find"]');assert(!frame);
+   set('#lookup input','25.7854%');await wait();await wait();assert($('.result[href="#solve/21/3"]'));click('[data-do="close"]');
+   await jump('#solve/7/1');assert(!$('#solveChain').checked);
+   click('#solveChain');click('.lensStart');
+   for(let i=1;i<=4;i++){
+     assert.equal($('.lensStart').getAttribute('aria-pressed'),'true');
+     await tick(i===4?'':'#solve/7/'+(i+1));
+     assert(data().exercises['07-0'+i])
+   }
+   assert(!frame);assert(!$('#solveChain'));assert($('.solveAnswer').open);assert.equal($('.clipNext').hash,'#exercises/8');
+   click('.clipToggle');assert.equal(data().exercises['07-04'],undefined);click('.clipToggle');
+   let drawings=0;
+   for(const r of picked){
+     const {film:f}=r,n=f.nodes[0];
+     await jump(path(r));assert(!$('.solveAnswer').open);assert(!frame);
+     assert.equal($('.exAnswerText').textContent,r.answer);
+     assert.equal($('.studyPrompt').textContent,f.subs[0][2]);assert.equal($('.lensQueue [aria-current]').hash,path(r));
+     assert.equal($('.caseOrigin a').hash,'#film/'+f.id+'/'+r.origin);
+     assert.equal($('.caseOrigin a:nth-child(2)').hash,'#read/'+r.code+'/'+r.article);
+     assert.equal(all('.lensStops button').length,4);assert.equal(all('.conceptExplanation').length,3);
+     Object.defineProperty($('.lensCanvas'),'clientWidth',{value:370,configurable:true});
+     for(const [i,s]of n.steps.entries()){
+       click('.lensStops [data-lens-step="'+i+'"]');
+       assert($('.lensCap b').textContent.includes(s.cause));assert.equal($('.lensCap span').textContent,f.subs[i+1][2]);
+       if(s.drawing){click('[data-case-figure="'+i+'"]');drawings++;
+         assert(Math.abs(+$('.lensControls input').value-((n.steps[i+1]?.at??n.recap)-.75))<.03)}
+     }
+     click('.lensStops [data-lens-step="3"]');assert.equal($('.lensCap span').textContent,n.takeaway);
+     click('.lensStart');await tick();assert(data().exercises[r.uid]);assert($('.solveAnswer').open);
+     if(r.part===1||['10-15','21-03','24-11'].includes(r.uid)){
+       await jump('#exercises/'+r.chapter);assert.deepEqual(all('.solveRow').map(a=>a.hash),rows.filter(q=>q.chapter===r.chapter).map(path));
+       await jump('#book/'+r.page);assert($('.exInBook a[href="'+path(r)+'"]'))
+     }
+   }
+   for(const k of ['progress','answers','work','marks','pages','relay','clips','labs','last'])assert.deepEqual(data()[k],base[k]);
+   console.log('章末解题已验证',picked.length,'项，定位图解',drawings,'处');
+   if(full)assert.equal(drawings,284)
+ }finally{win.requestAnimationFrame=raf;win.cancelAnimationFrame=caf;win.performance.now=clock}
+ const keep=data();await jump('#mine');assert($('.workLink a[href="#exercises"]').textContent.includes(Object.keys(keep.exercises).length+' / 238'));
+ await restore(old);assert.deepEqual(data().exercises,{});await restore(keep);assert.deepEqual(data().exercises,keep.exercises);
+ await jump('#learn');assert.equal($('.learnFocus .btn').hash,focus);
+ let refs=0;
+ for(const r of rows.filter(r=>r.part===1&&(full||[1,10,21,24].includes(r.chapter)))){
+   await jump('#read/'+r.code+'/'+r.article);
+   const notes=new Map(win.RouteReadIndex).get(r.code);
+   const group=rows.filter(q=>q.code===r.code);
+   for(const x of group){
+     assert.equal(notes[x.article],x.ref,x.uid);assert($('.exercisePoint[href="'+path(x)+'"]'));
+     refs++
+   }
+   assert($('.exLessonLinks a[href="#exercises/'+r.chapter+'"]'));
+   assert.equal(errors.length,0)
+ }
+ if(full)assert.equal(refs,238);
+ console.log('讲义与题号双向检查',refs,'项。正常停播，恢复旧档后正课、动手推演和学习顺序不变。')
+}
 async function labTest(full=false){
  const {rows,build}=win.RouteLab,idx=win.RouteIndex;
  const prior=data(),old=prior.version?JSON.parse(JSON.stringify(prior)):{version:1,progress:{},answers:{},marks:[],prefs:{}};
@@ -1124,6 +1218,7 @@ async function visitAll(){
 }
 (async()=>{
  for(const tag of all('script[src]'))run(tag.getAttribute('src'));
+ if(process.argv.includes('--exercises')){await exerciseTest(process.argv.includes('--full'));assert.equal(errors.length,0);return}
  if(process.argv.includes('--lab')){await labTest(process.argv.includes('--full'));assert.equal(errors.length,0);return}
  if(process.argv.includes('--learn')){await pathTest(process.argv.includes('--full'));return}
  if(process.argv.includes('--repair')){await repairTest(process.argv.includes('--full'));return}

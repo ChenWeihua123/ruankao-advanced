@@ -302,7 +302,7 @@ function run(){
  }
  const html=generated('FILMS'),{w,$,all,v,films,stages,close,key,event}=openPage(html);
  assert($('a[href="贯通练习.html"]'));
- assert($('a[href="按页推演.html"]'));assert($('a[href="动手推演.html"]'));
+ assert($('a[href="按页推演.html"]'));assert($('a[href="动手推演.html"]'));assert($('a[href="章末解题.html"]'));
  if(process.argv.includes('--sequence')){sequenceTest(html);close();console.log('离线连播测试通过');return}
  assert.equal(films.length,76);assert.equal(stages.length,11);
  assert.equal($('#name').textContent,'第 01 集　从二十分钟到五分钟');
@@ -390,7 +390,7 @@ function run(){
  for(let i=1;i<=10;i++){
   const subset=openPage(generated('stage_films('+i+')'),'#film/98/0');
   assert(!subset.$('a[href="贯通练习.html"]'));
-  assert(!subset.$('a[href^="动手推演.html"]'));assert(!subset.$('#labEpisode'));
+  assert(!subset.$('a[href^="章末解题.html"]'));assert(!subset.$('a[href^="动手推演.html"]'));assert(!subset.$('#labEpisode'));
   assert(!subset.$('a[href^="按页推演.html"]'));assert(subset.$('#studyEpisode').hidden);
   const {films,stages,$}=subset;
   assert.equal(stages.length,i<10?1:2);

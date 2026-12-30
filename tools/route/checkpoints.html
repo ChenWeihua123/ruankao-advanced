@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>章末解题 · 小约的项目课</title>
+<style>__THEME__
+__PLAYER_CSS__
+__PAGES_CSS__
+__CHECK_CSS__
+body{padding:16px 0 50px}
+.exOfflineBar{display:flex;align-items:center;flex-wrap:wrap;gap:14px;justify-content:space-between;padding-block:0 12px}
+.exOfflineBar>a:first-child{font-weight:650;color:var(--blue)}
+#noSave{color:#884207;padding-block:8px}
+.pageMovieInfo{font-size:14px;color:var(--muted);margin:14px 0;gap:6px 16px;flex-wrap:wrap}
+.pageMovieInfo .link{font-weight:600}
+.lensScreen video.lensCanvas{object-fit:contain}
+</style>
+</head>
+<body>
+<header class="wrap exOfflineBar"><a href="__HOME__">小约的项目课 · __LOCATION__</a>
+<nav class="line"><a class="btn sm" href="#exercises">全部章节</a><a class="btn sm" href="workbook.pdf">学习手册</a></nav></header>
+<div class="wrap" id="noSave" role="status" hidden>当前浏览器限制了本地存储。解题动画仍然可用，关闭前请自行记下进度。</div>
+<main class="wrap" id="main" tabindex="-1"></main>
+<noscript>解题目录需要启用 JavaScript。__FALLBACK__</noscript>
+<script>__ICONS__</script>
+<script>__MOVIE__</script>
+<script>__PLAYER__</script>
+<script>__STORY__</script>
+<script>__SHARED_ART__</script>
+<script>__PAGES_ART__</script>
+<script>__REPAIR_ART__</script>
+<script>__LAB_ART__</script>
+<script>__ART__</script>
+<script>__CHECKS__</script>
+__MEDIAPLAYER__
+<script>
+(function(){
+'use strict';
+const main=document.querySelector('#main'),key=window.RoutePageMovies?'zhixu.pm.movies.exercises.1':'zhixu.pm.offline.exercises.1';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const pad=n=>String(n).padStart(2,'0');
+const clock=s=>[Math.floor(s/60),Math.floor(s%60)].map(pad).join(':');
+const icon=(k,z=18)=>'<svg width="'+z+'" height="'+z+'" viewBox="0 0 24 24" class="icon" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+(window.CourseIcons[k]||'')+'</svg>';
+const join=(arr,fn)=>arr.map(fn).join('');
+const href=(a,t)=>'<a class="link" href="'+esc(a)+'">'+esc(t)+'</a>';
+const btn=(a,t,k='',cls='')=>'<a class="btn '+cls+'" href="'+esc(a)+'">'+(k?icon(k):'')+esc(t)+'</a>';
+const {toc}=__LIST__;
+const data={exercises:{}};
+let target='';
+const warn=()=>{document.querySelector('#noSave').hidden=false};
+try{data.exercises=RouteChapterChecks.read(JSON.parse(localStorage.getItem(key)||'{}'))}catch{warn()}
+function save(){try{localStorage.setItem(key,JSON.stringify(data.exercises))}catch{warn()}}
+const checks=RouteChapterChecks.init({main,icon,esc,join,clock,btn,href,pad,toc,book:()=>data,save,
+  standalone:true,movies:window.RoutePageMovies,open:url=>{target=url;location.hash=url}});
+function route(){
+  checks.destroy();window.scrollTo(0,0);
+  const [name,id,part]=location.hash.slice(1).split('/');
+  const auto=target===location.hash;target='';
+  document.title=(name==='solve'?checks.watch(id,part,auto):checks.directory(id))+' · 小约的项目课';
+  main.focus({preventScroll:true})
+}
+window.addEventListener('pagehide',checks.pause);
+window.addEventListener('hashchange',route);
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="#exercises"],a[href^="#solve"]');
+  if(a&&a.hash===location.hash&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();route()}
+});
+route()
+})();
+</script>
+</body>
+</html>

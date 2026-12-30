@@ -1,0 +1,48 @@
+/* 按教材章序挑题，沿用按页推演的搜索、字幕与控件尺寸。 */
+.exTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.exTile{min-width:0;padding:19px 21px;display:flex;flex-direction:column;align-items:stretch}
+.exTile:hover,.exTile:focus-visible{border-color:#a7cdef;background:#f6fbff}
+.exTile h2,.exHeading h2{font-size:18px;line-height:1.55;margin:4px 0 7px;overflow-wrap:anywhere}
+.exTile .line{justify-content:space-between;font-size:14px;color:var(--blue)}
+.exTile .micro{margin-top:auto}
+.exMeter{height:5px;border-radius:6px;background:#e5edf3;overflow:hidden;margin:16px 0 9px}
+.exMeter i{display:block;height:100%;background:#1b907d}
+.exHeading{gap:14px;margin:4px 0 10px;align-items:baseline}
+.exHeading h2{margin:0}
+.exResults{gap:22px}
+.exSearch .lensFilters select{min-width:0;width:min(250px,100%);font-size:15px}
+.exSearch #exType{width:115px}
+.exSearch input[type=search]{min-width:180px}
+.exSearch #exReset{margin-left:auto}
+.solveView .solveAnswer,.solveView .solveScript{margin:0 0 14px}
+.solveAnswer .micro{margin:12px 0 5px;color:var(--muted);line-height:1.75}
+.solveAnswer .exAnswerText{line-height:1.85;font-size:16px;color:var(--text);overflow-wrap:anywhere}
+.solveView .solveAnswer summary,.solveView .solveScript summary{line-height:1.55}
+.solveView .lensQueue h2{line-height:1.6}
+.exChapterLink,.exLessonLinks,.exInBook .line{gap:8px 14px;flex-wrap:wrap;line-height:1.7;font-size:14px}
+.exInBook{padding-top:15px;border-top:1px solid var(--line);margin-top:13px}
+.exInBook h3{margin:0 0 12px}
+.exChapterLink{display:flex;align-items:center;padding:15px 0;color:var(--blue)}
+.exLessonLinks{padding:12px 16px}
+.exChapterLink svg{flex:none}
+.exercisePoint{min-height:39px}
+.exerciseUnit{display:flex;flex-wrap:wrap;align-items:flex-start;gap:3px 17px;padding:4px 0}
+.exerciseUnit>.sub{flex:1 1 210px;min-width:0}
+.exerciseUnit>.exercisePoint{font-size:13px;flex-shrink:0}
+@media(max-width:990px){
+ .exTiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .exSearch input[type=search]{flex:1 0 100%}
+}
+@media(max-width:720px){
+ .exSearch .lensFilters select{flex:1 0 100%;font-size:16px}
+ .exSearch #exType{flex:1 0 125px;width:125px}
+ .exTile{padding:16px 17px}
+ .exerciseUnit{display:block;padding-bottom:10px}
+ .exerciseUnit>.exercisePoint{padding:1px 0 2px}
+}
+@media(max-width:520px){
+ .exTiles{grid-template-columns:minmax(0,1fr);gap:10px}
+ .exTile h2{font-size:17px}
+ .exMeter{margin-top:10px}
+ .exSearch #exType{flex:1 0 100%;width:100%}
+}

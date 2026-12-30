@@ -3,24 +3,26 @@
 const assert=require('node:assert/strict'),{execFileSync}=require('node:child_process');
 const {JSDOM,VirtualConsole}=require('jsdom'),postcss=require('postcss');
 const {createCanvas,Path2D}=require('@napi-rs/canvas');
+const exercises=process.argv.includes('--exercises'),canvas=process.argv.includes('--canvas');
+const family=r=>exercises?r?.chapter:r?.film.id;
 const html=execFileSync('python3',['-B','-c',[
-  'import sys, csv, io','from package import page_plan,page_assets',
+  'import sys, csv, io',exercises?'from package import exercise_plan as page_plan,exercise_assets as page_assets,exercise_page':'from package import page_plan,page_assets',
   'rows=page_plan(); files=page_assets(rows)',
-  "listing=files['按页推演.m3u8'].decode().splitlines()",
+  "listing=files['"+(exercises?'章末解题':'按页推演')+".m3u8'].decode().splitlines()",
   "assert listing[2::2]==[q['file']for q in rows] and listing[0]=='#EXTM3U'",
-  "sheet=list(csv.reader(io.StringIO(files['页码与时间.tsv'].decode('utf-8-sig')),delimiter='\\t'))",
-  'assert len(sheet)==789 and len({len(v)for v in sheet})==1',
-  "assert [int(s[0])for s in sheet[1:]]==sorted(e['page']for q in rows for e in q['items'])",
+  "sheet=list(csv.reader(io.StringIO(files['"+(exercises?'题号与时间':'页码与时间')+".tsv'].decode('utf-8-sig')),delimiter='\\t'))",
+  'assert len(sheet)=='+(exercises?239:789)+' and len({len(v)for v in sheet})==1',
+  "assert [int(s["+(exercises?3:0)+"])for s in sheet[1:]]==sorted(e['page']for q in rows for e in q['items'])",
   "assert not any(x.lstrip().startswith(('=', '+','-','@'))for row in sheet for x in row)",
   "assert set(s[5]for s in sheet[1:])==set(listing[2::2])",
-  "sys.stdout.buffer.write(files['index.html'])"
+  canvas&&exercises?"sys.stdout.buffer.write(exercise_page())":"sys.stdout.buffer.write(files['index.html'])"
 ].join('\n')],{encoding:'utf8',cwd:__dirname,maxBuffer:5e6});
 assert(!/__([A-Z_]{3,})__/.test(html),'离线模板替换不完整');
 function load(local=false,delayed=false){
   const errors=[],virtualConsole=new VirtualConsole();
   virtualConsole.on('jsdomError',e=>errors.push(e));
   const dom=new JSDOM(html,{runScripts:'outside-only',virtualConsole,
-    url:(local?'file:///course/':'https://offline.example.org/')+'index.html#pages'});
+    url:(local?'file:///course/':'https://offline.example.org/')+'index.html'+(exercises?'#exercises':'#pages')});
   const w=dom.window,d=w.document,$=s=>d.querySelector(s),all=s=>Array.from(d.querySelectorAll(s));
   const event=k=>new w.Event(k);
   w.HTMLElement.prototype.scrollIntoView=()=>{};w.scrollTo=()=>{};
@@ -40,11 +42,11 @@ function load(local=false,delayed=false){
   media.pause=function(){if(!this.playing)return;this.playing=false;this.dispatchEvent(event('pause'))};
   postcss.parse($('style').textContent);
   for(const tag of all('script'))w.eval(tag.textContent);
-  assert.equal(all('.studyRow').length,24);
+  assert.equal(all(exercises?'.exTile':'.studyRow').length,24);
   assert.equal($('#noSave').hidden,!local);
-  const rows=Array.from(w.RoutePages);
-  assert.equal(rows.length,788);
-  const path=r=>'#study/'+r.page+'/'+r.code;
+  const rows=Array.from(exercises?w.RouteChecks:w.RoutePages);
+  assert.equal(rows.length,exercises?238:788);
+  const path=r=>exercises?'#solve/'+r.chapter+'/'+r.part:'#study/'+r.page+'/'+r.code;
   function go(url){
     const hash=typeof url==='string'?url:path(url);
     if(local)w.location.hash=hash;else w.history.replaceState(null,'',hash);
@@ -52,7 +54,7 @@ function load(local=false,delayed=false){
   }
   const times=new Map();let offset=0;
   for(const r of rows){
-    if(rows[r.key-2]?.film.id!==r.film.id)offset=0;
+    if(family(rows[r.key-2])!==family(r))offset=0;
     times.set(r,offset/24);offset+=r.frames
   }
   const close=()=>{assert.deepEqual(errors,[]);w.close()};
@@ -61,14 +63,14 @@ function load(local=false,delayed=false){
 function routeTest(){
   const {d,w,event,$,all,go,rows,times,path,close}=load();
   const full=process.argv.includes('--full');
-  const picks=full?rows:rows.filter((r,i)=>[1,2,3,4,101,231,234,770,771,772,787,788].includes(r.key)||rows[i-1]?.film.id!==r.film.id);
+  const picks=full?rows:rows.filter((r,i)=>r.key<=12||[101,231,234,770,771,772,787,788].includes(r.key)||family(rows[i-1])!==family(r)||family(rows[i+1])!==family(r));
   let seen=0,steps=0,pictures=0;
   for(const r of picks){
     go(r);const v=$('video'),n=r.film.nodes[0],offset=times.get(r),dest=path(r);
     assert(v?.loaded&&v.paused&&v.muted&&v.playsInline);
     assert.equal(v.currentTime,offset);
     const src=v.getAttribute('src');
-    assert(src.startsWith(r.film.id+' ')&&src.endsWith('.mp4'));
+    assert(src.startsWith(String(family(r)).padStart(2,'0')+' ')&&src.endsWith('.mp4'));
     assert.equal($('.pageMovieInfo a').getAttribute('href'),src+'#t='+offset.toFixed(5)+','+((offset*24+r.frames)/24).toFixed(5));
     assert.equal($('.caseOrigin a').getAttribute('href'),'https://zhixu-pm-route.lattercroft2.chatgpt.site/#film/'+r.film.id+'/'+r.origin);
     assert.equal($('.studyScript').open,false);assert.equal($('.lensCap').hidden,false);
@@ -99,36 +101,41 @@ function routeTest(){
     assert(v.paused);assert.equal($('.clipToggle').getAttribute('aria-pressed'),'true');
     assert.equal(w.location.hash,dest);seen++;
     const sibling=rows[r.key];
-    if(sibling?.film.id===r.film.id){
-      assert.equal($('.clipNext').hash,path(sibling));assert($('#pageChain'))
+    if(family(sibling)===family(r)){
+      assert.equal($('.clipNext').hash,path(sibling));assert($(exercises?'#solveChain':'#pageChain'))
     }else{
-      assert(!$('#pageChain'));assert.equal($('.clipNext').hash,sibling?'#pages/'+sibling.film.id:'#pages')
+      assert(!$(exercises?'#solveChain':'#pageChain'));assert.equal($('.clipNext').hash,exercises?sibling?'#exercises/'+sibling.chapter:'#exercises':sibling?'#pages/'+sibling.film.id:'#pages')
     }
   }
-  if(full){assert.equal(steps,2364);assert.equal(pictures,433)}
+  if(full){assert.equal(steps,exercises?714:2364);assert.equal(pictures,exercises?284:433)}
   const pick=rows[1];go(pick);$('.clipToggle').click();
   assert.equal($('.clipToggle').getAttribute('aria-pressed'),'false');
-  const v=$('video');$('#pageChain').click();$('.lensStart').click();
+  const v=$('video');$(exercises?'#solveChain':'#pageChain').click();$('.lensStart').click();
   assert(!v.paused);d.off=true;d.dispatchEvent(event('visibilitychange'));assert(v.paused);d.off=false;
   $('.lensStart').click();v.currentTime=times.get(pick)+pick.film.duration;v.dispatchEvent(event('timeupdate'));
   assert.equal(w.location.hash,path(rows[2]));w.dispatchEvent(event('hashchange'));
-  assert(!$('video').paused);assert.equal($('#pageChain').checked,true);
+  assert(!$('video').paused);assert.equal($(exercises?'#solveChain':'#pageChain').checked,true);
   assert(!v.hasAttribute('src'),'切换后旧视频仍保持加载状态');
-  const last=rows[3];go(last);assert(!$('#pageChain'));
+  const last=rows[exercises?10:3];go(last);assert(!$(exercises?'#solveChain':'#pageChain'));
   const x=$('video');$('.lensStart').click();x.over=true;x.dispatchEvent(event('ended'));
   assert.equal(w.location.hash,path(last));assert(x.paused);
-  go(rows[4]);assert.equal($('#pageChain').checked,false);
+  go(rows[exercises?11:4]);assert.equal($(exercises?'#solveChain':'#pageChain').checked,false);
   $('.lensExpand').click();assert(d.body.classList.contains('lensCinema'));
   d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape'}));assert(!d.body.classList.contains('lensCinema'));
+  if(exercises){
+    go('#exercises/1');assert.equal(all('.studyRow.clipSeen').length,11);
+    go('#exercises/21');assert.equal($('#exChapter').value,'21')
+  }else{
   go('#pages/p/639');assert.equal($('.studyRow').hash,'#study/639/21.3');
   go('#pages/01');assert.equal(all('.studyRow.clipSeen').length,4);
   go('#pages/chapter/21');assert.equal($('#pageKind').value,'c21');
+  }
   close();
-  console.log('按页 MP4 已检查 '+seen+' 段、'+steps+' 个步骤和 '+pictures+' 个图解，章节定位、看完标记、进度条、同集连播和窄屏显示通过。')
+  console.log((exercises?'章末':'按页')+' MP4 已检查 '+seen+' 段、'+steps+' 个步骤和 '+pictures+' 个图解，章节定位、看完标记、进度条、连续播放和窄屏显示通过。')
 }
 function restricted(){
   const {d,w,event,$,go,rows,times,close}=load(true,true);
-  const r=rows[786];go(r);
+  const r=rows[exercises?202:786];go(r);
   const v=$('video');
   assert(v.loaded&&v.paused);assert.equal(v.currentTime,0);
   $('.lensStops button').click();v.ready=true;v.dispatchEvent(event('loadedmetadata'));
@@ -136,11 +143,25 @@ function restricted(){
   v.dispatchEvent(event('error'));
   assert(!$('video'));assert($('canvas'));assert($('.view').textContent.includes('已切换到随包动画'));
   $('.lensStops button').click();assert.equal($('.conceptExplanation.current b').textContent,r.film.nodes[0].steps[0].title);
-  $('.clipToggle').click();go('#pages/p/639');assert($('.clipSeen'));
-  go(rows[787]);assert($('video'));
-  w.Path2D=undefined;$('video').dispatchEvent(event('error'));assert($('.studyScript').open);
+  $('.clipToggle').click();go(exercises?'#exercises/21':'#pages/p/639');assert($('.clipSeen'));
+  go(rows[exercises?203:787]);assert($('video'));
+  w.Path2D=undefined;$('video').dispatchEvent(event('error'));assert($(exercises?'.solveScript':'.studyScript').open);
   assert($('.view').textContent.includes('当前设备无法绘制动画'));
   d.dispatchEvent(event('visibilitychange'));close();
   console.log('延迟加载、缺少 MP4 时切换动画、不支持绘图时显示讲解及本地存储受限均通过。')
 }
-try{routeTest();restricted()}catch(e){console.error(e.stack?.slice(0,800));process.exitCode=1}
+function standalone(){
+  const {w,go,rows,$,all,close}=load();
+  for(const r of rows.filter(r=>r.part===1||process.argv.includes('--full'))){
+    go(r);assert($('canvas'));assert(!$('video'));
+    assert.equal($('.caseOrigin a').getAttribute('href'),'index.html#film/'+r.film.id+'/'+r.origin);
+    assert.equal($('.exAnswerText').textContent,r.answer);
+    all('.lensStops button').at(-1).click();
+    assert.equal($('.lensCap span').textContent,r.film.nodes[0].takeaway);
+    $('.clipToggle').click();assert.equal($('.clipToggle').getAttribute('aria-pressed'),'true')
+  }
+  go('#exercises');assert.equal(all('.exTile').length,24);
+  w.Path2D=undefined;go(rows.at(-1));assert($('.solveScript').open);close();
+  console.log('离线章末解题独立页通过，题目、跳转、全景、答案、标记和无画布回退正常。')
+}
+try{if(exercises&&canvas)standalone();else{routeTest();restricted()}}catch(e){console.error(e.stack?.slice(0,800));process.exitCode=1}

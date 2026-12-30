@@ -125,7 +125,7 @@ def film_data(k):
     return json.loads(full[full.index('={')+1:].strip().rstrip(';'))
 
 def validate_web(data):
-    assert {'lab.css','lab.js','lab-art.js','lab-scenes.js','remedy.css','remedy.js','mistakes.js','repair-art.js','page-stories.js','pages.js','pages.css','page-art.js','handoff.js','handoff-art.js','relay.js','relay.css','welcome-art.js','films/00.js','course.css','index.html','index-data.js','search.js','movie.js','practice.js','player.js','notebook.js','variant.js','variant.css','transfer.js','lens.js','concepts.js','lens-art.js','cases.js','case-art.js','lens.css','workbook.pdf','terms.js','read-index.js','brand.svg'}<=set(data)
+    assert {'checkpoint-stories.js','checkpoints.js','checkpoints.css','checkpoint-art.js','lab.css','lab.js','lab-art.js','lab-scenes.js','remedy.css','remedy.js','mistakes.js','repair-art.js','page-stories.js','pages.js','pages.css','page-art.js','handoff.js','handoff-art.js','relay.js','relay.css','welcome-art.js','films/00.js','course.css','index.html','index-data.js','search.js','movie.js','practice.js','player.js','notebook.js','variant.js','variant.css','transfer.js','lens.js','concepts.js','lens-art.js','cases.js','case-art.js','lens.css','workbook.pdf','terms.js','read-index.js','brand.svg'}<=set(data)
     assert set(re.findall(r'(?:href|src)="([^"#:]+)"',(WEB/'index.html').read_text(encoding='utf-8')))<=set(data)
     for k,(size,h)in voice().items():
         assert data[k].stat().st_size==size and digest(data[k])==h,k
@@ -167,6 +167,7 @@ def learner_notes(variant):
             if name=='按页找课.md':
                 s=s.replace('点随课问题查看讲义','点随课问题展开分步解释').replace('[在课堂中输入页码]('+BASE+'#book)','[在本地输入页码](按页推演.html)')
             s=s.replace(']('+BASE+'#lab','](动手推演.html#lab')
+            s=s.replace(']('+BASE+'#exercises','](章末解题.html#exercises').replace(']('+BASE+'#solve/','](章末解题.html#solve/')
             s=s.replace(']('+BASE+'#relay','](贯通练习.html#relay')
             s=s.replace(']('+BASE+'#concept','](index.html#concept').replace(']('+BASE+'#term/','](index.html#term/')
         if name=='README.md':
@@ -174,9 +175,9 @@ def learner_notes(variant):
             s=s.replace('# 小约的项目课\n','# 小约的项目课\n\n'+intro+'\n',1)
         for url in URL.findall(s):
             path=url.split('#')[0]
-            assert not path.startswith(('.', '/')) and (path.startswith('https://')or path in lessons or path in {'workbook.pdf','index.html','视频/00.mp4','贯通练习.html','按页推演.html','动手推演.html',''}or path.startswith('字幕/')),(name,url)
+            assert not path.startswith(('.', '/')) and (path.startswith('https://')or path in lessons or path in {'workbook.pdf','index.html','视频/00.mp4','贯通练习.html','按页推演.html','动手推演.html','章末解题.html',''}or path.startswith('字幕/')),(name,url)
         links[name]=s.encode()
-    assert len(links)==11
+    assert len(links)==12
     return links
 
 def srt_files(films):
@@ -189,6 +190,8 @@ def info(online,films):
     if films==FILMS:
         text+='主线每集配一道可改条件的“动手推演”。先选答案，再看小约按条件演示。答完两组不同条件，可以比较两次结果。\n'
         if not online:text+='打开 动手推演.html 或从第 01–75 集下方进入。独立 MP4 不包含可调控件。\n'
+        text+='“章末解题”按第 4 版的 24 章编排，共 238 项三步讲解，可按题号、页码和知识点查找。\n'
+        if not online:text+='打开 章末解题.html 可离线观看并核对，练习另有按章合并的独立 MP4 包。\n'
         text+='“按页推演”对应第 4 版正文 1–730 页。788 段无声字幕动画可按需选看，不计入主线进度。\n'
         if not online:text+='打开 按页推演.html，输入页码、知识点或小节号。也可从第 01–74 集的“按页推演”进入。\n'
         text+='学完第 59 集后可做“49 个过程贯通练习”。11 段无声动画按情境停下，答完再继续。\n'
@@ -360,7 +363,7 @@ def page(films):
         template=template.replace(needle,'<a class="btn" href="视频/00.mp4">先看导学 · 02:39</a>'+needle)
     if films==FILMS:
         assert template.count(needle)==1
-        template=template.replace(needle,'<a class="btn" href="贯通练习.html">49 个过程贯通练习</a><a class="btn" href="按页推演.html">按页推演</a><a class="btn" href="动手推演.html">动手推演</a>'+needle)
+        template=template.replace(needle,'<a class="btn" href="贯通练习.html">49 个过程贯通练习</a><a class="btn" href="按页推演.html">按页推演</a><a class="btn" href="动手推演.html">动手推演</a><a class="btn" href="章末解题.html">章末解题</a>'+needle)
         button='<a class="btn" id="studyEpisode" hidden>'
         episode='const more=$(\'#studyEpisode\');'
         assert template.count(button)==template.count(episode)==1
@@ -394,6 +397,7 @@ def projection(films):
         content.update(relay_files())
         content['按页推演.html']=study_page()
         content['动手推演.html']=lab_page()
+        content['章末解题.html']=exercise_page()
     return content
 
 def write_folder(content,check=False,folder=PRODUCT):
@@ -591,6 +595,103 @@ def short_files(cases=False):
     assets[label+'.m3u8']=('\n'.join(playlist)+'\n').encode()
     return folder,assets
 
+def exercise_page(rows=None):
+    template=standalone('checkpoints.html',[('__PAGES_CSS__','pages.css'),('__CHECK_CSS__','checkpoints.css'),
+                   ('__STORY__','checkpoint-stories.js'),('__SHARED_ART__','case-art.js'),('__PAGES_ART__','page-art.js'),
+                   ('__REPAIR_ART__','repair-art.js'),('__LAB_ART__','lab-art.js'),('__ART__','checkpoint-art.js'),
+                   ('__CHECKS__','checkpoints.js')])
+    def data(raw):
+        return json.dumps(raw,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('&','\\u0026')
+    media=''
+    if rows:
+        script=Path(__file__).with_name('pages-media.js').read_text(encoding='utf-8')
+        index=dict(base=BASE,exercises=True,files=[[q['file'],[[e['key'],e['start'],e['end']]for e in q['items']]] for q in rows])
+        assert script.count('__MOVIE_INDEX__')==1 and '</script'not in script.lower()
+        media='<script>'+script.replace('__MOVIE_INDEX__',data(index))+'</script>'
+    for k,v in [('__LIST__',data(dict(toc=[{'n':o['n'],'name':o['name']}for o in INDEX['toc'][:24]]))),
+                ('__HOME__','#exercises'if rows else 'index.html'),('__LOCATION__','章末解题 · 24 部 MP4' if rows else '离线影片目录'),
+                ('__FALLBACK__','可直接打开同目录 MP4，按“题号与时间.tsv”查找。'if rows else '可从“视频”文件夹直接播放正课。'),
+                ('__MEDIAPLAYER__',media)]:
+        assert template.count(k)==1
+        template=template.replace(k,v)
+    return template.encode()
+
+def exercise_plan(published=False):
+    """按教材章汇总，核对题号、MP4 片段边界、三步及全景与参考讲义。"""
+    import subprocess
+    cmd=['node',str(Path(__file__).with_name('checkpoints-video.cjs')),'plan']
+    if published:cmd.append('--published')
+    rows=json.loads(subprocess.check_output(cmd))
+    ref=json.loads((WEB/'checkpoint-stories.js').read_text(encoding='utf-8').split('=',1)[1].strip().rstrip(';'))
+    assert len(rows)==24 and [r['id']for r in rows]==[f'{i:02}'for i in range(1,25)]
+    assert [e['key']for r in rows for e in r['items']]==list(range(1,239))
+    assert sum(q['frames']for q in rows)==179935
+    assert sum(q['subtitles']for q in rows)==1190
+    assert len(ref)==238 and len({r['uid']for r in ref})==238
+    for q,c in zip(rows,INDEX['toc']):
+        assert c['n']==int(q['id']) and q['title']==c['name'] and q['items']
+        assert q['file']==q['id']+' '+q['title']+'.mp4'
+        assert Path(q['file']).name==q['file']and not re.search(r'[<>:"/\\|?*#]',q['file'])
+        at=0
+        for i,e in enumerate(q['items'],1):
+            r=ref[e['key']-1];film=r['film'];n=film['nodes'][0]
+            assert e['start']==at and e['end']==at+r['frames'] and e['episode']==film['id']
+            assert e['uid']==f"{q['id']}-{i:02}" and i==e['part']
+            assert e['title']==film['title'] and all(e[k]==r[k]for k in ('chapter','part','ref','answer','page','topic','origin','code','uid'))
+            unit=UNITS[e['code']]
+            assert unit['at']==e['origin'] and unit['film']==film['id'] and c['n']==unit['chapter']==e['chapter']
+            assert unit['from']<=e['page']<=unit['to'] and unit['kind']=='exercise'
+            steps=[[at+round(s['at']*24),s['title'],s['cause']]for s in n['steps']]
+            assert e['moments']==steps+[[at+round(24*n['recap']),'看全景',n['takeaway']]]
+            timeline=e['timeline']
+            assert len(timeline)==len(film['subs'])+1==5
+            assert [t[0]for t in timeline]==list(range(-1,4))
+            for t,(a,b,text)in zip(timeline,film['subs']):
+                assert t[1:]==[at+round(24*a),at+round(24*b),text]
+                assert t[0]==sum(1 for st in steps if st[0]<=t[1])-1
+            assert timeline[-1]==[3,at+round(24*n['recap'])+3,e['end']-2,n['takeaway']]
+            at=e['end']
+        assert at==q['frames'] and q['subtitles']==5*len(q['items'])
+        if published:
+            report=q['record']
+            assert report['id']==q['id'] and report['frames']==at and report['subtitles']==q['subtitles']
+            assert report['items']==[e['key']for e in q['items']]
+            assert report['anchors']==report['chapters']==len(q['items'])
+            assert report['compared']>=q['subtitles'] and report['maxSame']<72
+    return rows
+
+def exercise_assets(rows):
+    def stamp(frame):
+        t,s=divmod(frame//24,60)
+        return f'{t:02d}:{s:02d}.{frame%24*1000//24:03d}'
+    note=['小约的项目课 / 章末解题','',
+          '本包有 24 部无声字幕 MP4，用 238 段讲解覆盖第 4 版各章末尾的练习。部分选择题分空、案例分步骤讲。',
+          '每个片段对应一个可定位章节。第一个问题请自己先想一想，再看小约的解法和片尾全景。',
+          '解压后打开 index.html。选章或输入印刷页码、知识点，打开片段后可核对对应题号、教材选项与解题思路。',
+          '课堂题干以新场景改写，题号依第 4 版教材，答题时请对照书中原题。回看正课需联网并有相应权限。',
+          '也可直接打开同目录的 MP4 和“章末解题.m3u8”。画面已含字幕，另附同名 SRT 供检索。',
+          '第 4 章选项重复、第 10 章估算分布、第 21 章内部收益率的差异均已在核对栏中说明。',
+          '“题号与时间.tsv”可按教材题号查找片内时间。时间为分、秒、毫秒。','']
+    playlist=['#EXTM3U'];tab=StringIO()
+    writer=csv.writer(tab,delimiter='\t',lineterminator='\r\n')
+    writer.writerow(['章号','章节','章内序号','印刷页','教材题号与主题','影片名','提问','第一步','第二步','第三步','全景','片中提问','结论','教材核对','正课集号','正课回看','学习项'])
+    for q in rows:
+        chapter=f"第 {q['id']} 章 · "+q['title']
+        playlist.extend([f"#EXTINF:{round(q['frames']/24)},"+chapter,q['file']])
+        note.extend(['',chapter])
+        for e in q['items']:
+            note.append(f"{stamp(e['start'])}　　第 {e['page']} 页　{e['ref']}")
+            writer.writerow([q['id'],q['title'],e['part'],e['page'],e['ref'],q['file'],stamp(e['start']),
+                             *[stamp(a)for a,_,_ in e['moments']],e['timeline'][0][-1],e['moments'][-1][-1],
+                             e['answer'],e['episode'],clock(e['origin']),e['code']])
+    return {'index.html':exercise_page(rows),'workbook.pdf':WEB/'workbook.pdf','题号与时间.tsv':tab.getvalue().encode('utf-8-sig'),
+            '章末解题.m3u8':('\n'.join(playlist)+'\n').encode(),INFONAME:('\r\n'.join(note)+'\r\n').encode('utf-8-sig')}
+
+def exercise_files():
+    rows=exercise_plan(True)
+    folder=OUT/(NAME+'-章末解题')
+    return attach_movies(folder,rows,exercise_assets(rows))
+
 def page_plan(published=False):
     """检查 74 部按页影片的章节边界、时间轴和三步讲解。"""
     import subprocess
@@ -670,7 +771,9 @@ def page_assets(rows):
 def page_files():
     rows=page_plan(True)
     folder=OUT/(NAME+'-按页推演')
-    assets=page_assets(rows)
+    return attach_movies(folder,rows,page_assets(rows))
+
+def attach_movies(folder,rows,assets):
     for q in rows:
         item=q['record']
         mp4=folder/q['file'];captions=mp4.with_suffix('.srt')
@@ -682,14 +785,15 @@ def page_files():
 
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
-    cli.add_argument('action',choices=['web','video','stage','folder','all','drills','shorts','cases','pages'])
+    cli.add_argument('action',choices=['web','video','stage','folder','all','drills','shorts','cases','pages','exercises'])
     cli.add_argument('stages',type=int,nargs='*',help='选择阶段，如 1 2 3。第十阶段附第 76 集选修。')
     cli.add_argument('--check',action='store_true',help='只检查现有包')
     args=cli.parse_args()
     if args.stages and args.action!='stage':cli.error('只有 stage 可以指定阶段')
     OUT.mkdir(exist_ok=True,parents=True)
-    if args.action in ('drills','shorts','cases','pages'):
-        if args.action=='pages':folder,assets=page_files()
+    if args.action in ('drills','shorts','cases','pages','exercises'):
+        if args.action=='exercises':folder,assets=exercise_files()
+        elif args.action=='pages':folder,assets=page_files()
         elif args.action=='drills':folder,assets=drill_files()
         else:folder,assets=short_files(args.action=='cases')
         write_folder(assets,args.check,folder)

@@ -1,4 +1,4 @@
-/* 按页推演的离线 MP4 适配器。页面、目录、三步讲解、章节与观看进度仍用课堂脚本。
+/* 按页推演和章末解题的离线 MP4 适配器。页面、目录、三步讲解、章节与观看进度仍用课堂脚本。
    一集有多道题，播放条只控制当前题。跳转和拖动不写入看完记录。 */
 (function(){
 'use strict';
@@ -23,7 +23,7 @@ function player(api){
     const row=document.createElement('p');row.className='line pageMovieInfo';
     const file=document.createElement('a');file.className='link';
     file.href=loc.file+'#t='+start.toFixed(5)+','+end.toFixed(5);
-    file.textContent='打开第 '+f.id+' 集 MP4';
+    file.textContent=input.exercises?'打开第 '+r.chapter+' 章 MP4':'打开第 '+f.id+' 集 MP4';
     row.append(file,document.createTextNode('本题在 '+clock(start)+' – '+clock(end)+'　·　画内字幕'));
     $('.lensStops').after(row);
     const stops=all('.lensStops button'),paragraphs=all('.conceptExplanation');
@@ -131,12 +131,12 @@ function player(api){
       if(disposed||!frame.isConnected)return;
       dispose();dispose=null;halt=null;fallback=true;
       $('.lensStops').remove();
-      frame.outerHTML=base.view(f,'按页推演');
+      frame.outerHTML=base.view(f,input.exercises?'章末解题':'按页推演');
       const msg=document.createElement('p');msg.className='micro';
-      msg.textContent='没有读到这集 MP4，已切换到随包动画。可以检查解压后的文件，或展开三步讲解。';
+      msg.textContent='没有读到当前 MP4，已切换到随包动画。可以检查解压后的文件，或展开三步讲解。';
       row.before(msg);
       base.mount({...config,auto:false});
-      if(!$('.lensCanvas'))$('.studyScript').open=true
+      if(!$('.lensCanvas'))$(input.exercises?'.solveScript':'.studyScript').open=true
     }
     for(const b of all('[data-lens-step]'))b.onclick=()=>navigate(+b.dataset.lensStep);
     for(const b of all('[data-case-figure]'))b.onclick=()=>navigate(+b.dataset.caseFigure,true);

@@ -17,6 +17,7 @@
 | 讲义与检索 | [索引生成](compile.cjs)、[术语源稿](terms.txt)、[术语索引](terms.cjs) | [讲义](../../web/route/notes/)、章节、页码、大纲、字幕和讲义正文检索 |
 | 概念辨析 | [问题与分镜](concepts.txt)、[组装脚本](concepts.cjs)、[算式绘图](../../web/route/lens-art.js)、[短片页](../../web/route/lens.js) | [189 段、557 步](../../信息系统项目管理师/小约的项目课/概念辨析短片.md)，537 个术语各有对应的动画步骤 |
 | 再问一步 | [情境、图解与追问](cases.txt)、[短片时间线](cases.cjs)、[计算图解](../../web/route/case-art.js) | [191 段、652 步](../../信息系统项目管理师/小约的项目课/再问一步.md)，对应教材每一节 |
+| 章末解题 | [三步动作](checkpoints.txt)、[组装与定位](checkpoints.cjs)、[取景](../../web/route/checkpoint-art.js) | [按教材题号复习](../../信息系统项目管理师/小约的项目课/章末解题.md)，24 章、238 段 |
 | 按页推演 | [分镜](pages.txt)、[作图数据](page-art.txt)、[组装脚本](pages.cjs)、[取景与计算](../../web/route/page-art.js) | [正文 730 页](../../信息系统项目管理师/小约的项目课/按页找课.md)共 788 段、2,364 步 |
 | 练习 | [本集一问](questions.txt)、[变式题](changes.txt)、[变式时间线](transfer.cjs)、[阶段任务](../../web/route/practice.js) | 581 道选择题、10 份实作和[可导出记录](../../web/route/notebook.js) |
 | 导学与纸质资料 | [导学](guide.cjs)、[手册插图](workbook.cjs)、[手册组版](workbook.py) | [教材对照](../../信息系统项目管理师/小约的项目课/教材内容对照表.md)、[阅读指南](../../信息系统项目管理师/小约的项目课/README.md)、[手册](../../web/route/workbook.pdf) |
@@ -167,6 +168,30 @@ node tools/route/testoffline.cjs --repairs
 
 按题号选取分镜，后缀 `:1` 选第二个错项。测试会查错项、正确选项、字幕时序、数值画面、同集回看和本地记录。`--full` 会打开所有分支，默认网页测试抽查首尾及中间场景。
 
+## 章末解题
+
+[按题号查找](../../信息系统项目管理师/小约的项目课/章末解题.md)覆盖第 4 版 24 章已有的 238 项练习核对。按选择、判断、思考、问答、简答和案例归类，部分多空题和案例分几段。题号对应教材原题，影片用自主设计的提问和例子讲解。页码按题干或案例小问起始页，避免把有些跨页题定位到选项或题解。讲义段落使用完整标题匹配的编号生成链接。
+
+- `#exercises` 按章、题型和页码筛选。`#solve/10/15` 表示第 10 章内的第 15 段，页面再标出书中题号。
+- [逐题分镜](checkpoints.txt)分别给出开场问题、三步原因与字幕、全景结论与图示。[编译](checkpoints.cjs)沿用正课动作、标签和五种因果关系。[图解](../../web/route/checkpoint-art.js)补充计时、提前量、重叠和多路径压缩动画。
+- [课堂界面](../../web/route/checkpoints.js)支持暂停、窄屏字幕、放大图示、教材核对与原讲义定位。连续播放到本章末尾停止。按章和章内序号记录观看状态，导入旧记录时保持原正课进度。
+- 238 段共 714 步、284 幅专用图，179,935 帧，按 24 帧每秒约 2 小时 4 分 57 秒。[独立播放器](checkpoints.html)既可随全套视频在本地绘制，也可按教材 24 章直接读取独立 MP4。每道题的第一帧为关键帧，同包有 SRT、播放列表和逐步定位表。
+
+```bash
+node tools/route/checkpoints.cjs --check
+node tools/route/testcheckpoints.cjs
+node tools/route/testcheckpoints.cjs --proof 10-06 10-14 10-15 21-03
+node tools/route/testweb.cjs --exercises --full
+node tools/route/testpagesmedia.cjs --exercises --canvas --full
+node tools/route/testpagesmedia.cjs --exercises --full
+node --expose-gc tools/route/checkpoints-video.cjs export
+node --expose-gc tools/route/checkpoints-video.cjs check
+python3 -B tools/route/package.py exercises
+python3 -B tools/route/package.py exercises --check
+```
+
+[独立核算](testcheckpoints.cjs)复核四条赶工路径、最小增费、现金流、线性约束与上界、最小生成树和后悔值。使用 `node tools/route/testcheckpoints.cjs --all` 可以逐帧检查绘制指令。MP4 校验另查逐帧时间戳、章节定位、画面、停帧和字幕。
+
 ## 按页推演
 
 第 4 版正文的 788 道页内问题中，每道都有对应的提问、三个连续动作与一个全景。按课序合计 785,194 帧、9 小时 5 分 16 秒。网页与离线课堂均实时绘制，完整视频包单独提供 `按页推演.html`。动画可选择在同一集内连播。页码和小节号合并为稳定的定位键，用于进度、讲义、讲解及检索跳转。单段查看、跟着原顺序继续和复习某一章都可从目录进入。
@@ -233,11 +258,12 @@ python3 -B tools/route/package.py all --check
 | `drills` | 另行生成 `exports/小约的项目课-变式练习.zip` 及同名文件夹 |
 | `shorts` | 另行生成 `exports/小约的项目课-概念辨析.zip` 及同名文件夹 |
 | `cases` | 另行生成 `exports/小约的项目课-再问一步.zip` 及同名文件夹 |
+| `exercises` | 另行生成 `exports/小约的项目课-章末解题.zip` 及同名文件夹 |
 | `pages` | 另行生成 `exports/小约的项目课-按页推演.zip` 及同名文件夹 |
 
 视频打包前要有对应集数的成品验片报告。压缩包先写入临时文件，全部文件通过 CRC 和 SHA-256 核对后再替换原包。使用 `--check` 复核既有压缩包。完整解压后打开各自的 `index.html`。完整目录与阶段目录都包含相应正课的变式题、概念辨析、追问短片和文字讲解。在仅使用媒体播放器的设备上可直接打开 MP4 或播放列表。二维码、原逐章讲义等外部入口需要联网和相应访问权限。
 
-交付前用[验收脚本](release.py)检查各视频的成片报告、画面、字幕、章节与打包内容。`--ready` 只列出已按本版校验的文件。完整制作后使用 `--write` 汇总 182 个 MP4 和 16 个压缩包，并在 `exports/` 中生成交付校验码。需要复查时改用 `--check`，逐一读取包内文件比对。
+交付前用[验收脚本](release.py)检查各视频的成片报告、画面、字幕、章节与打包内容。`--ready` 只列出已按本版校验的文件。完整制作后使用 `--write` 汇总 206 个 MP4 和 17 个压缩包，并在 `exports/` 中生成交付校验码。需要复查时改用 `--check`，逐一读取包内文件比对。
 
 ```bash
 python3 -B tools/route/release.py --ready

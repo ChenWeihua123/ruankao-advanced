@@ -67,8 +67,13 @@ class Shipment(unittest.TestCase):
             self.assertEqual(fixed.read_bytes(), wrong)
 
     def test_rejected(self):
-        self.assertEqual(len(self.video), 182)
-        self.assertEqual(len(self.packs), 16)
+        self.assertEqual(len(self.video), 206)
+        self.assertEqual(len(self.packs), 17)
+        self.assertEqual(len([s for s in self.video if '章末解题/'in s]),24)
+        self.assertIn('小约的项目课-章末解题/01 信息化发展.mp4',self.video)
+        self.assertIn('小约的项目课-章末解题.zip',self.packs)
+        with self.assertRaises(ValueError):
+            media.export_paths({**INDEX,'toc':[dict(INDEX['toc'][0],name='../越界'),*INDEX['toc'][1:]]})
         self.assertEqual(len([s for s in self.video if '按页推演/'in s]),74)
         self.assertIn('小约的项目课-按页推演/01 从二十分钟到五分钟.mp4',self.video)
         self.assertIn('小约的项目课-按页推演.zip',self.packs)
