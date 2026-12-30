@@ -227,6 +227,7 @@ def info(online,films):
 用现代浏览器打开 index.html。音轨、动画、随课讲义和练习都在包内，无须登录。
 首页“按顺序学”从主线最早尚未完成的视频、课后题或阶段实作继续。也可以按兴趣跳集。
 “全书精学”会接着安排本集相关的短片、推演、随堂题和整章练习。两条路线共用原有记录。
+想预估全程时间，可在“这次有多少时间？”中选时长，再展开“剩余课表”。另附 半小时课表.md，按从头开始、每次 30 分钟列出 133 次学习的起点和终点。
 勾选“连播到练习前”，同组未看过的讲解短片会顺次播放。片尾留 3 秒，点“先停在这里”可以停下来想一想。
 “这次有多少时间？”可安排 15、30、45 或 60 分钟。先看预计学到哪儿，再点“按计划开始”。关掉页面后可以继续本次计划，最后一步留一分钟回想。取消计划不会清空已学记录。
 点“看清这一步”（小屏点“看图”）或按 V，暂停放大图表，按字幕逐句定位。返回时保留原进度。
@@ -259,6 +260,14 @@ workbook.pdf 是 44 页的 A4 学习手册。可勾选并另存，也可打印�
 私人课堂   """+BASE+'\n原逐章讲义   '+CHAPTERS+'\n'
     return text.replace('\n','\r\n').encode('utf-8-sig')
 
+def timetable():
+    """逐步跳转使用离线课堂的精学入口。"""
+    page=(ROOT/'docs/route-timetable.md').read_text(encoding='utf-8').replace(']('+BASE+'#','](index.html#')
+    links=URL.findall(page)
+    assert len(links)>300 and all(h.startswith('index.html#') for h in links)
+    assert all('](index.html#focus/solve/'+str(n)+'/1)' in page for n in range(1,25))
+    return page.encode('utf-8')
+
 def web_files():
     files={p.relative_to(WEB).as_posix():p for p in WEB.rglob('*')if p.is_file()}
     validate_web(files)
@@ -266,6 +275,7 @@ def web_files():
     files.update(srt_files(FILMS))
     files['字幕/00.srt']=GUIDES/'字幕/00.srt'
     files[INFONAME]=info(True,FILMS)
+    files['半小时课表.md']=timetable()
     files[start.ENTRY]=start.build(INDEX,WEB,'web')
     start.check(files[start.ENTRY],files,'web')
     return files

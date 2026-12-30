@@ -618,12 +618,19 @@ async function masteryTest(full=false){
  }
  assert(row('relay/1').no>row('lab/59').no);assert(row('relay/11').no<row('practice/8').no);
  assert.equal(row('solve/10/15').group.f.id,'55');assert.equal(row('solve/22/1').group.f.id,'65');
- const {session,resolveSession,estimate}=win.RouteMastery;
+ const {session,resolveSession,estimate,forecast}=win.RouteMastery;
  const same=steps=>Array.from(steps,r=>r.key);
  for(const minutes of [15,30,45,60]){
    let count=0,rest=list.slice(),rounds=0;
+   const slots=forecast(rows,fresh,minutes);
+   assert.equal(slots.length,({15:285,30:133,45:87,60:65})[minutes]);
+   assert.equal(forecast(rows,whole,minutes).length,0);
+   assert.deepEqual(same(slots.flatMap(s=>s.steps)),same(list));
    while(rest.length){
      const items=session(rest,fresh,minutes);
+     assert.deepEqual(same(slots[rounds].steps),same(items));
+     assert.equal(slots[rounds].seconds,estimate(items));
+     assert.equal(slots[rounds].part,items[0].group.part);
      assert(items.length>0);assert.deepEqual(same(items),same(rest.slice(0,items.length)));
      assert(estimate(items)<=minutes*60||items.length===1);
      assert(items.every(r=>r.group.part===items[0].group.part));
@@ -649,8 +656,22 @@ async function masteryTest(full=false){
  // 先选时段再学习。跨页和再次导入后仍指向原定断点，结束与回看都不计新进度。
  assert.equal($('#paceBudget').value,'30');
  const preview=$('#pacePreview').textContent;
- set('#paceBudget',60,'change');assert.notEqual($('#pacePreview').textContent,preview);
+ const summary=()=>$('.paceRoad summary').textContent;
+ const road=()=>all('.paceRoad li');
+ assert(summary().includes('133 次')&&summary().includes('59 小时 45 分钟'),summary());
+ assert.equal(road().length,10);
+ assert.deepEqual(road().map(li=>li.querySelector('a').hash),Array.from(parts,p=>url(p.rows[0])));
+ assert(road().every((li,i)=>li.textContent.includes(P[i].sheet)));
+ assert(road()[0].textContent.includes('第 6 章'));
+ assert(road()[3].textContent.includes('约 10 次'));
+ assert(!$('.paceRoad').textContent.includes('76 集'));
+ $('.paceRoad').open=true;
+ set('#paceBudget',45,'change');assert(summary().includes('87 次'));
+ assert($('.paceRoad').open);
+ set('#paceBudget',60,'change');assert.notEqual($('#pacePreview').textContent,preview);assert(summary().includes('65 次'));
  set('#paceBudget',15,'change');assert($('#pacePreview').textContent.includes('随堂题 · 6.2.1'));
+ assert(summary().includes('285 次')&&$('.paceRoad').textContent.includes('最长约 17 分钟'));
+ assert(!data().session);assert(!data().prefs.studyMinutes);
  const start='[data-start-session]',stop='[data-end-session]';
  const begin=async()=>{
    const event=new Promise(resolve=>win.addEventListener('hashchange',resolve,{once:true}));
@@ -662,15 +683,20 @@ async function masteryTest(full=false){
  assert.deepEqual(data().session.keys,same(quarter));assert.equal(data().prefs.studyMinutes,15);
  const unfinished=data();unfinished.progress['01']=whole.progress['01'];
  await restore(unfinished);await jump('#mastery');
- assert.equal(lead(),'#focus/test/01');assert.equal($('.paceButtons a').hash,lead());
+ assert.equal(lead(),'#focus/test/01');assert.equal($('.paceButtons a').hash,lead());assert(!$('.paceRoad'));
  assert.deepEqual(all('.pace li a').map(q=>q.hash),Array.from(quarter,url));
  await jump('#focus/check/6.2.1');assert.equal($('[data-deep-skip]').hash,'#focus/test/01');
  await jump('#focus/film/02');assert(!$('.deepNow').textContent.includes('本次'));
  await jump('#mastery/8');click(stop);assert($('.pace').open);assert.equal($('#paceBudget').value,'15');
  assert.equal($('#deepStage').value,'8');assert.equal(lead(),'#focus/test/01');
  assert(!data().session);assert(data().progress['01'].done);
+ assert.equal($('.paceRoad a').hash,'#focus/test/01');
  const short=JSON.parse(JSON.stringify(whole));delete short.answers['u/6.2.1'];delete short.progress['06'];
- await restore(short);await jump('#mastery');await begin();assert.equal(win.location.hash,'#focus/check/6.2.1');
+ await restore(short);await jump('#mastery');
+ assert.equal(road().length,2);assert(summary().includes('2 次'));
+ assert.deepEqual(all('.paceRoad a').map(a=>a.hash),['#focus/check/6.2.1','#focus/film/06']);
+ assert(road().every(li=>li.textContent.includes('已完成 · ')));
+ await begin();assert.equal(win.location.hash,'#focus/check/6.2.1');
  assert.deepEqual(data().session.keys,['check/6.2.1']);assert(!$('.deepBar [data-deep-next]'));
  click('[data-quiz="u/6.2.1"] [data-answer="'+D.units['6.2.1'].quiz[0]+'"]');
  assert.equal($('.deepBar [data-deep-next]').hash,'#mastery');

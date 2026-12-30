@@ -112,11 +112,12 @@ function effort(r){
   return seconds
 }
 function estimate(rows){return rows.length?rows.reduce((sum,r)=>sum+effort(r),recallSeconds):0}
-function session(rows,state,minutes){
+function session(rows,state,minutes,from=0){
   if(!budgets.includes(minutes))return [];
   let seconds=recallSeconds,cut=0,spent=0;
   const result=[];
-  for(const r of rows){
+  for(let at=from;at<rows.length;at++){
+    const r=rows[at];
     if(result.length&&result[0].group.part!==r.group.part)break;
     if(r.done(state))continue;
     const cost=effort(r);
@@ -128,6 +129,18 @@ function session(rows,state,minutes){
     }
   }
   return cut&&spent>=minutes*45?result.slice(0,cut):result
+}
+// 以未完成的步骤模拟逐次学习。同一阶段内，次序、停止点和每次回想时间都沿用上面的实际安排。
+function forecast(rows,state,minutes){
+  if(!budgets.includes(minutes))return [];
+  const left=rows.filter(r=>!r.done(state)),slots=[];
+  for(let at=0;at<left.length;){
+    const steps=session(left,state,minutes,at);
+    if(!steps.length)break;
+    slots.push({steps,part:steps[0].group.part,seconds:estimate(steps)});
+    at+=steps.length
+  }
+  return slots
 }
 function readSession(raw){
   if(!budgets.includes(raw?.minutes)||!Array.isArray(raw.keys)||!raw.keys.length||raw.keys.length>180||
@@ -196,6 +209,32 @@ function init({main,book,save,icon,btn,esc,join,href,heading,bar,clock,pad,time,
     }
     return '<p>'+esc(reminder(plan.at(-1)))+'</p>'
   }
+  function road(slots,minutes){
+    const allSeconds=slots.reduce((sum,r)=>sum+r.seconds,0);
+    const totalMinutes=Math.ceil(allSeconds/60),hours=Math.floor(totalMinutes/60),rest=totalMinutes%60;
+    const length=(hours?hours+' 小时':'')+(rest?' '+rest+' 分钟':'');
+    const extended=slots.filter(r=>r.seconds>minutes*60);
+    const over=extended.length?'其中 '+extended.length+' 次需单独完成较长的一步，最长约 '+
+      Math.ceil(Math.max(...extended.map(r=>r.seconds))/60)+' 分钟，可以中途暂停。':'';
+    const items=join(get().parts,p=>{
+      const list=slots.filter(s=>s.part===p);
+      if(!list.length)return '';
+      const n=p.stage.id,task=root.RoutePractice[n-1],a=list[0].steps[0],b=list.at(-1).steps.at(-1);
+      const review=list.flatMap(s=>s.steps).filter(r=>r.type==='solve').map(r=>r.chapter);
+      const chapters=Array.from(new Set(review));
+      const ends=chapters.length?'章末题 · 第 '+chapters.join('、')+' 章':'';
+      const sheet=get().byURL.get('practice/'+n);
+      const work=done(sheet)?'已完成 · '+task.sheet:'实作 · '+task.sheet;
+      const range=a.group.f===b.group.f?'第 '+a.group.f.id+' 集':'第 '+a.group.f.id+'–'+b.group.f.id+' 集';
+      return '<li><div><b>'+href(address(a),pad(n)+'　'+p.stage.name)+'</b><small>'+range+
+        '</small></div><span class="roadCount">约 '+list.length+' 次</span>'+
+        '<div class="roadTask">'+esc([work,ends].filter(Boolean).join('　'))+'</div></li>'
+    });
+    return '<summary>剩余课表 · 约 '+slots.length+' 次，共约 '+length.trim()+icon('chevron-down',16)+'</summary>'+
+      '<p>每次按 '+minutes+' 分钟安排，学到阶段末就停。计入原速视频、答题、实作和每次 1 分钟回想。'+over+
+      '复看、订正和选学另计。点阶段名可直接到该阶段未完成处。</p>'+
+      '<ol>'+items+'</ol>'
+  }
   function pace(next){
     const plan=resolveSession(get(),book().session),end=plan.at(-1),resume=first(plan);
     if(end){
@@ -216,7 +255,8 @@ function init({main,book,save,icon,btn,esc,join,href,heading,bar,clock,pad,time,
       '<div class="paceBody"><label>我有 <select id="paceBudget">'+join(budgets,b=>'<option value="'+b+'"'+(size===b?' selected':'')+'>'+b+' 分钟</option>')+'</select></label>'+
       '<div role="status" id="pacePreview"></div>'+
       '<p class="muted">从全书第一个未完成处开始，不跨阶段。按原速整段估算，另留 1 分钟回想。作答和变式各留 1 分钟，动手推演 3 分钟，实作 15 分钟。章末选择题预留 1 分钟，案例 5 分钟，其余题 3 分钟。可按自己的节奏暂停。</p></div>'+
-      '<button type="button" data-start-session class="btn sm primary">'+icon('play')+'按计划开始</button></details>'
+      '<button type="button" data-start-session class="btn sm primary">'+icon('play')+'按计划开始</button>'+
+      '<details class="paceRoad"></details></details>'
   }
   function pacing(which){
     const end=main.querySelector('[data-end-session]');
@@ -232,9 +272,11 @@ function init({main,book,save,icon,btn,esc,join,href,heading,bar,clock,pad,time,
     let suggested;
     function preview(){
       const minutes=Number(select.value);
-      suggested=session(get().rows,book(),minutes);
+      const slots=forecast(get().rows,book(),minutes);
+      suggested=slots[0]?.steps||[];
       const last=suggested.at(-1);
       if(!last)return;
+      main.querySelector('.paceRoad').innerHTML=road(slots,minutes);
       const cost=Math.ceil(estimate(suggested)/60);
       main.querySelector('#pacePreview').innerHTML='<p>从 '+esc(prefix(suggested[0])+' · '+suggested[0].label)+' 开始，'+
         '共 '+suggested.length+' 步，约 '+cost+' 分钟。'+(cost>minutes?'这一步较长，可中途暂停。':'')+'</p>'+
@@ -489,5 +531,5 @@ function init({main,book,save,icon,btn,esc,join,href,heading,bar,clock,pad,time,
   }
   return {directory,resolve,close,mount,update,forward,stopChain,ended,active:()=>!!current}
 }
-root.RouteMastery={plan,init,following,session,readSession,resolveSession,estimate};
+root.RouteMastery={plan,init,following,session,forecast,readSession,resolveSession,estimate};
 })(typeof window==='undefined'?globalThis:window);

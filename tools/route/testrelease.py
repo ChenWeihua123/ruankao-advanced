@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from package import INDEX, WEB
+from package import INDEX, WEB, timetable
 from release import tsv, record, MOVIE_KEYS, check_captions, check_playlist
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'validation'))
 import local_media as media
@@ -121,6 +121,16 @@ class Shipment(unittest.TestCase):
                 start.check(page,{p for p in items if not p.endswith('workbook.pdf')},mode)
         with self.assertRaises(AssertionError):
             start.build(INDEX,WEB,'library',sizes[:-1])
+
+    def test_timetable(self):
+        page=timetable().decode()
+        self.assertNotIn('https://',page)
+        self.assertIn('](index.html#mastery)',page)
+        self.assertIn('](index.html#focus/film/01)',page)
+        self.assertIn('](index.html#film/76)',page)
+        self.assertIn('](index.html#fieldwork)',page)
+        self.assertEqual(page.count('](index.html#chapter/'),24)
+        self.assertEqual(page.count('](index.html#tour/'),10)
 
     def test_logbook(self):
         page=start.logbook(INDEX,WEB).decode()

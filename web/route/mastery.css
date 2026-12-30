@@ -176,3 +176,14 @@
  .flowWait{column-gap:8px}
  .deepFlow .flowHelp{text-align:left;flex-grow:0}
 }
+
+/* 选定本次时长后，可以展开其他阶段的时间估算。纸面练习与章节回顾仍按项目顺序。 */
+.paceRoad{margin-top:14px;border-top:1px solid #cadef0;padding-top:9px;max-width:52rem;color:var(--muted)}
+.paceRoad summary{width:fit-content;max-width:100%;font-size:14px}
+.paceRoad summary svg{flex-shrink:0}
+.paceRoad ol{padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:7px 18px}
+.paceRoad li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:1px 8px;border-bottom:1px solid #d2e3f2;padding:5px 0 8px}
+.paceRoad small{display:block;color:var(--muted);font-size:13px}
+.paceRoad .roadTask{grid-column:1/-1;overflow-wrap:anywhere;font-size:13px;color:#365375}
+.roadCount{color:var(--green,#087264);font-size:13px;font-variant-numeric:tabular-nums}
+@media(max-width:790px){.paceRoad ol{grid-template-columns:1fr}}
