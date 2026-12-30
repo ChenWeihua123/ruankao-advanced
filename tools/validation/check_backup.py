@@ -98,7 +98,7 @@ def main():
               'tools/route/proof-concepts.cjs','tools/route/shorts.html','tools/route/testshorts.cjs',
               'tools/route/cases.cjs','tools/route/cases.txt','tools/route/cases-video.cjs','tools/route/proof-cases.cjs',
               'tools/route/welcome.py','tools/route/welcome.txt','tools/route/audit_audio.py','web/route/welcome-art.js',
-              'tools/route/explain.cjs','tools/route/testexplain.cjs','tools/route/proof-explain.cjs',
+              'tools/route/explain.cjs','tools/route/explain-video.cjs','tools/route/testexplain.cjs','tools/route/proof-explain.cjs',
               'tools/route/details.html','web/route/explain.js','web/route/explain-art.js','web/route/explanations.js',
               'tools/route/screening.cjs','tools/route/screening.html','tools/route/testscreening.cjs',
               'tools/route/testcases.cjs','tools/route/release.py','tools/route/testrelease.py',

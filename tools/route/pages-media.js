@@ -1,4 +1,4 @@
-/* 按页推演和章末解题的离线 MP4 适配器。页面、目录、三步讲解、章节与观看进度仍用课堂脚本。
+/* 按页推演、分步精讲和章末解题的离线 MP4 适配器。页面、目录、分步讲解、章节与观看进度仍用课堂脚本。
    一集有多道题，播放条只控制当前题。跳转和拖动不写入看完记录。 */
 (function(){
 'use strict';
@@ -10,7 +10,7 @@ function player(api){
   const fps=24;
   let rate=1,fallback=false,dispose=null,halt=null;
   function mount(config){
-    const {r,complete,auto}=config;
+    const {r,complete,auto,target}=config;
     const f=r.film,n=f.nodes[0],loc=files.get(r.key);
     if(!loc)return base.mount(config);
     const start=loc.start/fps,end=loc.end/fps,length=end-start;
@@ -23,8 +23,8 @@ function player(api){
     const row=document.createElement('p');row.className='line pageMovieInfo';
     const file=document.createElement('a');file.className='link';
     file.href=loc.file+'#t='+start.toFixed(5)+','+end.toFixed(5);
-    file.textContent=input.exercises?'打开第 '+r.chapter+' 章 MP4':'打开第 '+f.id+' 集 MP4';
-    row.append(file,document.createTextNode('本题在 '+clock(start)+' – '+clock(end)+'　·　画内字幕'));
+    file.textContent=input.exercises||input.explain?'打开第 '+r.chapter+' 章 MP4':'打开第 '+f.id+' 集 MP4';
+    row.append(file,document.createTextNode((input.explain?'本段在 ':'本题在 ')+clock(start)+' – '+clock(end)+'　·　画内字幕'));
     $('.lensStops').after(row);
     const stops=all('.lensStops button'),paragraphs=all('.conceptExplanation');
     const rail=$('.lensQueue'),active=rail?.querySelector('[aria-current]');
@@ -131,9 +131,9 @@ function player(api){
       if(disposed||!frame.isConnected)return;
       dispose();dispose=null;halt=null;fallback=true;
       $('.lensStops').remove();
-      frame.outerHTML=base.view(f,input.exercises?'章末解题':'按页推演');
+      frame.outerHTML=base.view(f,input.explain?'分步精讲':input.exercises?'章末解题':'按页推演');
       const msg=document.createElement('p');msg.className='micro';
-      msg.textContent='没有读到当前 MP4，已切换到随包动画。可以检查解压后的文件，或展开三步讲解。';
+      msg.textContent='没有读到当前 MP4，已切换到随包动画。可以检查解压后的文件，或展开文字讲解。';
       row.before(msg);
       base.mount({...config,auto:false});
       if(!$('.lensCanvas'))$(input.exercises?'.solveScript':'.studyScript').open=true
@@ -156,7 +156,7 @@ function player(api){
       video.removeAttribute('src');video.load();document.body.classList.remove('lensCinema');
       if(document.fullscreenElement===frame)document.exitFullscreen()?.catch(()=>{})
     };
-    halt=stop;draw(0,true);video.src=loc.file;video.load();align();
+    halt=stop;pending=target?target.at+.34:0;draw(pending,true);video.src=loc.file;video.load();align();
     if(auto&&!document.hidden)play();
     return n.title
   }

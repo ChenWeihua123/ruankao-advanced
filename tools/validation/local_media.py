@@ -24,7 +24,7 @@ def export_paths(index, bundles=False):
     films = index["films"]
     assert [f["id"] for f in films] == [f"{i:02d}" for i in range(1, 77)]
     video = {f"{name}/视频/{f['id']}.mp4" for f in films} | {f"{name}/视频/00.mp4", f"{name}/视频/49个过程贯通练习.mp4"}
-    packages = {f"{name}-{title}.zip" for title in ["全套视频", "离线课堂", "变式练习", "概念辨析", "再问一步", "按页推演", "章末解题"]}
+    packages = {f"{name}-{title}.zip" for title in ["全套视频", "离线课堂", "变式练习", "概念辨析", "再问一步", "按页推演", "章末解题", "分步精讲"]}
     for i, stage in enumerate(index["stages"][:10], 1):
         title = f"{i:02d} {stage['name']}"
         if stage["id"] != i or any(c in title for c in "/\\:\n\r\t"):
@@ -43,7 +43,8 @@ def export_paths(index, bundles=False):
         if chapter["n"] != j or re.search(r'[<>:"/\\|?*#\r\n\t]', title):
             raise ValueError("章末解题标题无效")
         video.add(f"{name}-章末解题/{title}.mp4")
-    if len(video) != 206 or len(packages) != 17:
+        video.add(f"{name}-分步精讲/{title}.mp4")
+    if len(video) != 230 or len(packages) != 18:
         raise ValueError("项目课文件数与课表不同")
     return packages if bundles else video
 
@@ -122,8 +123,8 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     group = cli.add_mutually_exclusive_group()
     group.add_argument("--route", action="store_true", help="核验小约的项目课先导片及 76 集音轨，默认目录为 web/route")
-    group.add_argument("--route-video", action="store_true", help="检查项目课 206 个 MP4，默认目录为 exports")
-    group.add_argument("--route-packages", action="store_true", help="检查项目课 17 个离线压缩包，默认目录为 exports")
+    group.add_argument("--route-video", action="store_true", help="检查项目课 230 个 MP4，默认目录为 exports")
+    group.add_argument("--route-packages", action="store_true", help="检查项目课 18 个离线压缩包，默认目录为 exports")
     group.add_argument("--classroom", action="store_true", help="只处理独立课堂音轨。默认目标是仓库的 classroom 目录")
     cli.add_argument("--root", type=Path, default=None, help="检查或恢复到此项目根目录")
     cli.add_argument("--source", type=Path, help="完整原目录。默认只预检，配合 --copy 才复制")

@@ -67,8 +67,11 @@ class Shipment(unittest.TestCase):
             self.assertEqual(fixed.read_bytes(), wrong)
 
     def test_rejected(self):
-        self.assertEqual(len(self.video), 206)
-        self.assertEqual(len(self.packs), 17)
+        self.assertEqual(len(self.video), 230)
+        self.assertEqual(len(self.packs), 18)
+        self.assertEqual(len([s for s in self.video if '分步精讲/'in s]),24)
+        self.assertIn('小约的项目课-分步精讲/21 项目管理科学基础.mp4',self.video)
+        self.assertIn('小约的项目课-分步精讲.zip',self.packs)
         self.assertEqual(len([s for s in self.video if '章末解题/'in s]),24)
         self.assertIn('小约的项目课-章末解题/01 信息化发展.mp4',self.video)
         self.assertIn('小约的项目课-章末解题.zip',self.packs)

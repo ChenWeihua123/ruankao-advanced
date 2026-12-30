@@ -11,15 +11,15 @@ from zipfile import ZipFile
 from package import (FILMS, OUT, PRODUCT, NAME, ROOT, STAGES, CACHE, GUIDES,
                      checked_video, digest, drill_plan, short_plan, case_plan, CASES, film_data,
                      stage_films, voice, HASHES, hash_stream, RELAY, relay_plan, relay_page, study_page, detail_page, lab_page,
-                     page_plan, page_assets, exercise_page, exercise_plan, exercise_assets, screening_files)
+                     page_plan, page_assets, exercise_page, exercise_plan, exercise_assets, detail_plan, detail_assets, screening_files)
 
 DOCS=ROOT/'docs'
 VIDEO=DOCS/'route-video.tsv'
 PACKAGES=DOCS/'route-packages.tsv'
-GROUPS={'变式练习':'drills','概念辨析':'shorts','再问一步':'cases-video','按页推演':'pages-video','章末解题':'checkpoints-video'}
+GROUPS={'变式练习':'drills','概念辨析':'shorts','再问一步':'cases-video','按页推演':'pages-video','章末解题':'checkpoints-video','分步精讲':'explain-video'}
 MOVIE_KEYS=['sha256','bytes','path','title','frames','seconds','chapters','subtitles',
             'compared','mean_error','max_error','max_unchanged','subtitle_sha256']
-ZIP_KEYS=['sha256','bytes','path','entries','welcome','episodes','concepts','drills','cases','relay','pages','exercises']
+ZIP_KEYS=['sha256','bytes','path','entries','welcome','episodes','concepts','drills','cases','relay','pages','exercises','details']
 CUE=re.compile(r'(?m)^(\d+)\n\d\d:[0-5]\d:[0-5]\d,\d{3} --> \d\d:[0-5]\d:[0-5]\d,\d{3}\n')
 
 def tsv(fields,records):
@@ -81,7 +81,7 @@ def videos(partial=False):
         except AssertionError as ex:
             if not partial or '在校验后更改' not in str(ex):raise
             pending.append(k)
-    for label,plan in [('变式练习',drill_plan),('概念辨析',short_plan),('再问一步',case_plan),('按页推演',page_plan),('章末解题',exercise_plan)]:
+    for label,plan in [('变式练习',drill_plan),('概念辨析',short_plan),('再问一步',case_plan),('按页推演',page_plan),('章末解题',exercise_plan),('分步精讲',detail_plan)]:
         for q in plan(not partial):
             if partial:
                 log=CACHE.parent/GROUPS[label]/(q['id']+'.json')
@@ -99,8 +99,8 @@ def videos(partial=False):
         print('本次按当前版本核对到',len(rows),'个视频。其余',len(pending),'个仍在制作或复核。')
         print('通过的文件',', '.join(q['path'].split('/')[-1].removesuffix('.mp4') for q in rows))
         return rows
-    assert len(set(r['path']for r in rows))==len(set(r['sha256']for r in rows))==len(rows)==206
-    for group,frames,caps,chapters in [(rows[:1],3817,38,7),(rows[1:77],840134,9039,509),(rows[77:87],84549,456,76),(rows[87:97],158014,1013,189),(rows[97:107],160961,1048,191),(rows[107:181],785194,6123,788),(rows[181:205],179935,1190,238),(rows[205:],20167,96,11)]:
+    assert len(set(r['path']for r in rows))==len(set(r['sha256']for r in rows))==len(rows)==230
+    for group,frames,caps,chapters in [(rows[:1],3817,38,7),(rows[1:77],840134,9039,509),(rows[77:87],84549,456,76),(rows[87:97],158014,1013,189),(rows[97:107],160961,1048,191),(rows[107:181],785194,6123,788),(rows[181:205],179935,1190,238),(rows[205:229],789102,5374,487),(rows[229:],20167,96,11)]:
         assert sum(r['frames']for r in group)==frames
         assert sum(r['chapters']for r in group)==chapters
         assert sum(r['subtitles']for r in group)==caps
@@ -175,6 +175,10 @@ def packages(movies):
                 assets=exercise_assets(exercise_plan())
                 assert all(listing[k]==digest(v)for k,v in assets.items())
                 assert len(mp4)==24 and len(names)==len(assets)+2*len(mp4)+1
+            if kind=='分步精讲':
+                assets=detail_assets(detail_plan())
+                assert all(listing[k]==digest(v)for k,v in assets.items())
+                assert len(mp4)==24 and len(names)==len(assets)+2*len(mp4)+1
             if kind=='按页推演':
                 assets=page_assets(page_plan())
                 assert all(listing[k]==digest(v)for k,v in assets.items())
@@ -192,10 +196,11 @@ def packages(movies):
                          entries=count,welcome=int(welcome),episodes=len(ids),concepts=189 if kind=='概念辨析'else sum(q['film']['id']in ids for q in mic),
                          cases=191 if kind=='再问一步'else sum(q['film']['id']in ids for q in CASES),
                          drills=76 if kind=='变式练习'else len(ids),relay=11 if len(ids)==76 else 0,pages=788 if len(ids)==76 or kind=='按页推演' else 0,
-                         exercises=238 if len(ids)==76 or kind=='章末解题' else 0))
+                         exercises=238 if len(ids)==76 or kind=='章末解题' else 0,
+                         details=487 if len(ids)==76 or kind=='分步精讲' else 0))
         print('已读完',zfile.name,flush=True)
-    assert len(rows)==17
-    assert len(set(r['path']for r in rows))==len(set(r['sha256']for r in rows))==17
+    assert len(rows)==18
+    assert len(set(r['path']for r in rows))==len(set(r['sha256']for r in rows))==18
     return rows
 
 def save(dest,body,check):

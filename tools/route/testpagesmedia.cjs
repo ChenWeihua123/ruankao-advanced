@@ -3,16 +3,17 @@
 const assert=require('node:assert/strict'),{execFileSync}=require('node:child_process');
 const {JSDOM,VirtualConsole}=require('jsdom'),postcss=require('postcss');
 const {createCanvas,Path2D}=require('@napi-rs/canvas');
-const exercises=process.argv.includes('--exercises'),canvas=process.argv.includes('--canvas');
+const details=process.argv.includes('--details'),exercises=process.argv.includes('--exercises'),canvas=process.argv.includes('--canvas');
 const family=r=>exercises?r?.chapter:r?.film.id;
+const chain=details?'#detailChain':exercises?'#solveChain':'#pageChain';
 const html=execFileSync('python3',['-B','-c',[
-  'import sys, csv, io',exercises?'from package import exercise_plan as page_plan,exercise_assets as page_assets,exercise_page':'from package import page_plan,page_assets',
+  'import sys, csv, io',details?'from package import detail_plan as page_plan,detail_assets as page_assets':exercises?'from package import exercise_plan as page_plan,exercise_assets as page_assets,exercise_page':'from package import page_plan,page_assets',
   'rows=page_plan(); files=page_assets(rows)',
-  "listing=files['"+(exercises?'章末解题':'按页推演')+".m3u8'].decode().splitlines()",
+  "listing=files['"+(details?'分步精讲':exercises?'章末解题':'按页推演')+".m3u8'].decode().splitlines()",
   "assert listing[2::2]==[q['file']for q in rows] and listing[0]=='#EXTM3U'",
-  "sheet=list(csv.reader(io.StringIO(files['"+(exercises?'题号与时间':'页码与时间')+".tsv'].decode('utf-8-sig')),delimiter='\\t'))",
-  'assert len(sheet)=='+(exercises?239:789)+' and len({len(v)for v in sheet})==1',
-  "assert [int(s["+(exercises?3:0)+"])for s in sheet[1:]]==sorted(e['page']for q in rows for e in q['items'])",
+  "sheet=list(csv.reader(io.StringIO(files['"+(details?'小节与时间':exercises?'题号与时间':'页码与时间')+".tsv'].decode('utf-8-sig')),delimiter='\\t'))",
+  'assert len(sheet)=='+(details?488:exercises?239:789)+' and len({len(v)for v in sheet})==1',
+  "assert [int(s["+(exercises||details?3:0)+"])for s in sheet[1:]]==sorted(e['page']for q in rows for e in q['items'])",
   "assert not any(x.lstrip().startswith(('=', '+','-','@'))for row in sheet for x in row)",
   "assert set(s[5]for s in sheet[1:])==set(listing[2::2])",
   canvas&&exercises?"sys.stdout.buffer.write(exercise_page())":"sys.stdout.buffer.write(files['index.html'])"
@@ -22,7 +23,7 @@ function load(local=false,delayed=false){
   const errors=[],virtualConsole=new VirtualConsole();
   virtualConsole.on('jsdomError',e=>errors.push(e));
   const dom=new JSDOM(html,{runScripts:'outside-only',virtualConsole,
-    url:(local?'file:///course/':'https://offline.example.org/')+'index.html'+(exercises?'#exercises':'#pages')});
+    url:(local?'file:///course/':'https://offline.example.org/')+'index.html'+(details?'#details':exercises?'#exercises':'#pages')});
   const w=dom.window,d=w.document,$=s=>d.querySelector(s),all=s=>Array.from(d.querySelectorAll(s));
   const event=k=>new w.Event(k);
   w.HTMLElement.prototype.scrollIntoView=()=>{};w.scrollTo=()=>{};
@@ -44,17 +45,19 @@ function load(local=false,delayed=false){
   for(const tag of all('script'))w.eval(tag.textContent);
   assert.equal(all(exercises?'.exTile':'.studyRow').length,24);
   assert.equal($('#noSave').hidden,!local);
-  const rows=Array.from(exercises?w.RouteChecks:w.RoutePages);
-  assert.equal(rows.length,exercises?238:788);
-  const path=r=>exercises?'#solve/'+r.chapter+'/'+r.part:'#study/'+r.page+'/'+r.code;
+  const rows=Array.from(details?w.RouteExplanations:exercises?w.RouteChecks:w.RoutePages);
+  assert.equal(rows.length,details?487:exercises?238:788);
+  const path=r=>details?'#explain/'+r.key:exercises?'#solve/'+r.chapter+'/'+r.part:'#study/'+r.page+'/'+r.code;
   function go(url){
     const hash=typeof url==='string'?url:path(url);
     if(local)w.location.hash=hash;else w.history.replaceState(null,'',hash);
     w.dispatchEvent(event('hashchange'))
   }
   const times=new Map();let offset=0;
-  for(const r of rows){
-    if(family(rows[r.key-2])!==family(r))offset=0;
+  const byCode=new Intl.Collator('en',{numeric:true});
+  const order=details?[...rows].sort((a,b)=>byCode.compare(a.key,b.key)):rows;
+  for(const [i,r]of order.entries()){
+    if((details?order[i-1]?.chapter:family(order[i-1]))!==(details?r.chapter:family(r)))offset=0;
     times.set(r,offset/24);offset+=r.frames
   }
   const close=()=>{assert.deepEqual(errors,[]);w.close()};
@@ -63,21 +66,21 @@ function load(local=false,delayed=false){
 function routeTest(){
   const {d,w,event,$,all,go,rows,times,path,close}=load();
   const full=process.argv.includes('--full');
-  const picks=full?rows:rows.filter((r,i)=>r.key<=12||[101,231,234,770,771,772,787,788].includes(r.key)||family(rows[i-1])!==family(r)||family(rows[i+1])!==family(r));
+  const picks=full?rows:rows.filter((r,i)=>i<12||r.key==='21.2.2/2'||[101,231,234,770,771,772,787,788].includes(r.key)||family(rows[i-1])!==family(r)||family(rows[i+1])!==family(r));
   let seen=0,steps=0,pictures=0;
   for(const r of picks){
     go(r);const v=$('video'),n=r.film.nodes[0],offset=times.get(r),dest=path(r);
     assert(v?.loaded&&v.paused&&v.muted&&v.playsInline);
     assert.equal(v.currentTime,offset);
     const src=v.getAttribute('src');
-    assert(src.startsWith(String(family(r)).padStart(2,'0')+' ')&&src.endsWith('.mp4'));
+    assert(src.startsWith(String(details?r.chapter:family(r)).padStart(2,'0')+' ')&&src.endsWith('.mp4'));
     assert.equal($('.pageMovieInfo a').getAttribute('href'),src+'#t='+offset.toFixed(5)+','+((offset*24+r.frames)/24).toFixed(5));
     assert.equal($('.caseOrigin a').getAttribute('href'),'https://zhixu-pm-route.lattercroft2.chatgpt.site/#film/'+r.film.id+'/'+r.origin);
     assert.equal($('.studyScript').open,false);assert.equal($('.lensCap').hidden,false);
     assert.equal($('.lensCap span').textContent,r.film.subs[0][2]);
     assert.equal($('.clipToggle').getAttribute('aria-pressed'),'false');
     assert.equal($('.lensQueue [aria-current]').hash,dest);
-    assert.equal(all('.lensStops button').length,4);
+    assert.equal(all('.lensStops button').length,n.steps.length+1);
     for(const [i,step]of n.steps.entries()){
       all('.lensStops button')[i].click();steps++;
       assert.equal(v.currentTime,offset+(step.at+.34));
@@ -100,29 +103,36 @@ function routeTest(){
     v.currentTime=(offset+r.frames/24)-.03;v.dispatchEvent(event('timeupdate'));
     assert(v.paused);assert.equal($('.clipToggle').getAttribute('aria-pressed'),'true');
     assert.equal(w.location.hash,dest);seen++;
-    const sibling=rows[r.key];
+    const sibling=rows[rows.indexOf(r)+1];
     if(family(sibling)===family(r)){
-      assert.equal($('.clipNext').hash,path(sibling));assert($(exercises?'#solveChain':'#pageChain'))
+      assert.equal($('.clipNext').hash,path(sibling));assert($(chain))
     }else{
-      assert(!$(exercises?'#solveChain':'#pageChain'));assert.equal($('.clipNext').hash,exercises?sibling?'#exercises/'+sibling.chapter:'#exercises':sibling?'#pages/'+sibling.film.id:'#pages')
+      assert(!$(chain));assert.equal($('.clipNext').hash,details?sibling?'#details/'+sibling.film.id:'#details':exercises?sibling?'#exercises/'+sibling.chapter:'#exercises':sibling?'#pages/'+sibling.film.id:'#pages')
     }
   }
-  if(full){assert.equal(steps,exercises?714:2364);assert.equal(pictures,exercises?284:433)}
-  const pick=rows[1];go(pick);$('.clipToggle').click();
+  if(full){assert.equal(steps,details?1700:exercises?714:2364);assert.equal(pictures,details?692:exercises?284:433)}
+  const pick=rows[details?0:1];go(pick);$('.clipToggle').click();
   assert.equal($('.clipToggle').getAttribute('aria-pressed'),'false');
-  const v=$('video');$(exercises?'#solveChain':'#pageChain').click();$('.lensStart').click();
+  const v=$('video');$(chain).click();$('.lensStart').click();
   assert(!v.paused);d.off=true;d.dispatchEvent(event('visibilitychange'));assert(v.paused);d.off=false;
   $('.lensStart').click();v.currentTime=times.get(pick)+pick.film.duration;v.dispatchEvent(event('timeupdate'));
-  assert.equal(w.location.hash,path(rows[2]));w.dispatchEvent(event('hashchange'));
-  assert(!$('video').paused);assert.equal($(exercises?'#solveChain':'#pageChain').checked,true);
+  assert.equal(w.location.hash,path(rows[details?1:2]));w.dispatchEvent(event('hashchange'));
+  assert(!$('video').paused);assert.equal($(chain).checked,true);
   assert(!v.hasAttribute('src'),'切换后旧视频仍保持加载状态');
-  const last=rows[exercises?10:3];go(last);assert(!$(exercises?'#solveChain':'#pageChain'));
+  const last=rows[details?2:exercises?10:3];go(last);assert(!$(chain));
   const x=$('video');$('.lensStart').click();x.over=true;x.dispatchEvent(event('ended'));
   assert.equal(w.location.hash,path(last));assert(x.paused);
-  go(rows[exercises?11:4]);assert.equal($(exercises?'#solveChain':'#pageChain').checked,false);
+  go(rows[details?3:exercises?11:4]);assert.equal($(chain).checked,false);
   $('.lensExpand').click();assert(d.body.classList.contains('lensCinema'));
   d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape'}));assert(!d.body.classList.contains('lensCinema'));
-  if(exercises){
+  if(details){
+    go('#details/01');assert.equal(all('.studyRow.clipSeen').length,3);
+    go('#details/chapter/21');assert.equal($('#detailKind').value,'c21');
+    const example=rows.find(q=>q.key==='21.2.2/2');
+    go(path(example)+'/at/2');assert($('.studyScript').open);
+    assert.equal($('video').currentTime,times.get(example)+(example.film.nodes[0].steps[1].at+.34));
+    assert.equal($('.conceptExplanation.current b').textContent,example.film.nodes[0].steps[1].title);
+  }else if(exercises){
     go('#exercises/1');assert.equal(all('.studyRow.clipSeen').length,11);
     go('#exercises/21');assert.equal($('#exChapter').value,'21')
   }else{
@@ -131,11 +141,11 @@ function routeTest(){
   go('#pages/chapter/21');assert.equal($('#pageKind').value,'c21');
   }
   close();
-  console.log((exercises?'章末':'按页')+' MP4 已检查 '+seen+' 段、'+steps+' 个步骤和 '+pictures+' 个图解，章节定位、看完标记、进度条、连续播放和窄屏显示通过。')
+  console.log((details?'精讲':exercises?'章末':'按页')+' MP4 已检查 '+seen+' 段、'+steps+' 个步骤和 '+pictures+' 个图解，章节定位、看完标记、进度条、连续播放和窄屏显示通过。')
 }
 function restricted(){
   const {d,w,event,$,go,rows,times,close}=load(true,true);
-  const r=rows[exercises?202:786];go(r);
+  const r=details?rows.find(q=>q.key==='21.2.2/2'):rows[exercises?202:786];go(r);
   const v=$('video');
   assert(v.loaded&&v.paused);assert.equal(v.currentTime,0);
   $('.lensStops button').click();v.ready=true;v.dispatchEvent(event('loadedmetadata'));
@@ -143,8 +153,8 @@ function restricted(){
   v.dispatchEvent(event('error'));
   assert(!$('video'));assert($('canvas'));assert($('.view').textContent.includes('已切换到随包动画'));
   $('.lensStops button').click();assert.equal($('.conceptExplanation.current b').textContent,r.film.nodes[0].steps[0].title);
-  $('.clipToggle').click();go(exercises?'#exercises/21':'#pages/p/639');assert($('.clipSeen'));
-  go(rows[exercises?203:787]);assert($('video'));
+  $('.clipToggle').click();go(details?'#details/chapter/21':exercises?'#exercises/21':'#pages/p/639');assert($('.clipSeen'));
+  go(rows[details?15:exercises?203:787]);assert($('video'));
   w.Path2D=undefined;$('video').dispatchEvent(event('error'));assert($(exercises?'.solveScript':'.studyScript').open);
   assert($('.view').textContent.includes('当前设备无法绘制动画'));
   d.dispatchEvent(event('visibilitychange'));close();

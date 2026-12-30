@@ -1,6 +1,6 @@
 'use strict';
 // 每一个正文学习项用一段或数段动画讲解。每一步与一段随课讲义对应。
-// 分镜单独手写，字幕保留该段的假设、算式和适用范围。生成物只用于课堂与内置动画。
+// 分镜单独手写，字幕保留该段的假设、算式和适用范围。课堂、内置动画与分章影片共用时间线。
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {out}=require('./story.cjs');
 const {tag,visible,screen}=require('./pages.cjs');

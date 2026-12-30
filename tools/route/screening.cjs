@@ -95,10 +95,27 @@ function catalog(){
       assert.equal(pos,frames)
     }
   }
-  // 正文精讲是课堂内置动画，不虚构外部影片位置。每段的帧号从本段起算。
+  // 课堂顺序和教材章节顺序不同。用段落键找回所在影片和帧号，内置动画仍按本段计时。
+  const explainer=require('./explain-video.cjs'),positions=new Map();
+  const relative='../'+folder+'-分步精讲';
+  assert.equal(path.resolve(root,'exports',folder,relative),explainer.dir);
+  for(let chapter=1;chapter<=24;chapter++){
+    const {items,name,frames}=explainer.lesson(chapter),index=files.length;
+    files.push({file:relative+'/'+name+'.mp4',frames});
+    let cursor=0;
+    for(const {key,start,end,film}of items){
+      assert.equal(cursor,start);cursor=end;
+      assert(!positions.has(key),key);
+      positions.set(key,{start,end,index,film})
+    }
+    assert.equal(cursor,frames)
+  }
+  assert.equal(positions.size,487);
   for(const r of data.RouteExplanations){
     const key='explain/'+r.key,n=r.film.nodes[0];
-    cut(key,null,0,r.frames);
+    const {start,end,index,film}=positions.get(r.key);
+    assert.equal(end-start,r.frames);assert.equal(JSON.stringify(film),JSON.stringify(r.film));
+    cut(key,index,start,end);
     Object.assign(pool.get(key),{
       film:r.film,cues:r.film.subs,takeaway:n.takeaway,unit:r.code,
       origin:r.film.id,at:r.origin,topic:r.topic,page:r.page,
@@ -134,13 +151,14 @@ function catalog(){
   for(const entry of RouteConcepts.filter(q=>q.film.id==='76'))use('concept/'+entry.key,'76',11,'概念辨析',entry.film.title);
   use('change/76','76',11,'换个条件',RouteTransfer['76'].question);
   assert.equal(pool.size,0,[...pool.keys()].slice(0,5).join(','));
-  assert.equal(clips.length,2057);assert.equal(files.length,206);
+  assert.equal(clips.length,2057);assert.equal(files.length,230);
   assert.equal(new Set(files.map(x=>x.file)).size,files.length);
   const frames=clips.reduce((n,x)=>n+x.until-x.from,0);
-  const embedded=clips.filter(c=>c.index===null);
-  assert.equal(embedded.length,487);assert(embedded.every(c=>c.key.startsWith('explain/')&&c.film&&c.from===0));
-  assert.equal(embedded.reduce((n,c)=>n+c.until,0),789102);
-  assert.equal(files.reduce((n,x)=>n+x.frames,0),2232771);assert.equal(frames,3021873);
+  const detail=clips.filter(c=>c.key.startsWith('explain/'));
+  assert.equal(detail.length,487);assert(detail.every(c=>c.film&&files[c.index].file.startsWith(relative+'/')));
+  assert.equal(detail.reduce((n,c)=>n+c.until-c.from,0),789102);
+  assert(clips.every(x=>Number.isInteger(x.index)&&x.index>=0&&x.index<files.length));
+  assert.equal(files.reduce((n,x)=>n+x.frames,0),3021873);assert.equal(frames,3021873);
   for(let i=1;i<clips.length;i++)assert(+clips[i].id>=+clips[i-1].id,clips[i].key);
   assert.equal(clips.at(-4).key,'change/75');
   assert.equal(clips.filter(c=>c.origin&&c.id!==c.origin).length,181);

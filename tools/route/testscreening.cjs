@@ -78,7 +78,10 @@ function control(){
  assert.equal(clips.length,2057);assert.equal(frames,3021873);
  assert.equal(clips.filter(c=>c.origin&&c.id!==c.origin).length,181);
  assert.equal(clips.filter(c=>c.recall).length,2056);
- assert.equal(files.length,206);assert.equal(clips.reduce((s,x)=>s+x.cues.length,0),24377);
+ assert.equal(files.length,230);
+ assert.equal(clips.filter(c=>c.key.startsWith('explain/')).length,487);
+ assert.equal(clips.filter(c=>c.film).length,1969);
+ assert(clips.every(c=>Number.isInteger(c.index)&&files[c.index]?.frames>=c.until));assert.equal(clips.reduce((s,x)=>s+x.cues.length,0),24377);
  assert.equal(all('#stage option').length,12);
  assert.equal($('#title').textContent,clips[0].title);assert.equal(v.getAttribute('src'),'视频/00.mp4');
  assert.equal(+$('#seek').max,3817);assert.equal($('#prev').disabled,true);
@@ -187,6 +190,11 @@ async function records(start){
  act('#useFiles');assert.equal(v.hidden,true);assert(!$('#readout').hidden||!$('canvas').hidden);
  assert($('#msg').textContent.includes('合辑'));
  act('#play');tick(1);assert.equal(+$('#seek').value,start.pos+24);
+ go('explain/21.2.2/2');
+ assert(v.hidden&&!$('canvas').hidden&&$('#msg').textContent.includes('合辑'));
+ act('#play');tick(2);assert.equal(+$('#seek').value,48);act('#play');
+ act('#useFiles');assert.equal(+$('#seek').value,48);assert(!$('#msg').textContent.includes('合辑'));
+ act('#useFiles');assert.equal(+$('#seek').value,48);
  go('film/10');act('#play');tick(50);act('#play');
  const load=async obj=>{
    const input=$('#load'),file={size:123,text:async()=>JSON.stringify(obj)};
@@ -228,18 +236,16 @@ function sequence(full){
    }else assert($('#recall').hidden&&c.id==='00');
    if(c.origin)assert.equal($('#origin').getAttribute('href'),'index.html#film/'+c.origin+'/'+c.at);
    else assert(!$('#origin'));
-   if(c.index===null){
-     assert(c.key.startsWith('explain/'));assert(v.hidden);assert(!$('canvas').hidden);
-     assert($('#original').hidden&&$('#srt').hidden);assert(!$('#original').hasAttribute('href'));
+   if(c.key.startsWith('explain/')){
      assert($('#links a[href="分步精讲.html#'+c.key+'"]'));
-     assert.equal($('#mode').textContent,'内置动画 · 字幕');
-   }else{
-     assert.equal(v.getAttribute('src'),files[c.index].file,c.key);assert(!v.hidden);
-     assert(!$('#original').hidden&&!$('#srt').hidden);
-     assert.equal($('#original').getAttribute('href'),files[c.index].file+'#t='+c.from/24+','+c.until/24)
+     assert(files[c.index].file.startsWith('../小约的项目课-分步精讲/'));
+     assert.equal($('#srt').getAttribute('href'),files[c.index].file.replace(/\.mp4$/,'.srt'))
    }
+   assert.equal(v.getAttribute('src'),files[c.index].file,c.key);assert(!v.hidden);
+   assert(!$('#original').hidden&&!$('#srt').hidden);
+   assert.equal($('#original').getAttribute('href'),files[c.index].file+'#t='+c.from/24+','+c.until/24);
    assert.equal(+$('#seek').max,c.until-c.from);
-   if(c.index!==null)assert(Math.abs(v.currentTime-c.from/24)<.015,c.key);
+   assert(Math.abs(v.currentTime-c.from/24)<.015,c.key);
    assert(!$('#title').textContent.includes('undefined'));
    assert.equal($('#list button[aria-current]').dataset.key,c.key);
    assert.equal($('#series').value,c.id);

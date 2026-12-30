@@ -25,9 +25,9 @@ function lines(r){
   scripts.set(r,paragraphs);return paragraphs
 }
 const url=(r,step)=>'#explain/'+r.key+(step==null?'':'/at/'+(step+1));
-function init({main,icon,btn,esc,join,clock,href,pad,stages,films,toc,book,save,searchText,open,standalone=false}){
-  const $=(q,b=main)=>b.querySelector(q),viewer=RouteLens.player({main,icon,esc,join,clock});
-  const byId=new Map(films.map(f=>[f.id,f])),base=standalone?'index.html':'';
+function init({main,icon,btn,esc,join,clock,href,pad,stages,films,toc,book,save,searchText,open,standalone=false,movies=null}){
+  const $=(q,b=main)=>b.querySelector(q),viewer=(movies?.player||RouteLens.player)({main,icon,esc,join,clock});
+  const byId=new Map(films.map(f=>[f.id,f])),base=movies?.base||(standalone?'index.html':'');
   const shown=r=>book().details?.[r.key]===true;
   const done=a=>a.filter(shown).length;
   const first=a=>a.find(r=>!shown(r))||a[0];
@@ -83,7 +83,7 @@ function init({main,icon,btn,esc,join,clock,href,pad,stages,films,toc,book,save,
     }
   }
   const crumbs=r=>'<nav class="line crumbs" aria-label="位置">'+
-    (standalone?href('index.html','离线影片目录'):href('#book','教材索引'))+icon('chevron-right',14)+
+    (movies?href('#details','分步精讲目录'):standalone?href('index.html','离线影片目录'):href('#book','教材索引'))+icon('chevron-right',14)+
     (r?href('#details','分步精讲')+icon('chevron-right',14)+href('#details/'+r.film.id,'第 '+r.film.id+' 集')+
       icon('chevron-right',14)+'<span>'+esc(r.code)+note(r)+'</span>':'<span>分步精讲</span>')+'</nav>';
   function item(r,active=false,part){
@@ -161,7 +161,7 @@ function init({main,icon,btn,esc,join,clock,href,pad,stages,films,toc,book,save,
       '<button class="clipToggle" type="button" aria-pressed="false"></button>'+
       (next?'<label><input type="checkbox" id="detailChain"'+(chain?' checked':'')+'>连播本集精讲</label>':'')+'</div>'+
       '<a class="clipNext" href="'+dest+'"><b>'+destText+'</b><span>'+esc(next?next.film.title:later?byId.get(later.film.id).title:'查看已学内容')+'</span>'+icon('arrow-right',17)+'</a><div class="clipMissed"></div></section>'+
-      '<div class="line caseOrigin">'+href(origin(r),'回看第 '+f.id+' 集 '+clock(r.origin))+
+      '<div class="line caseOrigin">'+href(origin(r),(movies?'联网回看正课第 ':'回看第 ')+f.id+' 集 '+clock(r.origin))+
       (standalone?'':href('#unit/'+r.code+'/paragraph/'+(r.offset+(target?j:0)),'回到这段讲义'))+href('#details/chapter/'+r.chapter,'按第 '+r.chapter+' 章复习')+'</div>'+
       '<details class="card pad lensText studyScript"'+(target?' open':'')+'><summary>逐步讲解与结论 · '+n.steps.length+' 步</summary><ol>'+article+'</ol>'+
       '<p class="lensResult"><b>全景回看</b>'+esc(n.takeaway)+'</p></details></div>'+

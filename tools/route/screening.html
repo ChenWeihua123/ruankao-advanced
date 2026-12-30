@@ -203,8 +203,8 @@ details .row{margin-top:10px}
   <p id="warning" role="alert"></p>
   <details id="manual">
    <summary>离线放映与文件位置</summary>
-   <p>解压全套视频包，保留“视频”目录。先导片、第 01 至 76 集和过程贯通练习用包内 MP4 播放。487 段分步精讲由本页直接绘制。其余短片可选用内置动画或另配的合辑。解题与辨析等短片有字幕，没有旁白。第 22、66 集各有一段计时练习。</p>
-   <p>想直接看所有 MP4，可把五份额外合辑分别解压到“小约的项目课-变式练习”“小约的项目课-概念辨析”“小约的项目课-再问一步”“小约的项目课-按页推演”和“小约的项目课-章末解题”。这些文件夹和存放本页的文件夹放在同一级，再勾选“短片优先用 MP4”。找不到额外合辑时自动回到内置动画。</p>
+   <p>解压全套视频包，保留“视频”目录。先导片、第 01 至 76 集和过程贯通练习用包内 MP4 播放。其余 1,969 段短片均可使用内置动画，也可选用配套合辑。解题与辨析等短片有字幕，没有旁白。第 22、66 集各有一段计时练习。</p>
+   <p>想直接看所有 MP4，可把六份额外合辑分别解压到“小约的项目课-变式练习”“小约的项目课-概念辨析”“小约的项目课-再问一步”“小约的项目课-按页推演”“小约的项目课-分步精讲”和“小约的项目课-章末解题”。这些文件夹和存放本页的文件夹放在同一级，再勾选“短片优先用 MP4”。找不到额外合辑时自动回到内置动画。</p>
    <p>计时只针对当前段。选择“揭晓前暂停”会在变式、贯通和章末解题的解法出现前停下。连播只在本阶段内前进，完成后请在学习手册里做实作。选修单列。看完仅表示看过，可去正课页检验自己实际掌握了多少。</p>
    <p id="fileline"></p>
    <div class="row"><a class="action" id="original">原始 MP4</a><a class="action" id="srt" download>整部字幕</a><a class="action" href="全套影片时间表.tsv" download>下载全套时间表</a></div>
@@ -377,15 +377,9 @@ function nav(){
    }
  }else link('index.html#film/01','从第 01 集开始');
  if(c.stage>0&&c.stage<=10)link('workbook.pdf#page='+(c.stage*2+1),'本阶段清单');
- $('#original').hidden=$('#srt').hidden=!file;
- if(file){
    $('#fileline').textContent=file+'　'+clock(c.from/fps)+' 至 '+clock(c.until/fps)+'　'+(c.film?'可选合辑':'本包内');
    $('#original').href=file+'#t='+c.from/fps+','+c.until/fps;
    $('#srt').href=(file.startsWith('视频/')?file.replace('视频/','字幕/'):file).replace(/\.mp4$/,'.srt');
- }else{
-   $('#fileline').textContent='分步精讲 · 本页内置动画 · '+clock(c.until/fps);
-   $('#original').removeAttribute('href');$('#srt').removeAttribute('href')
- }
  $('#jump').replaceChildren();$('#script').open=false;$('#transcript').replaceChildren();lastTranscript=null;
  if(!film){
    const node=c.film?.nodes[0],shift=c.playFrom||0;
@@ -565,7 +559,7 @@ function seek(frame){
 }
 function useText(){
  mode='text';canvas.hidden=true;video.hidden=true;graphics=null;ready=true;
- baseNote='当前浏览器无法显示画面，先按时间阅读字幕。'+(current.index==null?'可从分步精讲打开逐步讲解。':'也可从离线说明打开原始 MP4。');
+ baseNote='当前浏览器无法显示画面，先按时间阅读字幕。'+'也可从离线说明打开原始 MP4。';
  tell(baseNote,true);state();captions()
 }
 function fallback(automatic=playing){
@@ -578,7 +572,7 @@ function fallback(automatic=playing){
      const ctx=canvas.getContext('2d',{alpha:false});
      if(!ctx||!window.Path2D)throw Error('no canvas');
      graphics=TicketMovie.painter(ctx,window.Path2D,false,art);
-     baseNote=current.index!==null&&$('#useFiles').checked?'未能读取这一段的合辑，已切换到内置动画。':'';
+     baseNote=$('#useFiles').checked?'未能读取这一段的合辑，已切换到内置动画。':'';
      tell(baseNote);paint();state()
    }catch{useText()}
  }
@@ -644,7 +638,7 @@ $('#mark').onclick=()=>setSeen(!seen.has(current.key));
 $('#cc').onchange=()=>{oldCue=-2;captions()};
 $('#seek').oninput=e=>seek(+e.target.value);
 $('#rate').onchange=()=>{video.playbackRate=speed()};
-$('#useFiles').onchange=()=>{if(current.film&&current.index!==null)select(ix,pos,playing)};
+$('#useFiles').onchange=()=>{if(current.film)select(ix,pos,playing)};
 $('#think').onchange=()=>{if(held&&!$('#think').checked){held=false;answered=true;state();tell(baseNote)}};
 $('#sound').onclick=()=>{video.muted=!video.muted;state()};
 $('#expand').onclick=full;$('#expand').hidden=!$('#theater').requestFullscreen;
