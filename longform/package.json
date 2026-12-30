@@ -1,0 +1,30 @@
+{
+  "name": "zhixu-longform",
+  "private": true,
+  "dependencies": {
+    "@napi-rs/canvas": "0.1.100",
+    "@remotion/bundler": "4.0.551",
+    "@remotion/captions": "4.0.551",
+    "@remotion/cli": "4.0.551",
+    "@remotion/media": "4.0.551",
+    "@remotion/player": "4.0.551",
+    "@remotion/renderer": "4.0.551",
+    "esbuild": "0.28.1",
+    "koffi": "2.15.1",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "remotion": "4.0.551"
+  },
+  "scripts": {
+    "setup": "python3 scripts/compose.py --edit-only && python3 scripts/promo.py && node scripts/prepare.cjs",
+    "prepare-scenes": "node scripts/prepare.cjs",
+    "guide": "python3 scripts/guide.py",
+    "book": "node scripts/paper-art.cjs && python3 scripts/handbook.py",
+    "check": "node scripts/check-scene.cjs",
+    "verify": "python3 scripts/verify.py",
+    "studio": "remotion studio src/index.jsx --no-open",
+    "still": "remotion still src/index.jsx",
+    "render": "remotion render src/index.jsx",
+    "list": "remotion compositions src/index.jsx"
+  }
+}

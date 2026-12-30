@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' file: blob:; img-src 'self' file: data:; base-uri 'none'; form-action 'none'">
+<title>小签的项目课 · 知序</title>
+<link rel="icon" href="data:,">
+<style>/*@style*/</style>
+</head>
+<body>
+<header>
+ <div class="bar wrap">
+  <a href="#top" class="brand" aria-label="回到选课首页"><svg width="47" height="47" viewBox="0 0 50 50" aria-hidden="true"><rect x="1" y="2" width="46" height="46" rx="15" fill="#d6efff"/><path d="M12 40V14Q12 9 17 9H32Q37 9 37 14V40Q37 43 34 41L25 35 15 41Q12 43 12 40" fill="#2686cc"/><circle cx="19" cy="22" r="2" fill="#0b304b"/><circle cx="30" cy="22" r="2" fill="#0b304b"/><path d="M21 26Q25 30 29 26" stroke="#0b304b" fill="none" stroke-width="1.8" stroke-linecap="round"/><rect x="30" y="4" width="7" height="13" rx="3.5" fill="none" stroke="#ffbb35" stroke-width="2.6" transform="rotate(20 31 12)"/></svg>
+   <span><b>知序</b><em>小签的项目课</em></span>
+  </a>
+  <div class="search">
+   <form id="findForm" role="search">
+    <button aria-label="搜索" type="submit" class="lens"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg></button>
+    <input type="search" id="find" aria-label="按页码、考点、编号或字幕搜索" placeholder="查考点、字幕、小节或页码" autocomplete="off" maxlength="100">
+    <kbd>/</kbd>
+   </form>
+   <div id="results" hidden></div>
+  </div>
+  <button class="navlink" id="spot">网站宣传片</button>
+  <button class="help" id="how" aria-label="播放说明">?</button>
+ </div>
+</header>
+<main class="wrap" id="top">
+ <div class="title">
+  <div><p class="eyebrow" id="series">信息系统项目管理师 · 第 4 版</p><h1 id="episode"></h1></div>
+  <span id="filmAbout"></span>
+ </div>
+ <section class="watch" id="watch" aria-label="播放器和本集目录">
+  <div class="panel watcharea">
+    <div class="screen">
+     <video id="v" controls preload="none" playsinline aria-label="课程视频">请用支持 H.264 和 AAC 的播放器打开视频。</video>
+     <div id="warning" hidden><b>暂时无法在此处播放</b><p id="why"></p><a id="alt">直接打开 MP4</a></div>
+    </div>
+    <div class="deck">
+     <div class="deckTop">
+      <div id="line" aria-label="当前片段"></div>
+      <select id="rate" aria-label="播放速度">
+       <option value="0.75">0.75 倍</option><option value="1" selected>1.0 倍</option>
+       <option value="1.25">1.25 倍</option><option value="1.5">1.5 倍</option>
+       <option value="1.75">1.75 倍</option><option value="2">2.0 倍</option>
+      </select>
+     </div>
+     <div class="actions">
+       <button id="back" title="后退十秒">↶ 10 秒</button>
+       <button id="next" title="前进十秒">10 秒 ↷</button>
+       <button id="resume" hidden></button>
+       <button id="captionBtn" aria-expanded="false" aria-controls="transcript">读字幕</button>
+       <button id="pauseAt" aria-pressed="false" aria-controls="think" title="在片中倒计时结束前自动暂停">遇题暂停</button>
+       <button id="mark">＋ 记下这里</button>
+       <button id="review">本章三问</button>
+       <a id="paper" target="_blank" rel="noopener">学习手册</a>
+       <a id="raw" download>MP4</a><a id="sub" download>SRT</a>
+     </div>
+     <section id="think" hidden aria-label="暂停作答">
+       <div class="asideTitle"><strong id="thinkLabel"></strong><button id="explain" class="go">继续听讲</button></div>
+       <p id="thinkQuestion"></p>
+       <div id="thinkActions"></div>
+       <div id="thinkResult" role="status"></div>
+     </section>
+     <div id="complete" hidden>
+       <strong id="completed"></strong>
+       <div class="row">
+         <button class="pill" id="again">再看回顾</button>
+         <button class="go" id="forward"></button>
+       </div>
+     </div>
+    </div>
+  </div>
+  <aside class="panel" id="outline">
+   <div class="asideTitle"><h2 id="chapterHead">本章目录</h2><button id="locate">当前</button></div>
+   <div id="cues"></div>
+  </aside>
+ </section>
+ <section id="transcript" class="panel" hidden>
+  <div class="asideTitle"><h2>逐句字幕</h2><button id="follow" aria-pressed="true">跟随播放 ✓</button></div>
+  <div id="lines"></div>
+ </section>
+ <nav id="nav" aria-label="选课和自测"></nav>
+ <section id="browse" aria-labelledby="browseTitle"></section>
+ <footer><b>知序 · 软考高级研习室</b><span>教材第 4 版及 2023 版考试大纲　｜　中文合成旁白 · 原创配乐</span><button class="helpbutton" id="how2">来源及使用说明</button></footer>
+</main>
+<dialog id="info">
+ <div class="asideTitle"><h2>离线播放说明</h2><button class="pill" id="hideHelp">关闭</button></div>
+ <div class="about">
+  <h3>打开一节课</h3>
+  <p>完整解压后，保留原有的文件夹结构。用系统浏览器打开本页。选中封面、时间或考点就能定位片段。视频自带画面字幕，SRT 供检索或另行编辑。</p>
+  <p>播放受限时可直接打开 MP4，再按「目录」中的时间定位。部分手机文件预览器不支持网页读取相邻文件。电脑装有 Python 3.9 或更高版本时，也可运行「本机播放.py」在本地打开选课页。它无需联网，播放期间保留程序窗口。</p>
+  <p>点「本章三问」暂停视频，先独立作答。点答案下的回看入口可跳到相关讲解。看完一章可以重看回顾，或接着看下一章。</p>
+  <p>想慢慢算，可以打开「遇题暂停」。选择、判断、简答、绩效域演算和三问快测会在倒计时结束前停住。可以当场作答，也可以直接点「继续听讲」。全屏下用视频播放键继续，退出全屏可看答题区。关闭后恢复连续播放。</p>
+  <p>「学习手册」打开同目录下的 PDF。第 3 至 26 页为章节学习页，第 27 至 32 页是快测答案。第 33 至 40 页可以复习案例、管理过程和计算题，最后两页对应宣传片里的赶工实验。若阅读器忽略页码，请用手册目录翻页。</p>
+  <h3>找到卡住的那一步</h3>
+  <p>「重点 1」到「重点 3」对应学习手册各章的三个辨析主题。「案例高频」标出历年案例常考主题的讲解。点目录里的蓝色小标或旁边的标题，可以直接回看这一段。</p>
+  <p>按 <kbd>/</kbd> 搜索，例如「挣值」「蒙特卡洛」「10.7.2」「第 332 页」「PDF 347」。数字页码默认对应教材印刷页。可定位到教材小节、字幕，或跳到含所查标签的图解画面。</p>
+  <p>在视频下方选「记下这里」即可存下当前时刻。进度、标记和自测结果仅尝试保存在本机浏览器，没有账号同步。浏览器禁用本地存储时只在本次打开期间有效。</p>
+  <h3>材料及练习</h3>
+  <p>课程依据清华大学出版社《信息系统项目管理师教程》第 4 版，结合知序讲义与动画课堂改编。考纲补充穿插在第 12、19 和 24 章。章节选题覆盖全书目录，建议结合原书读图、核对定义。法律和标准按教材版本讲解，实际操作请查最新有效文本。</p>
+  <p>13 个高频主题来自资料库 58 条案例分析记录，一个样本可以归入多组。五年记录包含公开整理、考生回忆和考情汇总，2022 年属于旧大纲时期。只用于安排复习，不代表考试概率。所有自测以片中练习为准。</p>
+  <p>选课、播放与练习都可以离线进行。宣传片结尾的二维码指向知序私人站点，需联网且具有站点访问权限。</p>
+ </div>
+</dialog>
+<noscript>请开启 JavaScript，或直接在「章节」文件夹中播放 MP4。</noscript>
+<script type="application/json" id="catalog">@catalog</script>
+<script>/*@script*/</script>
+</body>
+</html>
