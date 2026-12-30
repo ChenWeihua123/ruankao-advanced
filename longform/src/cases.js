@@ -36,7 +36,7 @@ function fpEarnedValues(){
     else{fpWords('按预算计价',13,7,31,fi.quiet,245);fpWords(earned>.8?'值 8 万':'值多少？',11,83,46,fi.green,252)}
    });
    if(t>8.1&&t<10.23)fpPointer(1071,376+36*sin(t*3.08),0,1.11);
-   fpCoin(818+81*g,513-90*sin(PI*g),.83,t<8?'think':'gasp',t>10?-1:1,-.14,0,'float');
+   fpCoin(818+81*g,513-31*sin(PI*g),.83,t<8?'think':'gasp',t>10?-1:1,-.14,0,'float');
    hero(1152,515,.88,'bright',-1,-.06,'stay');
  }else{
    let i=focus===1?1:0,from=646,to=x+i*201;
@@ -66,6 +66,7 @@ function fpMistake(){
  const result=stepEase(t,13.41,14.36);
  fpWorld(4,1.49);
  fpTitle('给错题留一句解释','下一遍遮住答案，换一组数再算','错题本');
+ clip(192,151,905,443,28,()=>{
  if(wipe<1)local(-1227*wipe,0,()=>{
    fpPaper(633,366,827,389,-.027,()=>{
      fpLabel('我的错因',-233,-138,30,fi.blue,W,242,31);
@@ -76,7 +77,6 @@ function fpMistake(){
      if(t>1.77)trail(-298,10,60,10,p,fi.gold,10,false);
      if(t>5.6)trail(-298,145,60,145,step,fi.gold,10,false)
    });
-   if(t<4.32)question(1084,315,1.11,fi.gold)
  });
  if(wipe>0)local(1280*(1-wipe),0,()=>{
    fpCard(640,373,891,403,33);
@@ -89,8 +89,11 @@ function fpMistake(){
    fpWords(result>.65?'CV = 11 − 10 = +1 万':'成本节约还是超支？',638,489,42,fi.green,793);
    if(result>.65)fpBurst(933,500,84,ramp(t,14.07,15));
  });
- hero(148,486,.98,result>.5?'happy':'think',1,.13,'wave');
- fpCoin(1127,438-129*result-65*sin(PI*result),1.03,result>.5?'happy':'think',-1,-.09,0,result>.3?'leap':'float')
+ });
+ if(t<4.32)question(1106,303,1.09,fi.gold);
+ const clear=sin(PI*stepEase(t,7.51,8.51));
+ hero(117-21*clear,486-43*clear,.95-.09*clear,result>.5?'happy':'think',1,.13-.14*clear,'wave');
+ fpCoin(1167+26*clear,438-129*result-65*sin(PI*result)-36*clear,1.03-.19*clear,result>.5?'happy':'think',-1,-.09,0,result>.3?'leap':'float')
 }
 function fpLibraryChange(){
  const t=secs,ask=stepEase(t,3.71,5.65),agree=stepEase(t,8.86,9.76),bad=stepEase(t,11.63,12.46);
@@ -167,7 +170,7 @@ function fpProcess(){
    if(answer>.06)local(482,-106,()=>{sheet(0,0,.73,fi.green,true);tick(37,23,34,fi.green)},answer);
    else sheet(480,-115,.66,fi.blue);
    fpWords('记录决定',469,124,32,fi.ink,225);
-   let px=-450+454*go+476*answer,py=-91-42*go-41*answer-50*sin(PI*go)-21*sin(PI*answer);
+   let px=-450+454*go+476*answer,py=-91-42*go-41*answer-50*sin(PI*go)-33*sin(PI*answer);
    if(go<1)local(px,-15-36*sin(PI*go),()=>mail(0,0,.91,fi.orange,true),1-.66*go,0,1-stepEase(go,.59,.94));
    fpCoin(px,py,.8-.22*go+.025*answer,answer>.8?'happy':'think',1,.04,0,go>0&&go<1||answer>0&&answer<1?'leap':'float');
    if(t>7.77&&t<10.29)fpBurst(-3,-24,116,ramp(t,7.98,9.6),11);

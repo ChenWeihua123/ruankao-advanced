@@ -221,7 +221,7 @@ function fpTie(){
  const g=stepEase(t,12.48,15.23);
  if(t>11.91&&t<13.32)fpPointer(964,326,ramp(t,12.1,12.66),1.1);
  const rest=1-stepEase(t,0,1.41);
- fpCoin(1154-307*g-20*rest+64*sin(PI*rest),450-57*g-38*sin(PI*g)-306*rest,.87-.22*g+.05*rest,'think',-1,-.14,0,g>0?'run':'float');
+ fpCoin(1154-307*g-20*rest+79*sin(PI*rest),450-57*g-38*sin(PI*g)-306*rest,.87-.22*g+.05*rest,'think',-1,-.14,0,g>0?'run':'float');
  hero(161,486,1,t<8.6?'gasp':'think',1,.06,'point');
 }
 function fpCommon(){

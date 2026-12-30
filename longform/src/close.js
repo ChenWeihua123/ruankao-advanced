@@ -3,6 +3,7 @@ function fpPaperMark(){
  const t=secs,v=stepEase(t,2.38,4.33),shift=pathEase(t,6.04,7.14),answer=stepEase(t,8.43,10.03),seen=stepEase(t,10.53,11.78),save=stepEase(t,12.84,14.18);
  fpWorld(4,1.6);
  fpTitle('纸上练习，按页核对',t<6.3?'先做空白题纸，再打开答案':'仅核对可预览，批改并记录会更新错题本','录入与批改');
+ clip(194,154,922,433,24,()=>{
  if(shift<1)local(-1245*shift,0,()=>{
   for(let i of [1,0]){
    let x=629+224*v*(i?1:-1);
@@ -20,7 +21,7 @@ function fpPaperMark(){
    });
   }
   let p=stepEase(t,3.06,5.14);
-  fpMarker(389+72*p,307+120*p,.97,.78,fi.blue);fpCoin(1122,408,1.04,'happy',-1,.09,0,'leap')
+  fpMarker(389+72*p,307+120*p,.97,.78,fi.blue)
  });
  if(shift>0)local(1238*(1-shift),0,()=>{
    fpCard(656,378,911,399,35);
@@ -40,7 +41,8 @@ function fpPaperMark(){
    fpPointer(388+136*stepEase(t,8.29,8.79)+404*stepEase(t,9.88,10.89),328+152*answer-135*seen+70*save,
      save>0?ramp(t,13.37,14.06):ramp(t,10.71,11.25),1.07)
  });
- if(shift>.88)fpCoin(1146,454-122*save,.96,save>.63?'happy':'think',-1,.059);
+ });
+ fpCoin(1136+55*stepEase(t,5.91,6.32),408+46*shift-122*save,1.01-.1*shift,shift<.5||save>.63?'happy':'think',-1,.059,0,t<5.95?'leap':'float');
  hero(118,472,.94,'bright',1,.04,'wave')
 }
 function fpPlan(){
@@ -166,7 +168,10 @@ function fpReturn(){
    hero(1079,521,.95,'happy',-1,-.11,'wave');
    fpBurst(1071,520,110,ramp(t,15.6,16.42),12)
  });
- let x=939-782*p+768*leap-711*wide,y=416+20*p-95*leap-217*sin(PI*leap)+178*wide;
+ // Take the point over the title, through the open space between the
+ // two headings, and back down onto the place that earned the point.
+ let x=939-782*p+554*stepEase(t,10.3,10.96)+214*stepEase(t,11.2,11.58)-711*wide;
+ let y=416+20*p-351*stepEase(t,9.94,10.56)+256*stepEase(t,10.87,11.55)+178*wide;
  fpCoin(x,y,1.25-.48*p-.16*leap+.43*wide,leap>.7?'happy':p===1?'think':'bright',1,.09-.15*leap,sin(PI*stepEase(t,11.25,11.65)),leap>0&&leap<1?'leap':wide>.8?'wave':'float');
  if(t>10.8&&wide<.21)fpBurst(922,355,142,ramp(t,11.12,11.99),17)
 }

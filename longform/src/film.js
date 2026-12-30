@@ -22,7 +22,7 @@ function fpCoin(x,y,s=1,mood='bright',turn=1,rot=0,bend=0,stance='float',tone=1)
     local(k*17,49,()=>{
      box(-5,1,10,24,5,'#bc682d');box(-8,16,26,13,7,DARK);box(-8,25,26,4,2,'#2b5b7e')
     },1,k*(active?p*.91:stance==='leap'?.48:.07));
-    let point=(k===1&&stance==='point'),raise=stance==='leap'||stance==='stop'||(stance==='wave'&&k===-1);
+    let point=(k===1&&stance==='point')||(k===-1&&stance==='left'),raise=stance==='leap'||stance==='stop'||(stance==='wave'&&k===-1);
     local(k*48,7,()=>{
      box(-5,0,10,34,5,'#c96d27');disk(0,35,10,fi.deep);
      box(-7,30,14,11,5,W);disk(0,37,7,W);
@@ -279,7 +279,7 @@ function fpDeskAtNight(){
  },1,(-.07+.49*(1-pivot)));
  if(rev>.3)hero(1162,517,.89,ring===1?'think':'bright',-1,-.075,'stay');
  let glide=fpBand(9.99,12.06),z1=fpBand(1.12,2.13),m=fpBand(4.7,6.33),h=fpBand(6.86,7.93);
- let x=397-243*z1+57*m+693*h-80*glide,y=545-30*z1-16*m-3*h-55*glide-196*sin(PI*h)-108*sin(PI*glide);
+ let x=397-243*z1+57*m+693*h-216*glide,y=545-30*z1-16*m-3*h-26*glide-196*sin(PI*h)-21*sin(PI*glide);
  if(t<2.06){x+=12*sin(17*t);y-=45*sin(8*t)}
  if(t>7.66){
   // Keep the nib on the moving baseline, then lower that very same pencil onto the desk.
@@ -288,7 +288,7 @@ function fpDeskAtNight(){
     1.02-.1*p,.43+.931*p,fi.blue)
  }
  fpCoin(x,y,.85+.075*sin(3*t),glide>.5?'talk':ring===1?'think':'gasp',h>.4?-1:1,-.17*glide+.05*sin(t),0,h>0&&h<1?'leap':'float');
- if(t>11.5)fpBurst(845,399,96,ramp(t,11.78,12.67),8);
+ if(t>11.5)fpBurst(689,453,100,ramp(t,11.78,12.67),8);
 }
 function fpPointer(x,y,d=0,mag=1){
  if(d>0&&d<1)disk(x,y,13+58*d,'#ffba454c');
@@ -350,10 +350,11 @@ function fpWelcome(){
   },1,0,1-open)
  });
  if(t>2.1&&t<5.22)local(640,63,()=>fpLabel('知序  ·  软考高级研习室',0,0,35,fi.deep,W,730,47),bounce(t,2.12,2.55),0,1-stepEase(t,4.71,5.22));
- let h=fpBand(10.18,12.43),inv=1-h;
- let xx=1146-1009*h,yy=461-380*sin(PI*h)-42*h;
- hero(xx,yy,1.23-.44*h,inv>.4?'bright':'happy',inv>.3?-1:1,.06-.17*sin(PI*h),h>0&&h<1?'jump':'wave');
- fpCoin(125+155*drop+79*go,487-166*sin(PI*drop)+60*drop,1.01-.35*drop,drop>.65?'happy':'think',1,.04,0,'float');
+ // The bookmark skims the monitor bezel, then points at the topic link.
+ const lift=stepEase(t,10.12,10.91),h=stepEase(t,10.78,12.02),land=stepEase(t,11.93,12.6);
+ let xx=1146-1033*h,yy=461-406*lift+361*land;
+ hero(xx,yy,1.23-.69*lift+.25*land,h<.6?'bright':'happy',h<.78?-1:1,.06-.17*sin(PI*h),lift>0&&land<1?'jump':'wave');
+ fpCoin(125-24*drop+235*stepEase(t,11.85,13.43),487-102*sin(PI*drop)+60*drop,1.01-.35*drop,drop>.65?'happy':'think',1,.04,0,'float');
  if(t>13.27)fpBurst(259,474,115,ramp(t,13.27,14.37));
 }
 function fpRoutes(){
@@ -377,8 +378,8 @@ function fpRoutes(){
   },.89+.11*a,0,i&&guide>.68?.71:1);
  }
  disk(xs,y0,19,W);disk(xs,y0,10,fi.blue);
- let xx=303+231*guide+656*go,yy=321-149*guide-19*sin(PI*guide)+45*stepEase(t,14.56,14.89);
- fpCoin(xx,yy,.75-.33*guide+.33*stepEase(t,14.5,14.91),'bright',1,.15*sin(t*2),0,go>0&&go<1?'run':'float');
+ let xx=303+231*guide+656*go,yy=321-144*guide-9*sin(PI*guide)+45*stepEase(t,14.56,14.89);
+ fpCoin(xx,yy,.75-.405*guide+.405*stepEase(t,14.43,14.91),'bright',1,.07*sin(t*2),0,go>0&&go<1?'run':'float');
  hero(240+224*guide+44*go,503-182*guide-48*sin(PI*guide),.99,guide>.9?'happy':'think',1,-.08,'point');
  if(go>.1)fpLabel('动手算',413,486,32,fi.deep,W,218);
  if(go>.86)fpBurst(1168,208,94,ramp(t,14.15,15.19));

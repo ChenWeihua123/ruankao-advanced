@@ -67,7 +67,7 @@ function fpWhole(){
  if(move<1)local(-1261*move,0,()=>{
    const f=round(5*reveal);
    for(let j=0;j<6;j++){
-     const x=220+168*j,y=365+44*sin(j*1.13+.7*t*.55);
+     const x=220+168*j,y=397+26*sin(j*1.13+.7*t*.55);
      const a=stepEase(t,2.91+.48*j,3.67+.48*j);
      local(x,500-mix(0,500-y,a),()=>{
       fpCard(0,0,140,200,19,W,7);
@@ -76,7 +76,7 @@ function fpWhole(){
       for(let k=0;k<2;k++)box(-39,53+17*k,k===0?78:45,8,4,fi.grey)
      },.9+.1*a,-.13+.04*j,.42+.58*a);
    }
-   fpCoin(216+836*reveal,242-58*sin(reveal*6*PI),.72,'happy',1,.09,0,'leap');
+   fpCoin(216+836*reveal,227-28*abs(sin(reveal*5*PI)),.62,'happy',1,.09,0,'leap');
    hero(98,474,.87,'bright',1,.023,'wave')
  });
  if(move>0)local(1290*(1-move),0,()=>{
@@ -95,7 +95,7 @@ function fpWhole(){
      if(t>14.2+i*.77)tick(92,-79,31,fi.green);
     },.91+.09*s,0,.48+.52*s);
   }
-  fpCoin(161+886*stepEase(t,11.78,16.61),530-42*sin(TAU*stepEase(t,11.78,16.61)),.78,'bright',1,.075,0,'run');
+  fpCoin(161+886*stepEase(t,11.78,16.61),539-11*sin(TAU*stepEase(t,11.78,16.61)),.72,'bright',1,.075,0,'run');
   if(t>15.6)fpLabel('漏掉的那一步，单独再练',587,557,29,fi.deep,W,498,26)
  })
 }
@@ -133,7 +133,7 @@ function fpLastSeat(){
   },bounce(t,12.47,13.1))
  }
  face(110,529,.78,0,1,'think');face(1173,525,.8,1,-1,second>.81?'think':'idle');
- fpCoin(661-356*first,498-89*first-88*sin(PI*first),.74,first>.56?'happy':'bright',-1,-.08,0,'leap');
+ fpCoin(661-356*first,498-89*first-25*sin(PI*first),.74,first>.56?'happy':'bright',-1,-.08,0,'leap');
 }
 function fpBorrowFlow(){
  const t=secs,split=stepEase(t,5.01,6.38),miss=stepEase(t,6.16,7.17),restore=stepEase(t,10.08,11.66);
@@ -170,7 +170,7 @@ function fpBorrowFlow(){
    fpWords('申请库',632,503,24,fi.green,145)
  }
  const xx=729+232*miss-229*restore;
- fpCoin(xx,228,.69,miss>.48&&restore<.47?'gasp':'happy',-1,-.04,0,'float');
+ fpCoin(xx,207,.69,miss>.48&&restore<.47?'gasp':'happy',-1,-.04,0,'float');
  if(restore>.01)fpBurst(951,417,94,ramp(t,10.62,11.68));
  if(t>7.37)hero(98,201,.73,'think',1,-.05,'point')
 }

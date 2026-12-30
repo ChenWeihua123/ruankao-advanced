@@ -89,7 +89,7 @@ function fpBookmark(){
   })
  });
  hero(95,472,.88,'bright',1,.045,t<6.3?'wave':'stay');
- fpCoin(1191,440-117*markIt+190*marks-41*back,.85,t>6.31?'happy':'bright',-1,-.07,0,'float')
+ fpCoin(1205,440-117*markIt+190*marks-41*back,.78,t>6.31?'happy':'bright',-1,-.07,0,'float')
 }
 function fpLibraryIcon(x,y,s=1,c=fi.blue){
  local(x,y,()=>{
@@ -118,10 +118,10 @@ function fpTwoTasks(){
     trail(325,y,779,y,clamp((done-.235)/.515),colr,13,false);
     trail(779,y,908,373,clamp((done-.75)*4),colr,13,false);
     let x=325+455*clamp((done-.235)/.515);
-    if(i){monitor(437,460,.78,fi.teal);face(535,500,.49,2,-1,'point')}
-    else{servers(480,223,.7,fi.blue);gear(563,206,25,fi.blue,t*.5)}
-    fpLabel(i?'培训老师':'安装设备',677,y+(i?51:-50),27,colr,W,197,25);
-    if(i===1)fpCoin(x,y-15,.53,'bright',1,0,0,done<.98?'run':'leap');
+    if(i){monitor(433,554,.62,fi.teal);face(536,577,.43,2,-1,'point')}
+    else{servers(462,325,.68,fi.blue);gear(545,311,24,fi.blue,t*.5)}
+    fpLabel(i?'培训老师':'安装设备',679,y+70,27,colr,W,197,25);
+    if(i===1)fpCoin(x,y-32,.53,'bright',1,0,0,done<.98?'run':'leap');
     else hero(x,y-23,.52,done===1?'happy':'bright',1,0,'walk');
     if(done>.989){disk(818,y,22,colr);tick(818,y,25,W)}
    }
@@ -133,42 +133,58 @@ function fpTwoTasks(){
  })
 }
 function fpBooks(){
- const t=secs,n=stepEase(t,7.09,8.89),focus=stepEase(t,12.16,13.35);
+ const t=secs,n=stepEase(t,7.19,8.74),focus=stepEase(t,12.16,13.35);
  fpWorld(1,1.6);
  fpTitle('跟着一个项目学整本书','第 4 版 · 信息系统项目管理师教程','教材目录');
  let steps=['立项','范围','进度','成本','风险','合同','验收'],loc=[0,2.85,4.18,5.03,5.66,6.24,6.95];
  let pts=steps.map((r,i)=>[138+166*i,347+57*sin(i*2.54)]);
- if(n<1)local(0,-654*n,()=>{
+ // Let the route straighten into the top shelf. Neither actor is attached
+ // to the backdrop, so both remain on screen during the camera move.
+ const shelf=stepEase(t,7.93,8.91),glide=stepEase(t,7.21,8.69);
+ if(shelf>0)local(635,322,()=>{
+   fpCard(0,58*shelf,1032,13+394*shelf,31);
+ },1,0,shelf);
+ if(n<1){
+   const points=pts.map(([x,y],i)=>[mix(x,189+i*149,n),mix(y,322,n)]);
    for(let i=0;i<7;i++){
-    let [x,y]=pts[i],v=stepEase(t,loc[i]-.62,loc[i]+.29);
-    if(i){let [u,w]=pts[i-1];trail(u,w,x,y,1,W,21,false);trail(u,w,x,y,v,fi.blue,13,true)}
-    disk(x,y,21,v===1?fi.blue:W);disk(x,y,8,v===1?W:fi.grey);
-    fpLabel(steps[i],x,y+76,30,v>.62?fi.deep:W,v>.62?W:fi.deep,155,26)
+    let [x,y]=points[i],v=stepEase(t,loc[i]-.62,loc[i]+.29);
+    if(i){let [u,w]=points[i-1];trail(u,w,x,y,1,W,21,false);trail(u,w,x,y,v,fi.blue,13,n<.69)}
+    disk(x,y,21-14*n,v===1?fi.blue:W);disk(x,y,8*(1-n),v===1?W:fi.grey);
+    alpha(1-stepEase(t,7.35,8.01),()=>fpLabel(steps[i],x,y+76,30,v>.62?fi.deep:W,v>.62?W:fi.deep,155,26))
    }
-   let x=pts[0][0],y=pts[0][1];
-   for(let i=1;i<7;i++){
-    let a=stepEase(t,loc[i]-.65,loc[i]+.15);
-    x+=a*(pts[i][0]-pts[i-1][0]);y+=a*(pts[i][1]-pts[i-1][1])-23*sin(PI*a)
-   }
-   fpCoin(x,y-66,.86,'happy',1,.05,0,'run');hero(x-86,y-46,.46,'bright',1,.05,'walk')
- });
- if(n>0)local(0,672*(1-n),()=>{
-   fpCard(635,380,1032,407,31);
+ }
+ if(shelf>0){
+   alpha(shelf,()=>{
+     box(181,316,910,13,6,'#c1d6e9');
+     box(181,316+139*shelf,910,13,6,'#c1d6e9')
+   });
    for(let i=0;i<24;i++){
      let row=Math.floor(i/12),x=223+i%12*75,y=316+row*139;
      let h=86+21*sin(i*1.6),colr=[fi.blue,'#558cbf',fi.teal,fi.lav][Math.floor(i/6)];
-     let v=stepEase(t,7.29+i*.126,7.83+i*.126),on=i===9;
+     let v=stepEase(t,8.45+i*.112,8.97+i*.112),on=i===9;
      local(x,y-on*19*focus,()=>{
       box(-29,-h,58,h,8,on&&focus>.36?fi.gold:colr);
       fpWords(String(i+1).padStart(2,'0'),0,-47,25,on&&focus>.36?fi.deep:W,50);
       box(-17,-21,34,5,3,'#ffffff88')
-     },1,0,.55+.45*v,.19+.81*v);
-     if(i%12===0)box(x-42,y,910,13,6,'#c1d6e9')
+     },1,0,v,.19+.81*v);
    }
-   fpLabel(focus>.5?'10.7.2   回看「关键路径」':'01 — 24    全书 24 章',628,524,32,fi.deep,W,751,39);
-   fpCoin(1101-203*focus,535-182*focus-90*sin(PI*focus),.63,'happy',-1,0,0,'leap');
-   hero(120,502,.87,'bright',1,.1,'wave')
- })
+   alpha(shelf,()=>fpLabel(focus>.5?'10.7.2   回看「关键路径」':'01 — 24    全书 24 章',628,524,32,fi.deep,W,751,39));
+   if(focus>0){
+     const signal=stepEase(t,12.49,12.99);
+     trail(1083,322,898,322,signal,fi.gold,9,false);
+     if(signal>.92)poly([887,320,898,304,909,320],fi.orange)
+   }
+ }
+ let x=pts[0][0],y=pts[0][1];
+ for(let i=1;i<7;i++){
+   let a=stepEase(t,loc[i]-.65,loc[i]+.15);
+   x+=a*(pts[i][0]-pts[i-1][0]);y+=a*(pts[i][1]-pts[i-1][1])-23*sin(PI*a)
+ }
+ const spring=sin(PI*glide),landing=stepEase(t,8.21,8.71);
+ fpCoin(mix(x,1168,n)+39*sin(PI*n),mix(y-66,498,n)-62*sin(PI*n)-173*focus,.86-.16*n,
+   'happy',n>.1?-1:1,.05-.13*focus,0,n<.02?'run':n<1?'leap':focus>.18?'left':'float');
+ hero(mix(x-86,106,glide),mix(y-46,313,glide)-89*spring+189*landing,.46+.41*landing,
+   'bright',glide>.01&&glide<.91?-1:1,.05-.23*spring+.05*landing,glide===0?'walk':glide<1?'jump':'wave')
 }
 function fpOutline(){
  const t=secs,p=stepEase(t,4.97,6.86),flip=stepEase(t,8.54,9.66),answer=stepEase(t,12.72,14.07);
