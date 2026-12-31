@@ -95,6 +95,8 @@ def manifest(data):
 def main():
     paths=dict(indexed())
     required=['.gitignore','README.md','AGENTS.md','Instrucation.md','DEPLOYMENT.md','PROGRESS.md','ROADMAP.md',
+              'longform/.gitignore','longform/README.md','longform/package.json','longform/package-lock.json',
+              'longform/src/Timeline.jsx','longform/scripts/assemble.cjs','longform/guide/player.js',
               'docs/local-media.tsv','docs/local-production.tsv','docs/classroom-voice.tsv','docs/local-exports.tsv',
               'docs/route-video.tsv','docs/route-packages.tsv','tools/validation/local_media.py',
               'docs/route-voice.tsv','web/route/workbook.pdf','tools/route/package.py','tools/route/offline.html',
@@ -161,6 +163,8 @@ def main():
           'draft/voice.dat','video.mov','课本.pdf','web/print/unknown.pdf','.env.local','.env.production',
           'keys/private.pem','node_modules/example.js','用户-我的笔记.md','知序-学习备份-2026-01-01.json',
           'tools/animation/takes/clip.wav','tools/rendering/pmpro/bridge/idx0.json','机密/credentials.json']
+    test.extend(['longform/work/plans/Ch01.json','longform/delivery/选课.html',
+                 'longform/public/mix/Promo.m4a','longform/packages/观看目录.md'])
     def ignored(seq):
         query=('\0'.join(seq)+'\0').encode()
         p=subprocess.run(['git','check-ignore','-z','--no-index','--stdin'], cwd=ROOT,input=query,stdout=subprocess.PIPE,check=False)
@@ -176,7 +180,7 @@ def main():
     dirs = {str(q) for name in paths for q in PurePosixPath(name).parents}
     tally=Counter()
     # Git reads ignore rules from the working tree. They must match the staged policy.
-    if subprocess.run(['git','-C',str(ROOT),'diff','--quiet','--','.gitignore']).returncode:
+    if subprocess.run(['git','-C',str(ROOT),'diff','--quiet','--','.gitignore','longform/.gitignore']).returncode:
         raise ValueError('请确保工作区的 .gitignore 与暂存区版本一致')
     with subprocess.Popen(['git','-C',str(ROOT),'cat-file','--batch'],stdin=subprocess.PIPE,stdout=subprocess.PIPE) as proc:
         try:
@@ -222,7 +226,7 @@ def main():
             for path,oid in paths.items():
                 data=blob(proc,oid)
                 suffix=PurePosixPath(path).suffix.lower()
-                if suffix not in ALLOWED and path not in ('.gitignore','.gitattributes','.env.example','.editorconfig'):
+                if suffix not in ALLOWED and path not in ('.gitignore','longform/.gitignore','.gitattributes','.env.example','.editorconfig'):
                     raise ValueError('不在备份文件类型清单 ' + path)
                 if data[4:8]==b'ftyp' or data.startswith((b'ID3',b'OggS',b'fLaC',b'PK\x03\x04',b'\x1aE\xdf\xa3',b'OAILAT')) or data[8:12] in (b'WAVE',b'AVI '):
                     raise ValueError('检测到媒体或压缩包 ' + path)

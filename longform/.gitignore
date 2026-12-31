@@ -1,0 +1,10 @@
+work/
+delivery/
+packages/
+public/voice/
+public/sound/
+public/mix/
+qa/frames/
+out/
+node_modules/
+__pycache__/

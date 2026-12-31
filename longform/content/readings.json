@@ -1,0 +1,14 @@
+{
+ "c01-in": "c01-inr",
+ "c01-out": "c01-outr",
+ "c02-in": "c02-inr",
+ "c02-out": "c02-outr",
+ "c03-in": "c03-inr",
+ "c03-out": "c03-outr",
+ "c04-in": "c04-inr",
+ "c05-out": "c05-outr",
+ "c08-out": "c08-outr",
+ "c10-out": "c10-outr",
+ "p14": "p14r",
+ "p22": "p22r"
+}
