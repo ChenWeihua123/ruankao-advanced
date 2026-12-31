@@ -17,7 +17,8 @@ def collect():
     files={}
     for k in ('package.json','package-lock.json','.gitignore','README.md','requirements-qa.txt'):
         files['longform/'+k]=require(k)
-    for folder,exts in {'guide':('js','css','html','py'),'src':('jsx','js'),'content':('json','txt'),'scripts':('cjs','py')}.items():
+    for folder,exts in {'guide':('js','css','html','py'),'src':('jsx','js'),'content':('json','txt'),'scripts':('cjs','py'),
+                        'online':('js','css','cjs','py','md')}.items():
         for suffix in exts:
             for f in sorted(Path(folder).glob('*.'+suffix)):
                 files['longform/'+str(f)]=require(f)

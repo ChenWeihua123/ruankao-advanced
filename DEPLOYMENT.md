@@ -28,6 +28,12 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory web
 
 新克隆含时间线、字幕、动画、笔记与自测数据，可无声学习。语音需要按[恢复说明](Instrucation.md#小约的项目课)补齐，完整离线课堂包解压后已包含先导片与 76 集的全部音轨。分发给学员时使用独立项目课包，勿将个人笔记或生成中间件打进课堂。
 
+## 小签的项目课
+
+知序主站的学习总览和高项专题提供[在线选课](https://zhixu-pm-longform.lattercroft2.chatgpt.site/)，专题页还可进入[网站宣传片](https://zhixu-pm-longform.lattercroft2.chatgpt.site/#chapter=0)。试着在第 10 章讲义点“小签讲本节”，或从[教材 10.7.2](https://zhixu-pm-longform.lattercroft2.chatgpt.site/#section=10.7.2)进入。片内位置应为 29 分 18 秒左右。浏览器会等你点播放再出声。
+
+媒体放在小签课堂的私有存储中，与主站、[小约的项目课](https://zhixu-pm-route.lattercroft2.chatgpt.site/)各自独立。单独部署主站时，保留现有线上小约入口与图标，并补齐主站原媒体。请勿用缺媒体的 Git 副本直接覆盖在线站点。[在线构建与核验](longform/online/README.md)包含读写分离、恢复说明和两套课程的跳转检查。[成片清单](docs/longform-films.tsv)列出 24 章和宣传片的文件名、片长、帧数、字幕数、字节数及 SHA-256。
+
 ## 独立课堂
 
 在另一个终端从仓库根目录启动课堂，主站与独立课堂的静态资源分别保存在 `web/` 和 `classroom/`。

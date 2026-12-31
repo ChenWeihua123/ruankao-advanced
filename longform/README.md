@@ -1,8 +1,10 @@
 # 小签的项目课
 
-这个目录是独立的 Remotion 电影工程。提供《信息系统项目管理师教程》第 4 版全 24 章课程和知序研习室的 10 分钟宣传片。所有生成文件放在当前目录下，不读写网站运行状态，也没有部署步骤。影片内容基于仓库版本 d8ac7c3。
+这个目录是独立的 Remotion 电影工程。提供《信息系统项目管理师教程》第 4 版全 24 章课程和知序研习室的 10 分钟宣传片。影片内容基于仓库版本 d8ac7c3。渲染和离线打包都在本目录完成。发布工具和线上版本另见[在线课堂说明](online/README.md)。
 
 ## 观看
+
+[在线选课](https://zhixu-pm-longform.lattercroft2.chatgpt.site/) · [宣传片](https://zhixu-pm-longform.lattercroft2.chatgpt.site/#chapter=0) · [第 7 章](https://zhixu-pm-longform.lattercroft2.chatgpt.site/#chapter=7) · [第 10 章关键路径](https://zhixu-pm-longform.lattercroft2.chatgpt.site/#section=10.7.2)
 
 成片包解压后打开「选课.html」，或直接播放「章节」中的 MP4。二维码指向原站点的赶工实验，访问受原站点权限控制。用不了本地网页的浏览器可在解压目录运行下面的命令。
 

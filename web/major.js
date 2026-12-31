@@ -56,6 +56,18 @@ function pmProjectRoute(code='',text='小约的项目课',cls='btn small'){
 function pmProjectEntry(){
  return '<section class="panel pmProjectEntry"><img src="route/art/mark.webp" alt="蓝色预约单小约"><div><small>独立动画课 · 10 个阶段</small><h2>小约的项目课</h2><p>三家图书馆，十二周，怎样把平均等候从 20 分钟缩短到 5 分钟？从项目目标学到交付、验收和效益复测。</p></div><div class="buttons">'+pmProjectRoute('','进入学习路线','btn primary')+pmProjectRoute(1,'按教材查找','btn')+'</div></section>';
 }
+// 按教材读小签的一章，或从讲义跳进这一章的相应小节。小约沿用项目路线的编号。
+function pmLongFilm(id='',text='小签的项目课',cls='btn small'){
+ const hash=typeof id==='number'?'#chapter='+id:id?'#section='+encodeURIComponent(id):'';
+ return '<a class="'+cls+'" href="https://zhixu-pm-longform.lattercroft2.chatgpt.site/'+hash+'" rel="noopener" target="_blank">'+text+'</a>';
+}
+function pmLongIntro(){
+ return `<section class="panel pmLongIntro" aria-label="小签的项目课">
+  <img src="media/pm-longform.svg" width="54" height="54" alt="">
+  <div><h2>小签的项目课</h2><p>按教材逐章讲解，24 章共约 13 小时 50 分钟。可按页码找课，边看边答题。</p></div>
+  <div class="buttons">${pmLongFilm(0,I('clapperboard',16)+' 网站宣传片','btn small')}${pmLongFilm('',I('circle-play',16)+' 选章观看','btn small primary')}</div>
+ </section>`
+}
 function pmMotion(code='',text='趣味讲义',cls='btn small'){
  const path=code?'#learn/'+encodeURIComponent(code):'';
  return '<a class="'+cls+'" href="https://zhixu-pm-motion.lattercroft2.chatgpt.site/'+path+'" rel="noopener" target="_blank">'+text+'</a>';
@@ -67,7 +79,7 @@ function pmLead(){
  const active=pmActive(),done=pmLearned(PM.units),n=active.chapter;
  return `<section class="panel hero pmPrimary"><img src="media/pm.svg" class="heroArt" alt=""><div class="heroText"><div class="eyebrow">${I('book-marked',17)} 高项专题 · 第 4 版</div><h2>信息系统项目管理师</h2>
  <div class="herometa">24 章教材 · 271 个大纲考点 · ${pmSections.length} 节教材微课</div>
- <div class="buttons herobuttons">${pmProjectRoute('','小约的项目课','btn primary')}${pmMotion('','趣味讲义','btn outline')}${href('major/deep','全章串讲','btn outline')}${href('major/bridge','按考纲跟学','btn outline')}${href('major','专题课程','btn outline')}${pmAtSlide(active)?pmWatch(active,pmBookmarkText(active),'btn outline'):pmUnit(active,db.pmLast?'继续学习':'从第一章学起','btn outline')}</div>
+ <div class="buttons herobuttons">${pmProjectRoute('','小约的项目课','btn primary')}${pmLongFilm('','小签的项目课','btn outline')}${pmMotion('','趣味讲义','btn outline')}${href('major/deep','全章串讲','btn outline')}${href('major/bridge','按考纲跟学','btn outline')}${href('major','专题课程','btn outline')}${pmAtSlide(active)?pmWatch(active,pmBookmarkText(active),'btn outline'):pmUnit(active,db.pmLast?'继续学习':'从第一章学起','btn outline')}</div>
  <p class="pmContinue">${done?'已掌握 '+done+' 项　':''}${esc(active.code+' '+active.caption)}</p></div></section>`
 }
 function pmNav(k){
@@ -137,7 +149,7 @@ function pmContent(u){
  return [PM.titles[u.chapter],u.code,pmPart(u)[0],pmBookName(u),u.lead,u.theory,u.opening,...(u.more||[]).flat(),...(u.bookTasks||[]).flat(),u.title,u.parent,u.caption,u.hook,u.key,u.teach,...(u.detail||[]),u.example,u.trap,u.ask,u.answer,...(u.targets||[]).flat(),u.story,...(u.tasks||[]).flat(),...(u.subs||[]).map(a=>a[1]),local.data.pm?.notes?.[u.id]].filter(Boolean).join(' ')
 }
 function pmHome(){
- return pmHead()+pmProjectEntry()+pmMotionIntro()+pmJourney.banner()+pmTrail.banner()+`<div class="pmGrid pmHub"><div class="pmBook">
+ return pmHead()+pmProjectEntry()+pmLongIntro()+pmMotionIntro()+pmJourney.banner()+pmTrail.banner()+`<div class="pmGrid pmHub"><div class="pmBook">
  <div class="brBookBar row between"><div><h2>全书课程</h2><small>402 项教材知识 · 24 组章末练习 · 3 项大纲补充</small></div>${href('major/page',I('book-open',16)+' 按页查课','btn small')}</div>
  <div class="pmSearch">${queryBox('pmSearch','搜编号、关键词或讲义原句')}${select('pmArea',[['','全部模块'],...pmAreas.map(([k,a,b,name])=>[k,name])],state.pmArea||'','知识模块')}${select('pmMode',[['all','全部状态'],['left','未掌握'],['done','已掌握'],['saved','已收藏'],['review','待巩固'],['case','章末练习']],state.pmMode||'all','学习状态')}</div>
  <div id="pmList" class="stack">${pmCatalog()}</div></div>${pmAside()}</div>`
@@ -150,7 +162,7 @@ function pmChapterView(n){
  const t=pmCh(n);if(!t)return pmHome();
  const total=pmLearned(t.a),next=t.a.find(u=>!pmMastered(u))||t.a[0];
  const scope=PM.exam.filter(x=>x.chapter===n),hasPaper=pmEssay(n);
- return `<div class="row between pmBack">${crumb('major','高项专题')}${pmJump(n)}</div>`+heading(pmCaption(n),t.groups.length+' 节动画课 · '+pmLong(pmDura(t.groups))+' · '+scope.length+' 个大纲考点',`<div class="buttons"><button class="btn" data-act="pmDownload" data-id="${n}">${I('download',16)} 本章 Markdown</button>${pmBookLink(t.a,'本章 PDF','btn')}${pmProjectRoute(n,'本章项目课','btn')}${pmMotion(t.a[0].code,'本章趣味讲义','btn')}${href(pmJourney.chapter(n),'全章串讲','btn')}${href(pmReel.chapter(n),'本章视频课表','btn')}${pmUnit(next,total?'接着学':'按顺序学习','btn primary')}</div>`)+
+ return `<div class="row between pmBack">${crumb('major','高项专题')}${pmJump(n)}</div>`+heading(pmCaption(n),t.groups.length+' 节动画课 · '+pmLong(pmDura(t.groups))+' · '+scope.length+' 个大纲考点',`<div class="buttons"><button class="btn" data-act="pmDownload" data-id="${n}">${I('download',16)} 本章 Markdown</button>${pmBookLink(t.a,'本章 PDF','btn')}${pmProjectRoute(n,'本章项目课','btn')}${pmLongFilm(n<=24?n:t.a[0].code,n<=24?'小签讲本章':'小签讲补充考点','btn')}${pmMotion(t.a[0].code,'本章趣味讲义','btn')}${href(pmJourney.chapter(n),'全章串讲','btn')}${href(pmReel.chapter(n),'本章视频课表','btn')}${pmUnit(next,total?'接着学':'按顺序学习','btn primary')}</div>`)+
  `<div class="pmGrid"><div class="stack">${t.groups.map(g=>{
   const [name,page,time]=PM.sections[g],a=pmUnits(g),first=a[0];
   return `<section class="panel pmSheet"><div class="pmTop row between"><div class="pmGroupTitle"><h2>${g}　${name}</h2><small>${page?'教材第 '+page+' 页起　':'大纲补充　'}${duration(time)}　${pmLearned(a)} / ${a.length} 已掌握</small></div>${pmUnit(first,I('play',15)+' 整节播放','btn small',true)}</div><p class="pmLeadText">${esc(first.lead)}</p>${a.map(u=>pmRow(u)).join('')}</section>`
@@ -406,7 +418,7 @@ function pmPlayer(u){
 }
 function pmActiveHeading(u,playing){
  return `<div class="row between"><div class="pmChapterHint">${pmUnit(u,playing?'专注阅读':'播放本项 · '+pmClock(u.start),'link',!playing)} <span>${pmPage(u)}</span></div>
- <div class="buttons">${pmProjectRoute(u.code,'本节项目课')}${pmMotion(u.code,'本节趣味讲义')}${pmReel.original('series/'+pmDash(u.section),u.start)}${heart(u.id)}${pmMark(u)}</div></div><h1>${pmTitle(u)}</h1>`
+ <div class="buttons">${pmProjectRoute(u.code,'本节项目课')}${pmLongFilm(u.code,'小签讲本节')}${pmMotion(u.code,'本节趣味讲义')}${pmReel.original('series/'+pmDash(u.section),u.start)}${heart(u.id)}${pmMark(u)}</div></div><h1>${pmTitle(u)}</h1>`
 }
 function pmReader(u,playing=false){
  if(!u)return pmHome();

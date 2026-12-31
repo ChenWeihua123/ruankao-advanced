@@ -1,0 +1,4 @@
+.home{font-weight:700;color:var(--deep)}
+.rescue{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.rescue button{background:white;color:var(--deep);padding:6px 16px;border-radius:10px;font-size:15px}
+@media(max-width:420px){#warning p{line-height:1.5}#warning{padding:.6em}.rescue{font-size:14px}}

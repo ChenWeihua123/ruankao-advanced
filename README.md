@@ -50,6 +50,14 @@
 
 [逐集目录](信息系统项目管理师/小约的项目课/README.md) · [教材对照](信息系统项目管理师/小约的项目课/教材内容对照表.md) · [页码](信息系统项目管理师/小约的项目课/按页找课.md) · [图表](信息系统项目管理师/小约的项目课/图表索引.md) · [术语辨析](信息系统项目管理师/小约的项目课/术语辨析.md) · [概念短片](信息系统项目管理师/小约的项目课/概念辨析短片.md) · [再问一步](信息系统项目管理师/小约的项目课/再问一步.md) · [换个条件](信息系统项目管理师/小约的项目课/换个条件.md) · [三馆实作](信息系统项目管理师/小约的项目课/三馆实作手册.md) · [打印手册](web/route/workbook.pdf) · [配音与成片](Instrucation.md#小约的项目课)
 
+## 小签的项目课 · 按教材逐章看动画
+
+[进入 24 章课堂](https://zhixu-pm-longform.lattercroft2.chatgpt.site/) · [宣传片《找回那一分》](https://zhixu-pm-longform.lattercroft2.chatgpt.site/#chapter=0) · [关键路径与时差](https://zhixu-pm-longform.lattercroft2.chatgpt.site/#section=10.7.2) · [Remotion 制作工程](longform/README.md)
+
+活动少做一天，项目就能早一天吗？跟着蓝色书签“小签”走过两条同时卡住终点的路线，再试着改动一天工期。《信息系统项目管理师教程》第 4 版每章一部，正课合计 13 小时 49 分 48.5 秒。每章都有考点加练和三问快测。可按页码、小节、图中标签和字幕定位，打开“遇题暂停”后先答再看解法。
+
+在高项专题里选“小签讲本节”，会从本节的动画位置开始。独立课堂和宣传片沿用知序的登录限制，进度保存在当前浏览器。小约的项目路线、趣味讲义和小签的章节课分别保存学习记录。
+
 ## 高项动画课 · 趣味讲义 · 从入门到精通
 
 [进入独立课堂](https://zhixu-pm-motion.lattercroft2.chatgpt.site/)　·　[从第一节看起](https://zhixu-pm-motion.lattercroft2.chatgpt.site/#learn/1.1.1)　·　[动手算](https://zhixu-pm-motion.lattercroft2.chatgpt.site/#lab)　·　[按考纲找课](https://zhixu-pm-motion.lattercroft2.chatgpt.site/#outline)

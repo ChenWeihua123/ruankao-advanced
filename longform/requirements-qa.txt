@@ -13,3 +13,5 @@ zxing-cpp==2.3.0
 scipy==1.17.0
 qrcode==8.2
 av==16.1.0
+# Optional transfer and verification for the authenticated online classroom.
+httpx==0.28.1
